@@ -11,21 +11,25 @@
 		{
 			"module_name": "@minecraft/server-gametest",
 			"version": "beta"
+		},
+		{
+			"uuid": "725d5bd5-39bb-41b6-b143-648988372776",
+			"version": [1, 0, 0]
 		}
 	],
 	"format_version": 2,
 	"header": {
-		"description": "Made with moderate amounts of care.",
+		"description": "SunnyTheFennec, Frogzalcoatl, Ghostly13169036",
 		"min_engine_version": [1, 26, 33],
-		"name": "Gametest Starter Addon",
-		"uuid": "1ea0288f-1f50-4b20-ba90-48acdaa922ef",
+		"name": "Minigames",
+		"uuid": "b38e4023-fc5b-4596-8218-359678e95f0a",
 		"version": [1, 0, 0]
 	},
 	"modules": [
 		{
 			"description": "Addon Module",
 			"type": "data",
-			"uuid": "6164d51f-d279-40d3-b71e-a192b62d42fb",
+			"uuid": "7c620361-c880-4d06-8485-08d7fda6272f",
 			"version": [1, 0, 0]
 		},
 		{
@@ -33,7 +37,7 @@
 			"entry": "scripts/main.esm.js",
 			"language": "javascript",
 			"type": "script",
-			"uuid": "e6eeceee-5020-4c64-b9ed-43cd04822296",
+			"uuid": "ab25a2e2-aa7a-412c-ab84-82451e4ece11",
 			"version": [1, 0, 0]
 		}
 	]

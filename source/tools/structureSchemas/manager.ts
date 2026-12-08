@@ -4,7 +4,7 @@ const BLOCK_NORMAL = "frogzalcoatl:structure_block/normal";
 const BLOCK_FLAT = "frogzalcoatl:structure_block/flat";
 
 // [structureId, relativeX, relativeY, relativeZ]
-// structureId is the .mcstructure file path relative to behaviors/structures/${PACK_NAMESPACE}/
+// structureId is the .mcstructure file path relative to structures/${PACK_NAMESPACE}/
 // (.mcstructure file extension not included)
 type JsonStructureEntry = [string, number, number, number];
 export type StructureSchema = JsonStructureEntry[];

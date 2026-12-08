@@ -1,4 +1,5 @@
-// If you change the pack namespace, make sure to change the folder name at ${PROJECT_ROOT}/behaviors/structures/
+// If you change the pack namespace,
+// make sure to change the folder name at ${PROJECT_ROOT}/structures/
 export const PACK_NAMESPACE: string = "mg"; // MiniGames (mg)
 
 // biome-ignore lint/nursery/useExplicitType: Using stisfies so ide still auto completes properties

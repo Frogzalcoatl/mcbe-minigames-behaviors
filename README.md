@@ -35,23 +35,23 @@ Structures built by contributors should be exported to .mcstructure files using 
 	- Do not include structure blocks within the structure's bounds. (Use offset)
 	- Each structure has a maximum size of: (x = 64 Blocks, y = world height, z = 64 Blocks).
 
-4. Click export and save the .mcstructure file(s) to `behaviors/structures/mg/yourUsernameHere/`.
+4. Click export and save the .mcstructure file(s) to `structures/mg/yourUsernameHere/`.
 	- If a structure exceeds the max size, this pack can map multiple structure files to a single in game structure id.
 	- Create a folder with your intended structure name, then export each file as 1.mcstructure, 2.mcstructure, etc.
 
 ### Managing Structure Files
 **One file needed:**
 
-1. Determine the structure file's path relative to `behaviors/structures/mg/` (Example: "ghostly/crates").
+1. Determine the structure file's path relative to `structures/mg/` (Example: "ghostly/crates").
 
-2. Add that value to the addIds array in: `behaviors/source/structures/index.ts`.
+2. Add that value to the addIds array in: `source/structures/index.ts`.
 
 **Multiple files needed:**
 
-1. Store position offsets of each structure file in a json file at: `behaviors/source/structures/json/`. The json file should contain an array of: `["structureId", relativeX, relativeY, relativeZ]`
+1. Store position offsets of each structure file in a json file at: `source/structures/json/`. The json file should contain an array of: `["structureId", relativeX, relativeY, relativeZ]`
 	
-- When choosing a json file location, try to match the file structure in `behaviors/structures/mg/` for consistency.
-- structureId should be a file path relative to `behaviors/structures/mg/`, ignoring the .mcstructure file extension.
+- When choosing a json file location, try to match the file structure in `structures/mg/` for consistency.
+- structureId should be a file path relative to `structures/mg/`, ignoring the .mcstructure file extension.
 
 Example:
 ```json

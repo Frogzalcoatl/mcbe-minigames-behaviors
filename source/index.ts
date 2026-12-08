@@ -1,12 +1,12 @@
 /*
-This file should import and test everything in behaviors/source/tools/. Once every tool is complete
+This file should import and test everything in source/tools/. Once every tool is complete
 and tested, they will be used for this minigames map, and any others I create in the future.
 
-Files in behaviors/source/tools/shared/ do not need to be imported and tested, as they are
+Files in source/tools/shared/ do not need to be imported and tested, as they are
 dependencies for other tools.
 
-Additionally, files in behaviors/source/tools/structureSchemas/ are tested in
-behaviors/source/structures/ to avoid cluttering this file's imports with json files.
+Additionally, files in source/tools/structureSchemas/ are tested in
+source/structures/ to avoid cluttering this file's imports with json files.
 */
 
 import "./structures/index";

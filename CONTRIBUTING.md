@@ -28,20 +28,16 @@ You need the following utilities installed: [pnpm](https://pnpm.io/), [node LTS]
 	pnpm install
 	```
 
-3. Link this project to the com.mojang folder.
+3. Open your IDE.
 
-	Open `junctions.bat` and enter "y" to create junctions in the com.mojang folder.
-
-4. Open your IDE.
-
-	After creating junctions, open the folder in VSCode.
+	After installing the packages, open the folder in VSCode.
 	* If you have already opened VSCode, restart so Biome can initialize properly.
 
-5. Install the recommended extensions.
+4. Install the recommended extensions.
 
 	In the bottom right of VSCode, it should ask you to install some extensions. Click yes!
 
-6. Done! You are ready.
+5. Done! You are ready.
 
 ## Commands
 - ``pnpm run watch`` Cleans the output directory and automatically recompiles scripts when files are modified. Use this while developing.
