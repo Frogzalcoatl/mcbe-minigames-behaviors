@@ -6,7 +6,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/game/kits";
+} from "../../../tools/kits/manager";
 import {
 	applyEnchant,
 	giveItemToEntity,
@@ -16,7 +16,7 @@ import {
 function onKill(kitUser: Entity, _dead: Entity): void {
 	const arrows = new ItemStack(MinecraftItemTypes.Arrow, 4);
 	arrows.lockMode = ItemLockMode.inventory;
-	giveItemToEntity(arrows, kitUser, false);
+	giveItemToEntity(kitUser, arrows);
 	if (kitUser instanceof Player) {
 		kitUser.sendMessage("§7+4 Arrow");
 	}

@@ -8,7 +8,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/game/kits";
+} from "../../../tools/kits/manager";
 import {
 	applyEnchant,
 	giveItemToEntity,
@@ -19,7 +19,7 @@ function onKill(kitUser: Entity, _dead: Entity): void {
 	const fireballs: ItemStack = itemBlazeFireball();
 	fireballs.lockMode = ItemLockMode.inventory;
 	fireballs.amount = 4;
-	giveItemToEntity(fireballs, kitUser, false);
+	giveItemToEntity(kitUser, fireballs);
 	if (kitUser instanceof Player) {
 		kitUser.sendMessage("§7+4 Fireball");
 	}

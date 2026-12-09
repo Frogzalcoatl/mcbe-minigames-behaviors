@@ -15,7 +15,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/game/kits";
+} from "../../../tools/kits/manager";
 import { applyEnchant, giveItem, setDurability } from "../../../tools/shared/componentUtils";
 
 function onKill(kitUser: Entity, _dead: Entity): void {
@@ -29,8 +29,8 @@ function onKill(kitUser: Entity, _dead: Entity): void {
 	buff.lockMode = ItemLockMode.inventory;
 	const lightning: ItemStack = itemLightning();
 	lightning.lockMode = ItemLockMode.inventory;
-	giveItem(buff, inventory.container, kitUser.location, kitUser.dimension, false);
-	giveItem(lightning, inventory.container, kitUser.location, kitUser.dimension, false);
+	giveItem(inventory.container, buff);
+	giveItem(inventory.container, lightning);
 	if (kitUser instanceof Player) {
 		kitUser.sendMessage("§7+1 Poseidon Buff");
 		kitUser.sendMessage("§7+1 Lightning");

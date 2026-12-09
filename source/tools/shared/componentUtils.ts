@@ -64,63 +64,56 @@ export function decrementMainhandItem(entity: Entity): void {
 	}
 }
 
-function addItem(
-	item: ItemStack,
-	container: Container,
-	containerLocation: Vector3,
-	containerDimension: Dimension,
-	spawnOverflowItems: boolean,
-): void {
-	const leftoverItem: ItemStack | undefined = container.addItem(item);
-	if (spawnOverflowItems && leftoverItem !== undefined) {
-		containerDimension.spawnItem(leftoverItem, {
-			x: containerLocation.x,
-			y: containerLocation.y,
-			z: containerLocation.z,
-		});
-	}
+export interface SpawnOverflowInfo {
+	dimension: Dimension;
+	location: Vector3;
 }
 
 // spawnOverflowItems: When true, spawns item as entity if container is full
 export function giveItem(
-	item: ItemStack,
 	container: Container,
-	containerLocation: Vector3,
-	containerDimension: Dimension,
-	spawnOverflowItems: boolean,
+	item: ItemStack,
+	amount: number = item.amount,
+	spawnOverflow?: SpawnOverflowInfo,
 ): void {
-	const existingIndex: number | undefined = container.find(item);
-	if (existingIndex === undefined) {
-		addItem(item, container, containerLocation, containerDimension, spawnOverflowItems);
-		return;
+	const savedAmount: number = item.amount;
+	while (amount > 0) {
+		item.amount = Math.min(item.maxAmount, amount);
+		const overflow: ItemStack | undefined = container.addItem(item);
+		if (overflow === undefined) {
+			amount -= item.amount;
+			continue;
+		}
+		amount -= item.amount - overflow.amount;
+		if (spawnOverflow === undefined) {
+			break;
+		}
+		if (spawnOverflow.dimension.isChunkLoaded(spawnOverflow.location)) {
+			spawnOverflow.dimension.spawnItem(overflow, spawnOverflow.location);
+			amount -= overflow.amount;
+		}
 	}
-	const existingItem: ItemStack | undefined = container.getItem(existingIndex);
-	if (existingItem === undefined) {
-		addItem(item, container, containerLocation, containerDimension, spawnOverflowItems);
-		return;
-	}
-	const newItemAmount: number = existingItem.amount + item.amount;
-	if (existingItem.maxAmount >= newItemAmount) {
-		existingItem.amount = newItemAmount;
-		container.setItem(existingIndex, existingItem);
-	} else {
-		existingItem.amount = existingItem.maxAmount;
-		container.setItem(existingIndex, existingItem);
-		existingItem.amount = newItemAmount - existingItem.maxAmount;
-		addItem(item, container, containerLocation, containerDimension, spawnOverflowItems);
-	}
+	item.amount = savedAmount;
 }
 
 export function giveItemToEntity(
-	item: ItemStack,
 	entity: Entity,
-	spawnOverflowItems: boolean,
+	item: ItemStack,
+	amount: number = item.amount,
+	spawnOverflow = true,
 ): void {
 	const inventory: EntityInventoryComponent | undefined = entity.getComponent(
 		EntityComponentTypes.Inventory,
 	);
+	let spawnOverflowInfo: SpawnOverflowInfo | undefined;
+	if (spawnOverflow) {
+		spawnOverflowInfo = {
+			dimension: entity.dimension,
+			location: entity.location,
+		};
+	}
 	if (inventory !== undefined) {
-		giveItem(item, inventory.container, entity.location, entity.dimension, spawnOverflowItems);
+		giveItem(inventory.container, item, amount, spawnOverflowInfo);
 	}
 }
 

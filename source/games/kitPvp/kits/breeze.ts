@@ -7,7 +7,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/game/kits";
+} from "../../../tools/kits/manager";
 import {
 	applyEnchant,
 	giveItemToEntity,
@@ -17,7 +17,7 @@ import {
 function onKill(kitUser: Entity, _dead: Entity): void {
 	const windCharges = new ItemStack(MinecraftItemTypes.WindCharge, 1);
 	windCharges.lockMode = ItemLockMode.inventory;
-	giveItemToEntity(windCharges, kitUser, false);
+	giveItemToEntity(kitUser, windCharges);
 	if (kitUser instanceof Player) {
 		kitUser.sendMessage("§7+1 Wind Charge");
 	}

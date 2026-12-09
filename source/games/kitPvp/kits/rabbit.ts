@@ -8,7 +8,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/game/kits";
+} from "../../../tools/kits/manager";
 import {
 	applyEnchant,
 	giveItemToEntity,
@@ -18,7 +18,7 @@ import {
 function onKill(kitUser: Entity, _dead: Entity): void {
 	const rabbitBuff: ItemStack = itemRabbitGoldenCarrot();
 	rabbitBuff.lockMode = ItemLockMode.inventory;
-	giveItemToEntity(rabbitBuff, kitUser, false);
+	giveItemToEntity(kitUser, rabbitBuff);
 	if (kitUser instanceof Player) {
 		kitUser.sendMessage("§7+1 Golden Carrot");
 	}

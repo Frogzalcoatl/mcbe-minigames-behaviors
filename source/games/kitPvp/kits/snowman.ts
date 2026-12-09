@@ -7,7 +7,6 @@ import {
 	Player,
 } from "@minecraft/server";
 import { MinecraftEnchantmentTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { ICE_BOMB_ID } from "../../../constants";
 import {
 	type Kit,
 	kitArmorDurability,
@@ -28,8 +27,8 @@ function onKill(kitUser: Entity, _dead: Entity): void {
 	snowballs.lockMode = ItemLockMode.inventory;
 	const iceBomb = new ItemStack("minecraft:ice_bomb");
 	iceBomb.lockMode = ItemLockMode.inventory;
-	giveItem(snowballs, inventory.container, kitUser.location, kitUser.dimension, false);
-	giveItem(iceBomb, inventory.container, kitUser.location, kitUser.dimension, false);
+	giveItem(inventory.container, snowballs);
+	giveItem(inventory.container, iceBomb);
 	if (kitUser instanceof Player) {
 		kitUser.sendMessage("§7+2 Snowball");
 		kitUser.sendMessage("§7+1 Ice Bomb");
