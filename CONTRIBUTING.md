@@ -1,5 +1,5 @@
 # Contributing
-This project uses [sunshinekitsune's scripting template](https://github.com/sunshinekitsune/mcbedrock-gametest-starter) for Minecraft: Bedrock Edition, slightly modified to include a resource pack.
+This project uses [sunshinekitsune's scripting template](https://github.com/sunshinekitsune/mcbedrock-gametest-starter).
 
 ## Features
 * Typescript configured for ES2023.
@@ -17,8 +17,8 @@ You need the following utilities installed: [pnpm](https://pnpm.io/), [node LTS]
 
 	Open a terminal and clone this repository.
 	```sh
-	git clone https://github.com/Frogzalcoatl/mcbedrock-minigames.git
-	cd mcbedrock-minigames
+	git clone https://github.com/Frogzalcoatl/mcbe-minigames-behaviors.git
+	cd mcbe-minigames-behaviors
 	```
 
 2. Install dependencies.
@@ -42,8 +42,8 @@ You need the following utilities installed: [pnpm](https://pnpm.io/), [node LTS]
 ## Commands
 - ``pnpm run watch`` Cleans the output directory and automatically recompiles scripts when files are modified. Use this while developing.
 - ``pnpm run build`` Performs a single production build.
-- ``pnpm run pack`` Builds code and packs all necessary files into a .mcaddon archive.
+- ``pnpm run pack`` Builds code and packs all necessary files into a .mcpack archive.
 - ``pnpm run clean`` Removes temporary files.
 
 # Post-setup instructions.
-If you want to compress your code for mcaddon builds, set minify: true in tools/esbuild.cjs.
+If you want to compress your code for mcapack builds, set minify: true in tools/esbuild.cjs.
