@@ -2,42 +2,48 @@ import { type Player, type PlayerLeaveAfterEvent, system } from "@minecraft/serv
 import { EventSignal } from "../shared/eventSignal";
 import { type TeleportLocation, teleportLocation } from "../shared/locations";
 import { PlayerManager } from "../shared/playerManager";
+import type { Team } from "./team";
 
 export interface PlayerRespawnTickEvent {
 	isInitialTick: boolean;
 	player: Player;
+	team: Team;
 	ticksRemaining: number;
 }
 
-export interface PlayerEliminationEvent {
+export interface EliminationEvent {
 	playerId: string;
 	playerName: string;
+	team: Team;
 }
 
 export interface EliminationSpawnEvent {
 	initialSpawn: boolean;
 	player: Player;
+	team: Team;
 }
 
 export class EliminationManager {
 	public canRespawn: boolean;
 	public respawnTimeTicks: number;
 	public spawnPoint: TeleportLocation;
+	public readonly team: Team;
 	public readonly onSpawn: EventSignal<EliminationSpawnEvent>;
 	public readonly onRespawnTick: EventSignal<PlayerRespawnTickEvent>;
-	public readonly onPlayerElimination: EventSignal<PlayerEliminationEvent>;
-	public readonly onFinalElimination: EventSignal<EliminationManager>;
+	public readonly onPlayerElimination: EventSignal<EliminationEvent>;
+	public readonly onTeamElimination: EventSignal<Team>;
 	private readonly _players: PlayerManager;
 	private readonly _respawnIntervalIds: Map<string, number>; // key is playerId
 
-	public constructor(spawnPoint: TeleportLocation) {
+	public constructor(spawnPoint: TeleportLocation, team: Team) {
 		this.canRespawn = false;
 		this.respawnTimeTicks = 0;
 		this.spawnPoint = spawnPoint;
+		this.team = team;
 		this.onSpawn = new EventSignal();
 		this.onRespawnTick = new EventSignal();
 		this.onPlayerElimination = new EventSignal();
-		this.onFinalElimination = new EventSignal();
+		this.onTeamElimination = new EventSignal();
 		this._players = new PlayerManager();
 		this._players.onDisconnect.subscribe(this.handleDisconnect);
 		this._respawnIntervalIds = new Map();
@@ -49,9 +55,10 @@ export class EliminationManager {
 		this.onPlayerElimination.triggerEvent({
 			playerId: event.playerId,
 			playerName: event.playerName,
+			team: this.team,
 		});
 		if (this._players.isEmpty) {
-			this.onFinalElimination.triggerEvent(this);
+			this.onTeamElimination.triggerEvent(this.team);
 		}
 	};
 
@@ -118,9 +125,10 @@ export class EliminationManager {
 		this.onPlayerElimination.triggerEvent({
 			playerId: player.id,
 			playerName: player.name,
+			team: this.team,
 		});
 		if (this._players.isEmpty) {
-			this.onFinalElimination.triggerEvent(this);
+			this.onTeamElimination.triggerEvent(this.team);
 		}
 	}
 
@@ -131,11 +139,12 @@ export class EliminationManager {
 			this.onPlayerElimination.triggerEvent({
 				playerId: p.id,
 				playerName: p.name,
+				team: this.team,
 			});
 		}
 		this.clearPlayers();
 		if (oldPlayerCount > 0) {
-			this.onFinalElimination.triggerEvent(this);
+			this.onTeamElimination.triggerEvent(this.team);
 		}
 	}
 
@@ -144,7 +153,7 @@ export class EliminationManager {
 			return;
 		}
 		teleportLocation(player, this.spawnPoint);
-		this.onSpawn.triggerEvent({ initialSpawn: true, player: player });
+		this.onSpawn.triggerEvent({ initialSpawn: true, player: player, team: this.team });
 	}
 
 	public spawnAll(): void {
@@ -164,13 +173,14 @@ export class EliminationManager {
 		}
 		if (this.respawnTimeTicks <= 0) {
 			teleportLocation(player, this.spawnPoint);
-			this.onSpawn.triggerEvent({ initialSpawn: false, player: player });
+			this.onSpawn.triggerEvent({ initialSpawn: false, player: player, team: this.team });
 			return;
 		}
 		let ticksRemaining = this.respawnTimeTicks - ticksToSubtract;
 		this.onRespawnTick.triggerEvent({
 			isInitialTick: true,
 			player: player,
+			team: this.team,
 			ticksRemaining: ticksRemaining,
 		});
 		const intervalId: number = system.runInterval(() => {
@@ -181,12 +191,13 @@ export class EliminationManager {
 			if (ticksRemaining <= 0) {
 				this.clearRespawnInterval(player.id);
 				teleportLocation(player, this.spawnPoint);
-				this.onSpawn.triggerEvent({ initialSpawn: false, player: player });
+				this.onSpawn.triggerEvent({ initialSpawn: false, player: player, team: this.team });
 				return;
 			}
 			this.onRespawnTick.triggerEvent({
 				isInitialTick: false,
 				player: player,
+				team: this.team,
 				ticksRemaining: ticksRemaining,
 			});
 			ticksRemaining--;

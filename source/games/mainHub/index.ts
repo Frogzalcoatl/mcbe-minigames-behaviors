@@ -1,47 +1,32 @@
 import {
-	type Dimension,
 	EntityComponentTypes,
 	type EntityInventoryComponent,
 	GameMode,
 	type Player,
-	PlayerPermissionLevel,
 	system,
 	type Vector3,
 	world,
 } from "@minecraft/server";
-import { MinecraftDimensionTypes } from "@minecraft/vanilla-data";
-import { gameIds, PACK_NAMESPACE } from "../../constants";
-import { itemSettings } from "../../items/settings";
-import { itemTeleporter } from "../../items/teleporter";
-import {
-	GameJoinResult,
-	QueueMode,
-	type TeleportLocation,
-	teleportLocationDefault,
-} from "../../todo/game/gameState";
-import { structureSchemaManager, tools } from "../../tools";
-import { Game } from "../../tools/game/game";
-import { GameType } from "../../tools/game/gameType";
+import { minigames } from "../..";
+import { Game, GameJoinResult } from "../../tools/game/game";
+import { GameType, QueueMode } from "../../tools/game/gameType";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
+import { type TeleportLocation, teleportLocationDefault } from "../../tools/shared/locations";
 
 const HUB_COUNT = 3;
 
 // biome-ignore lint/style/useExportsLast: Makes more sense here
 export const mainHub = new GameType(
-	gameIds.mainHub,
+	"hub",
 	"textures/items/ender_eye.png",
 	"Hub",
 	QueueMode.FullyRandom,
 );
-tools.games.types.push(mainHub);
+mainHub.hub = mainHub;
 
 class MainHub extends Game {
-	public constructor(
-		id: string,
-		dimension: Dimension,
-		spawn: TeleportLocation = teleportLocationDefault(),
-	) {
-		super(id, dimension, spawn);
+	public constructor(id: string, spawn: TeleportLocation = teleportLocationDefault()) {
+		super(id, spawn);
 	}
 
 	public canJoin(): GameJoinResult {
@@ -58,16 +43,12 @@ class MainHub extends Game {
 		);
 		if (inventory !== undefined) {
 			inventory.container.clearAll();
-			inventory.container.setItem(4, itemTeleporter());
-			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-				inventory.container.setItem(0, itemSettings());
-			}
 		}
 		return GameJoinResult.Success;
 	}
 
-	public leave(playerId: string): void {
-		this.removePlayer(playerId);
+	public leave(player: Player | string): void {
+		this.removePlayer(player);
 	}
 
 	public reset(): void {
@@ -76,26 +57,28 @@ class MainHub extends Game {
 			y: this.spawn.pos.y - 11,
 			z: this.spawn.pos.z - 59,
 		};
-		structureSchemaManager.load("ghostly/spawn", loadPos, this.dimension);
+		minigames.structures.load("ghostly/spawn", loadPos, this.spawn.dimension);
 	}
-}
 
-if (HUB_COUNT >= 1) {
-	mainHub.instances.push(
-		new MainHub("hub-1", world.getDimension(MinecraftDimensionTypes.Overworld)),
-	);
+	public shutdown(): void {
+		this.shutdownPlayerManager();
+	}
 }
 
 system.beforeEvents.startup.subscribe((event): void => {
 	for (let i = 2; i <= HUB_COUNT; i++) {
-		event.dimensionRegistry.registerCustomDimension(`${PACK_NAMESPACE}:main_hub_${i}`);
+		event.dimensionRegistry.registerCustomDimension(`${minigames.namespace}:main_hub_${i}`);
 	}
 });
 
 world.afterEvents.worldLoad.subscribe(() => {
+	mainHub.instances.push(new MainHub("hub-1", teleportLocationDefault()));
 	for (let i = 2; i <= HUB_COUNT; i++) {
-		mainHub.instances.push(
-			new MainHub(`hub-${i}`, world.getDimension(`${PACK_NAMESPACE}:main_hub`)),
-		);
+		const location = teleportLocationDefault();
+		location.dimension = world.getDimension(`${minigames.namespace}:main_hub`);
+		mainHub.instances.push(new MainHub(`hub-${i}`, location));
+	}
+	for (const h of mainHub.instances) {
+		h.reset();
 	}
 });

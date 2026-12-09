@@ -1,6 +1,4 @@
-import { PACK_NAMESPACE } from "../constants";
-import { registerStructureCommands } from "../tools/structureSchemas/commands";
-import { StructureSchemaManager } from "../tools/structureSchemas/manager";
+import { minigames } from "..";
 import frogzalcoatlBridgeEnd from "./json/frogzalcoatl/bridge/end.json" with { type: "json" };
 import frogzalcoatlDuelsMangrove from "./json/frogzalcoatl/duels/mangrove.json" with {
 	type: "json",
@@ -22,10 +20,7 @@ import ghostlyShop from "./json/ghostly/shop.json" with { type: "json" };
 import ghostlyShopNoChests from "./json/ghostly/shopNoChests.json";
 import ghostlySpawn from "./json/ghostly/spawn.json" with { type: "json" };
 
-// biome-ignore lint/style/useExportsLast: need to add schemas and register commands below
-export const structureSchemaManager = new StructureSchemaManager(PACK_NAMESPACE);
-
-structureSchemaManager.addSchemas([
+minigames.structures.addSchemas([
 	["ghostly/spawn", ghostlySpawn],
 	["ghostly/shop", ghostlyShop],
 	["ghostly/shopNoChests", ghostlyShopNoChests],
@@ -38,7 +33,7 @@ structureSchemaManager.addSchemas([
 	["frogzalcoatl/lobby/haroldsRealm", frogzalcoatlLobbyHaroldsRealm],
 ]);
 
-structureSchemaManager.addIds(
+minigames.structures.addIds(
 	"ghostly/crates",
 	"ghostly/tree",
 	"ghostly/mountain",
@@ -61,5 +56,3 @@ structureSchemaManager.addIds(
 	"frogzalcoatl/bedwars/template/diamonds",
 	"frogzalcoatl/bedwars/template/mid",
 );
-
-registerStructureCommands(structureSchemaManager);

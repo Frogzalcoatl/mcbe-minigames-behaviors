@@ -1,8 +1,9 @@
 import { type Entity, Player, world } from "@minecraft/server";
 import { ColorCode } from "../shared/colorCodes";
 import { DyeColorId } from "../shared/dyeColorId";
+import type { TeleportLocation } from "../shared/locations";
 import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
-import type { EliminationManager, PlayerEliminationEvent } from "./eliminationManager";
+import { type EliminationEvent, EliminationManager } from "./eliminationManager";
 
 export class Team {
 	public name: string;
@@ -33,15 +34,18 @@ export class Team {
 		return this._eliminationManager;
 	}
 
-	public set eliminationManager(manager: EliminationManager | null) {
+	public initEliminationManager(spawnPoint: TeleportLocation): void {
+		if (this._eliminationManager !== null) {
+			return;
+		}
+		this._eliminationManager = new EliminationManager(spawnPoint, this);
+		this._eliminationManager.onPlayerElimination.subscribe(this.handleElimination);
+	}
+
+	public shutdownEliminationManager(): void {
 		if (this._eliminationManager !== null) {
 			this._eliminationManager.shutdown();
-		}
-		if (manager === null) {
 			this._eliminationManager = null;
-		} else {
-			this._eliminationManager = manager;
-			this._eliminationManager.onPlayerElimination.subscribe(this.handleElimination);
 		}
 	}
 
@@ -49,7 +53,7 @@ export class Team {
 		Team._globalPlayerIds.delete(event.playerId);
 	};
 
-	private handleElimination = (event: PlayerEliminationEvent): void => {
+	private handleElimination = (event: EliminationEvent): void => {
 		this._activePlayers.remove(event.playerId);
 		const player: Entity | undefined = world.getEntity(event.playerId);
 		if (player instanceof Player) {

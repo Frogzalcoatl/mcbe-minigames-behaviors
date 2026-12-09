@@ -15,8 +15,8 @@ import {
 import { MinecraftEffectTypes, MinecraftEntityTypes } from "@minecraft/vanilla-data";
 import { gameIds, MAX_EFFECT_DURATION, PACK_NAMESPACE } from "../../constants";
 import { itemKitPvpSelect } from "../../items/kitPvp/kitPvpSelect";
-import { itemSettings } from "../../items/settings";
-import { itemTeleporter } from "../../items/teleporter";
+import { itemSettings } from "../../items/other/settings";
+import { itemTeleporter } from "../../items/other/teleporter";
 import { structureSchemaManager } from "../../structures";
 import { GameJoinResult, QueueMode } from "../../todo/game/gameState";
 import { Game } from "../../tools/game/game";

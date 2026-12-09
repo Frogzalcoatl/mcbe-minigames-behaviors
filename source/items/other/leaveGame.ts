@@ -5,10 +5,10 @@ import {
 	type PlayerSwingStartAfterEvent,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { gameIds } from "../constants";
+import { gameIds } from "../../constants";
+import { defaultItemStackFunc } from "../../tools/shared/componentUtils";
 import { tools } from "../tools";
 import { RoomType } from "../tools/room/roomType";
-import { defaultItemStackFunc } from "../tools/shared/componentUtils";
 
 const typeId: string = MinecraftItemTypes.RedDye;
 const nameTag: string = "§r§cLeave";

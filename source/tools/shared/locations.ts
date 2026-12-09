@@ -12,6 +12,14 @@ export function vector3Distance(from: Vector3, to: Vector3): number {
 	return Math.sqrt(dx * dx + dy * dy + dz * dz);
 }
 
+export function vector3Center(min: Vector3, max: Vector3): Vector3 {
+	return {
+		x: (max.x - min.x) / 2 + min.x,
+		y: (max.y - min.y) / 2 + min.y,
+		z: (max.z - min.z) / 2 + min.z,
+	};
+}
+
 export interface TeleportLocation {
 	dimension: Dimension;
 	facing: Vector3;

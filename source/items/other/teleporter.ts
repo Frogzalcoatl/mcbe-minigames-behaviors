@@ -5,21 +5,19 @@ import {
 	type PlayerSwingStartAfterEvent,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { showFormSettings } from "../forms/settings";
-import { tools } from "../tools";
 
-const typeId: string = MinecraftItemTypes.Comparator;
-const nameTag: string = "§r§bWorld Settings §7(Use)";
+const typeId: string = MinecraftItemTypes.Compass;
+const nameTag: string = "§r§dTeleporter §7(Use)";
 
 tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
-	showFormSettings(event.source);
+	tools.games.form(event.source);
 });
 
 tools.items.onSwing(nameTag, typeId, (event: PlayerSwingStartAfterEvent): void => {
-	showFormSettings(event.player);
+	tools.games.form(event.player);
 });
 
-export function itemSettings(): ItemStack {
+export function itemTeleporter(): ItemStack {
 	const item = new ItemStack(typeId);
 	item.nameTag = nameTag;
 	item.lockMode = ItemLockMode.inventory;
