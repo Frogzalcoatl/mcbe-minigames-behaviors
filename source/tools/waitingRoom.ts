@@ -1,8 +1,8 @@
 /** biome-ignore-all lint/style/useNamingConvention: using enum title casing in an object */
 
-import { type Player, type PlayerLeaveAfterEvent, system } from "@minecraft/server";
+import { type Player, system } from "@minecraft/server";
 import { EventSignal } from "./shared/eventSignal";
-import { PlayerManager } from "./shared/playerManager";
+import { PlayerManager, type PlayerManagerDisconnectEvent } from "./shared/playerManager";
 
 // biome-ignore assist/source/useSortedKeys: Maintaining order since this is an enum
 export const WaitingRoomState = {
@@ -93,7 +93,7 @@ export class WaitingRoom {
 		return this._state;
 	}
 
-	private handleDisconnect = (event: PlayerLeaveAfterEvent): void => {
+	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
 		if (this._players.size === 0) {
 			this.stopCountdownTick();
 			this.stopWaitingTick();

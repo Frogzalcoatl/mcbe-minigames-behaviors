@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/style/useNamingConvention: GameJoinResult enum style */
-import type { Player, PlayerLeaveAfterEvent } from "@minecraft/server";
+import type { Player } from "@minecraft/server";
 import type { TeleportLocation } from "../../tools/shared/locations";
-import { PlayerManager } from "../shared/playerManager";
+import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
 
 // biome-ignore assist/source/useSortedKeys: enum style
 export const GameJoinResult = {
@@ -37,7 +37,7 @@ export abstract class Game {
 		return this._players.isEmpty;
 	}
 
-	private handleDisconnect = (event: PlayerLeaveAfterEvent): void => {
+	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
 		Game._globalPlayerIds.delete(event.playerId);
 		this.leave(event.playerId);
 	};

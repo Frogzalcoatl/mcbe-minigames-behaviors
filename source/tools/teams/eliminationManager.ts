@@ -10,7 +10,6 @@ export interface PlayerRespawnTickEvent {
 }
 
 export interface PlayerEliminationEvent {
-	player: Player | null; // null on disconnect
 	playerId: string;
 	playerName: string;
 }
@@ -46,8 +45,8 @@ export class EliminationManager {
 
 	private handleDisconnect = (event: PlayerLeaveAfterEvent): void => {
 		this.removePlayer(event.playerId);
+		EliminationManager._globalPlayers.delete(event.playerId);
 		this.onPlayerElimination.triggerEvent({
-			player: null,
 			playerId: event.playerId,
 			playerName: event.playerName,
 		});
@@ -117,7 +116,6 @@ export class EliminationManager {
 			return;
 		}
 		this.onPlayerElimination.triggerEvent({
-			player: player,
 			playerId: player.id,
 			playerName: player.name,
 		});
@@ -131,7 +129,6 @@ export class EliminationManager {
 		this.clearAllRespawnIntervals();
 		for (const p of this._players.getAll()) {
 			this.onPlayerElimination.triggerEvent({
-				player: p,
 				playerId: p.id,
 				playerName: p.name,
 			});

@@ -1,8 +1,17 @@
 import { type Entity, Player, type PlayerLeaveAfterEvent, world } from "@minecraft/server";
 import { EventSignal } from "./eventSignal";
 
+// Add and remove players to a Set, with autromatic removals on disconnect.
+// Automatically shuts down when last player is removed.
+// Automatically inits when first player is added.
+
+export interface PlayerManagerDisconnectEvent {
+	playerId: string;
+	playerName: string;
+}
+
 export class PlayerManager {
-	public readonly onDisconnect: EventSignal<PlayerLeaveAfterEvent>;
+	public readonly onDisconnect: EventSignal<PlayerManagerDisconnectEvent>;
 	private readonly _playerIds: Set<string>;
 	private _isInitialized: boolean;
 
@@ -70,7 +79,7 @@ export class PlayerManager {
 		if (this._playerIds.size === 0) {
 			this.shutdown();
 		}
-		this.onDisconnect.triggerEvent(event);
+		this.onDisconnect.triggerEvent({ playerId: event.playerId, playerName: event.playerName });
 	};
 
 	// init is run automatically when first player is added, but still public in case caller needs to run it manually for whatever reason.

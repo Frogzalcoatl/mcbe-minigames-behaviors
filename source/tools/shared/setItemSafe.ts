@@ -8,8 +8,8 @@ import type {
 	ItemStack,
 } from "@minecraft/server";
 
-// These functions set an item to a slot, and returns the previous item to the owner.
-// It accounts for full containers by spawning items as entities.
+// Set an item in a slot, and returns the previous item in said slot to the owner.
+// Accounts for full containers by spawning items as entities.
 
 // Sets item slot in a container and adds previous item back to the container.
 // Define containerLocation to spawn overflow from previous item as an entity when the container is full.

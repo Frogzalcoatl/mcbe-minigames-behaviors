@@ -60,12 +60,12 @@ import { ProjectileTracker } from "./tools/projectileTracker";
 import { teleportLocationDefault } from "./tools/shared/locations";
 import { registerSimulatedPlayerCommands } from "./tools/simulatedPlayers/commands";
 import { SimulatedPlayerManager } from "./tools/simulatedPlayers/manager";
+import { EliminationManagerAutoRespawn } from "./tools/teams/autoRespawn";
 import {
 	EliminationManager,
 	type PlayerEliminationEvent,
 	type PlayerRespawnTickEvent,
 } from "./tools/teams/eliminationManager";
-import { EliminationManagerAutoRespawn } from "./tools/teams/eliminationManagerAutoRespawn";
 import { Team } from "./tools/teams/team";
 import { getDefaultTeamOrders } from "./tools/teams/teamOrders";
 import { type MountDespawnBeforeEvent, TemporaryMountManager } from "./tools/temporaryMountManager";
@@ -313,8 +313,9 @@ world.afterEvents.worldLoad.subscribe(() => {
 		});
 		t.eliminationManager.onPlayerElimination.subscribe((event: PlayerEliminationEvent): void => {
 			world.sendMessage(`${t.colorCode}${event.playerName}§r has been eliminated!`);
-			if (event.player !== null) {
-				event.player.setGameMode(GameMode.Spectator);
+			const player = world.getEntity(event.playerId);
+			if (player instanceof Player) {
+				player.setGameMode(GameMode.Spectator);
 			}
 		});
 		t.eliminationManager.onFinalElimination.subscribe((_manager: EliminationManager): void => {

@@ -1,6 +1,8 @@
 import { world } from "@minecraft/server";
 import { arrRemoveSwap } from "./arrayHelpers";
 
+// Mirrors behavior of EventSignals in @minecraft/server events, with an added triggerEvent func
+
 export class EventSignal<T> {
 	private _callbacks: ((event: T) => void)[];
 

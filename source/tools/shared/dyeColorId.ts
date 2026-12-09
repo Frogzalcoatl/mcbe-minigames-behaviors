@@ -1,3 +1,6 @@
+// Use these in strings in place of dye colors for block types
+// Ex: `${DyeColorId.White}_wool` for "white_wool"
+
 /** biome-ignore-all lint/style/useNamingConvention: enum style */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 export const DyeColorId = {

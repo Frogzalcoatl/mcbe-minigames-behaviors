@@ -1,7 +1,7 @@
-import { type Player, world } from "@minecraft/server";
+import { type Entity, Player, world } from "@minecraft/server";
 import { ColorCode } from "../shared/colorCodes";
 import { DyeColorId } from "../shared/dyeColorId";
-import { PlayerManager } from "../shared/playerManager";
+import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
 import type { EliminationManager, PlayerEliminationEvent } from "./eliminationManager";
 
 export class Team {
@@ -21,6 +21,8 @@ export class Team {
 		this._activePlayers = new PlayerManager();
 		this._eliminatedPlayers = new PlayerManager();
 		this._eliminationManager = null;
+		this._activePlayers.onDisconnect.subscribe(this.handleDisconnect);
+		this._eliminatedPlayers.onDisconnect.subscribe(this.handleDisconnect);
 	}
 
 	public get displayName(): string {
@@ -43,13 +45,15 @@ export class Team {
 		}
 	}
 
+	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
+		Team._globalPlayerIds.delete(event.playerId);
+	};
+
 	private handleElimination = (event: PlayerEliminationEvent): void => {
 		this._activePlayers.remove(event.playerId);
-		if (event.player === null) {
-			// Player disconnected
-			this._eliminatedPlayers.remove(event.playerId);
-		} else {
-			this._eliminatedPlayers.add(event.player);
+		const player: Entity | undefined = world.getEntity(event.playerId);
+		if (player instanceof Player) {
+			this._eliminatedPlayers.add(player);
 		}
 	};
 
