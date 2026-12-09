@@ -44,6 +44,10 @@ export class StructureSchemaManager {
 		}
 	}
 
+	public hasId(id: string): boolean {
+		return this._ids.has(id);
+	}
+
 	public load(
 		id: string,
 		location: Vector3,

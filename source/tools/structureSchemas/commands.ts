@@ -66,7 +66,7 @@ export function registerStructureCommands(schemaManager: StructureSchemaManager)
 					}
 					to = originLocation;
 				}
-				if (!schemaManager.ids.has(id)) {
+				if (!schemaManager.hasId(id)) {
 					return {
 						message: `Invalid structure id "${id}"`,
 						status: CustomCommandStatus.Failure,
@@ -130,7 +130,7 @@ export function registerStructureCommands(schemaManager: StructureSchemaManager)
 					}
 					at = originLocation;
 				}
-				if (!schemaManager.ids.has(structureId)) {
+				if (!schemaManager.hasId(structureId)) {
 					return {
 						message: `Invalid structure id "${structureId}"`,
 						status: CustomCommandStatus.Failure,
