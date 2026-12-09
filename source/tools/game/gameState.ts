@@ -2,11 +2,12 @@
 /** biome-ignore-all assist/source/useSortedKeys: Using objects as an enums */
 
 export const GameState = {
-	Resetting: 0,
+	Inactive: 0,
 	Open: 1,
 	Full: 2,
 	Active: 3,
 	Ending: 4,
+	Resetting: 5,
 } as const;
 export type GameState = (typeof GameState)[keyof typeof GameState];
 

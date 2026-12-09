@@ -2,6 +2,7 @@
 import type { Player } from "@minecraft/server";
 import type { TeleportLocation } from "../../tools/shared/locations";
 import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
+import { GameState } from "./gameState";
 
 // biome-ignore assist/source/useSortedKeys: enum style
 export const GameJoinResult = {
@@ -21,12 +22,14 @@ export abstract class Game {
 	public id: string;
 	public spawn: TeleportLocation;
 	private readonly _players: PlayerManager;
+	protected _state: GameState;
 
 	public constructor(id: string, spawn: TeleportLocation) {
 		this.id = id;
 		this.spawn = spawn;
 		this._players = new PlayerManager();
 		this._players.onDisconnect.subscribe(this.handleDisconnect);
+		this._state = GameState.Inactive;
 	}
 
 	public get playerCount(): number {
@@ -35,6 +38,10 @@ export abstract class Game {
 
 	public get isEmpty(): boolean {
 		return this._players.isEmpty;
+	}
+
+	public get state(): GameState {
+		return this._state;
 	}
 
 	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
