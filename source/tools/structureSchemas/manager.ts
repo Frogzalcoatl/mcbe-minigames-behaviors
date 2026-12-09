@@ -11,13 +11,17 @@ export type StructureSchema = JsonStructureEntry[];
 
 export class StructureSchemaManager {
 	public readonly namespace: string;
-	public readonly ids: Set<string>;
+	private readonly _ids: Set<string>;
 	private readonly _schemas: Map<string, StructureSchema>;
 
 	public constructor(namespace: string) {
 		this._schemas = new Map<string, StructureSchema>();
-		this.ids = new Set<string>();
+		this._ids = new Set<string>();
 		this.namespace = namespace;
+	}
+
+	public get ids(): SetIterator<string> {
+		return this._ids.values();
 	}
 
 	public addSchemas(schemas: [string, unknown][]): void {
@@ -25,17 +29,18 @@ export class StructureSchemaManager {
 			// unknown type is unavoidable when importing from json it seems
 			// makes most sense to simply use type assertion here instead of with every import
 			this._schemas.set(s[0], s[1] as StructureSchema);
-			this.ids.add(s[0]);
+			this._ids.add(s[0]);
 		}
 	}
 
 	public addSchema(id: string, schema: StructureSchema): void {
 		this._schemas.set(id, schema);
+		this._ids.add(id);
 	}
 
 	public addIds(...ids: string[]): void {
 		for (const id of ids) {
-			this.ids.add(id);
+			this._ids.add(id);
 		}
 	}
 
