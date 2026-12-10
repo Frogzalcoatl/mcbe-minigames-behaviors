@@ -1,6 +1,6 @@
 import { rmSync } from "node:fs";
 
-const FILES_TO_CLEAN = ["./scripts", "./_temp_mcpack_directory", "./addon.mcaddon"];
+const FILES_TO_CLEAN = ["./scripts", "./_temp_mcpack_directory", "./minigames.mcpack"];
 
 for (const path of FILES_TO_CLEAN) {
 	rmSync(path, {

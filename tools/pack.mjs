@@ -4,7 +4,7 @@ import { createWriteStream, promises as promisesFs } from "node:fs";
 import { resolve as _resolve, join } from "node:path";
 import { ZipArchive } from "archiver";
 
-const MCPACK_FILENAME = "addon.mcpack";
+const MCPACK_FILENAME = "minigames.mcpack";
 const OUTPUT_DIRECTORY_NAME = "_temp_mcpack_directory";
 
 const PROJECT_ROOT = _resolve(import.meta.dirname, "..");
@@ -75,7 +75,7 @@ async function build() {
 		const zipFilePath = join(PROJECT_ROOT, MCPACK_FILENAME);
 		console.log(`Zipping contents to ${MCPACK_FILENAME}...`);
 		await createZip(OUTPUT_DIRECTORY_PATH, zipFilePath);
-		console.log("Successfully created addon.mcpack.");
+		console.log(`Successfully created ${MCPACK_FILENAME}.`);
 
 		console.log("Deleting temporary output directory...");
 		await promisesFs.rm(OUTPUT_DIRECTORY_PATH, { force: true, recursive: true });

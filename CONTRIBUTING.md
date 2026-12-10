@@ -7,7 +7,7 @@ This project uses [sunshinekitsune's scripting template](https://github.com/suns
 * Strict linting with Biome.
 * Development environment configured with extensions.
 * Minification and js.map.
-* Automated mcaddon building.
+* Automated mcpack building.
 
 ## Requirements
 You need the following utilities installed: [pnpm](https://pnpm.io/), [node LTS](https://nodejs.org/en/download), [vscode](https://code.visualstudio.com/)
