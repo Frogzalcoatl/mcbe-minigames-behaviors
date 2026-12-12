@@ -36,7 +36,7 @@ These include:
 - Temporary Mount Manager
 - Waiting Rooms
 
-Documentation for these features in the future, but for now, they are simply listed here.
+Documentation will be written for these features in the future, but for now, they are simply listed here.
 
 ## Structures
 This project does not rely on a world file.
