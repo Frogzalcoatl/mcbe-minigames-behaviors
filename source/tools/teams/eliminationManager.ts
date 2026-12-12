@@ -1,7 +1,7 @@
-import { type Player, type PlayerLeaveAfterEvent, system } from "@minecraft/server";
+import { type Player, system } from "@minecraft/server";
 import { EventSignal } from "../shared/eventSignal";
 import { type TeleportLocation, teleportLocation } from "../shared/locations";
-import { PlayerManager } from "../shared/playerManager";
+import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
 import type { Team } from "./team";
 
 export interface PlayerRespawnTickEvent {
@@ -49,8 +49,8 @@ export class EliminationManager {
 		this._respawnIntervalIds = new Map();
 	}
 
-	private handleDisconnect = (event: PlayerLeaveAfterEvent): void => {
-		this.removePlayer(event.playerId);
+	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
+		this.clearRespawnInterval(event.playerId);
 		EliminationManager._globalPlayers.delete(event.playerId);
 		this.onPlayerElimination.triggerEvent({
 			playerId: event.playerId,
