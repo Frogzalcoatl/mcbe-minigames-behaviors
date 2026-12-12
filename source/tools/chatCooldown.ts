@@ -42,16 +42,18 @@ export class ChatCooldownManager {
 			// In case event was already cancelled by another callback for whatever reason
 			return;
 		}
-		const bypassed: boolean = this.isBypassed?.(event.sender) ?? false;
+		const bypassed: boolean =
+			this.cooldownTicks <= 0 || (this.isBypassed?.(event.sender) ?? false);
+		const currentTick = system.currentTick;
+		const senderId: string = event.sender.id;
 		if (!bypassed) {
-			const timestamp: number | undefined = this._timestamps.get(event.sender.id);
-			if (timestamp !== undefined && timestamp + this.cooldownTicks > system.currentTick) {
-				const ticksRemaining: number = timestamp + this.cooldownTicks - system.currentTick;
+			const timestamp: number | undefined = this._timestamps.get(senderId);
+			if (timestamp !== undefined && timestamp + this.cooldownTicks > currentTick) {
 				event.cancel = true;
 				this.onChatReject.triggerEvent({
 					message: event.message,
 					sender: event.sender,
-					ticksRemaining: ticksRemaining,
+					ticksRemaining: timestamp + this.cooldownTicks - currentTick,
 				});
 				return;
 			}
@@ -66,7 +68,7 @@ export class ChatCooldownManager {
 			event.cancel = true;
 		}
 		if (!bypassed) {
-			this._timestamps.set(event.sender.id, system.currentTick);
+			this._timestamps.set(senderId, currentTick);
 		}
 	};
 

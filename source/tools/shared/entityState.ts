@@ -67,6 +67,9 @@ export function getEntityState(entity: Entity): EntityState {
  * @returns The validity of the entity
  */
 export function isEntityValid(entity: Entity): boolean {
+	if (entity.isValid) {
+		return true;
+	}
 	try {
 		entity.getComponents();
 		return true;

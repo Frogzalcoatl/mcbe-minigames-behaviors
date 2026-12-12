@@ -7,6 +7,9 @@ export function beamParticles(
 	endPos: Vector3,
 	spacing: number,
 ): void {
+	if (spacing <= 0) {
+		return;
+	}
 	const distanceX: number = endPos.x - startPos.x;
 	const distanceY: number = endPos.y - startPos.y;
 	const distanceZ: number = endPos.z - startPos.z;
