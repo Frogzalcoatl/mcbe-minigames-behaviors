@@ -15,14 +15,14 @@ import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/compo
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
 import { GameType, gameTypeRegisterInfo } from "../gameTypes";
-import { queueRandomSkipCanJoin } from "../queuePresets";
+import { queueRandomFromDiffGameType } from "../queuePresets";
 import { settingsFormResetButtons } from "../settingsPresets";
 
 gameTypeRegisterInfo(GameType.MainHub, {
 	displayName: "Main Hub",
 	icon: "textures/items/ender_eye.png",
 	isPublic: true,
-	queue: queueRandomSkipCanJoin,
+	queue: queueRandomFromDiffGameType,
 	async settingsForm(viewer: Player): Promise<void> {
 		settingsFormResetButtons(viewer, GameType.MainHub);
 	},

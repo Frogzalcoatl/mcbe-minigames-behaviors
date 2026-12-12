@@ -12,6 +12,20 @@ gameTypeRegisterInfo(GameType.KitPvpArena, {
 	displayName: "KitPvp Arena",
 	icon: "textures/items/blaze_powder.png",
 	isPublic: false,
+	onHub(player: Player, _displayIndex?: number): GameJoinResult {
+		const arena = Game.findPlayer(player.id);
+		if (arena === undefined || arena instanceof KitPvpArena === false) {
+			return queueGame(GameType.KitPvpHub, player);
+		}
+		const hub = Game.getId(arena.hubId);
+		if (hub === undefined) {
+			return queueGame(GameType.KitPvpHub, player);
+		}
+		if (hub.join(player) === GameJoinResult.Success) {
+			return GameJoinResult.Success;
+		}
+		return queueGame(GameType.KitPvpHub, player);
+	},
 	queue(player: Player, _games: readonly Game[]): GameJoinResult {
 		// Players should not be able to directly queue into an arena
 		// Simply queue into kit pvp hub instead
