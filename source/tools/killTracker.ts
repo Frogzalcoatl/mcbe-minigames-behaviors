@@ -4,12 +4,12 @@ import {
 	type EntityDieAfterEvent,
 	type EntityHurtAfterEvent,
 	Player,
-	type PlayerLeaveAfterEvent,
 	system,
 	world,
 } from "@minecraft/server";
 import { isEntityValid } from "./shared/entityState";
 import { EventSignal } from "./shared/eventSignal";
+import { PlayerManager, type PlayerManagerDisconnectEvent } from "./shared/playerManager";
 
 interface KillTrackerValue {
 	expireTick: number;
@@ -41,6 +41,7 @@ export class KillTracker {
 	public readonly onHitterClear: EventSignal<HitterClearEvent>;
 	private readonly _hitMap: Map<string, KillTrackerValue>; // key is entityId
 	private _isInitialized: boolean;
+	private readonly _players: PlayerManager;
 
 	public constructor(hitCooldownTicks: number) {
 		this.hitCooldownTicks = hitCooldownTicks;
@@ -49,9 +50,70 @@ export class KillTracker {
 		this.onHitterClear = new EventSignal();
 		this._hitMap = new Map();
 		this._isInitialized = false;
+		this._players = new PlayerManager();
+		this._players.onDisconnect.subscribe(this.handleDisconnect);
+	}
+
+	public get size(): number {
+		return this._players.size;
+	}
+
+	public get isEmpty(): boolean {
+		return this._players.isEmpty;
+	}
+
+	public addPlayer(player: Player): void {
+		const oldTracker = KillTracker._globalPlayers.get(player.id);
+		if (oldTracker !== undefined && oldTracker !== this) {
+			oldTracker.removePlayer(player);
+		}
+		this._players.add(player);
+		KillTracker._globalPlayers.set(player.id, this);
+		this.init();
+	}
+
+	public removePlayer(player: Player | string): void {
+		this._players.remove(player);
+		const id = typeof player === "string" ? player : player.id;
+		KillTracker._globalPlayers.delete(id);
+		const hitMapValue = this._hitMap.get(id);
+		if (hitMapValue !== undefined) {
+			system.clearRun(hitMapValue.timeoutId);
+		}
+		this._hitMap.delete(id);
+		if (this._players.isEmpty) {
+			this.shutdown();
+		}
+	}
+
+	public hasPlayer(player: Player | string): boolean {
+		return this._players.has(player);
+	}
+
+	public clearPlayers(): void {
+		for (const p of this._players.getPlayerIds()) {
+			this.removePlayer(p);
+		}
+		this._players.shutdown();
+		for (const value of this._hitMap.values()) {
+			// Sanity check
+			system.clearRun(value.timeoutId);
+		}
+		this._hitMap.clear();
+	}
+
+	public getPlayers(): Player[] {
+		return this._players.getAll();
+	}
+
+	public getPlayerIds(): SetIterator<string> {
+		return this._players.getPlayerIds();
 	}
 
 	public hasValidHitter(playerId: string): boolean {
+		if (!this._players.has(playerId)) {
+			return false;
+		}
 		const value: KillTrackerValue | undefined = this._hitMap.get(playerId);
 		if (value === undefined) {
 			return false;
@@ -60,6 +122,9 @@ export class KillTracker {
 	}
 
 	public hitterTicksRemaining(playerId: string): number {
+		if (!this._players.has(playerId)) {
+			return 0;
+		}
 		const value = this._hitMap.get(playerId);
 		if (!value) {
 			return 0;
@@ -68,6 +133,9 @@ export class KillTracker {
 	}
 
 	public getHitter(playerId: string): Entity | undefined {
+		if (!this._players.has(playerId)) {
+			return undefined;
+		}
 		const value = this._hitMap.get(playerId);
 		if (value === undefined || system.currentTick >= value.expireTick) {
 			return undefined;
@@ -81,6 +149,9 @@ export class KillTracker {
 	}
 
 	private onTimeoutExpire(playerId: string, expectedExpireTick: number): void {
+		if (!this._players.has(playerId)) {
+			return;
+		}
 		const value = this._hitMap.get(playerId);
 		if (value === undefined || value.expireTick !== expectedExpireTick) {
 			return;
@@ -93,6 +164,9 @@ export class KillTracker {
 	}
 
 	public setHitter(player: Player, hitter: Entity): void {
+		if (!this._players.has(player)) {
+			return;
+		}
 		const oldValue = this._hitMap.get(player.id);
 		if (oldValue !== undefined) {
 			system.clearRun(oldValue.timeoutId);
@@ -115,14 +189,10 @@ export class KillTracker {
 		this.onHitterSet.triggerEvent({ hitter: hitter, player: player });
 	}
 
-	public clearAll(): void {
-		for (const value of this._hitMap.values()) {
-			system.clearRun(value.timeoutId);
-		}
-		this._hitMap.clear();
-	}
-
 	public clearHitter(player: Player, triggerDeathEvent: boolean): void {
+		if (!this._players.has(player)) {
+			return;
+		}
 		this.handleHitterClear(player.id, player.name, triggerDeathEvent);
 	}
 
@@ -150,23 +220,29 @@ export class KillTracker {
 		}
 	}
 
-	private playerLeave = (event: PlayerLeaveAfterEvent): void => {
+	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
 		this.handleHitterClear(event.playerId, event.playerName, true);
+		this.removePlayer(event.playerId);
 	};
 
 	private entityHurt = (event: EntityHurtAfterEvent): void => {
 		if (
-			event.damageSource.damagingEntity !== undefined &&
-			isEntityValid(event.damageSource.damagingEntity) &&
 			event.hurtEntity instanceof Player &&
-			event.damageSource.damagingEntity.id !== event.hurtEntity.id
+			this._players.has(event.hurtEntity) &&
+			event.damageSource.damagingEntity !== undefined &&
+			event.damageSource.damagingEntity.id !== event.hurtEntity.id &&
+			isEntityValid(event.damageSource.damagingEntity)
 		) {
 			this.setHitter(event.hurtEntity, event.damageSource.damagingEntity);
 		}
 	};
 
 	private entityDie = (event: EntityDieAfterEvent): void => {
-		if (!isEntityValid(event.deadEntity) || event.deadEntity instanceof Player === false) {
+		if (
+			event.deadEntity instanceof Player === false ||
+			!this._players.has(event.deadEntity) ||
+			!isEntityValid(event.deadEntity)
+		) {
 			return;
 		}
 		let lastHitterId: string | undefined;
@@ -203,20 +279,19 @@ export class KillTracker {
 
 	public init(): void {
 		if (!this._isInitialized) {
-			world.afterEvents.playerLeave.subscribe(this.playerLeave);
 			world.afterEvents.entityHurt.subscribe(this.entityHurt);
 			world.afterEvents.entityDie.subscribe(this.entityDie);
+			this._players.init();
 			this._isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
 		if (this._isInitialized) {
-			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
+			this._isInitialized = false;
 			world.afterEvents.entityHurt.unsubscribe(this.entityHurt);
 			world.afterEvents.entityDie.unsubscribe(this.entityDie);
-			this.clearAll();
-			this._isInitialized = false;
+			this.clearPlayers();
 		}
 	}
 
