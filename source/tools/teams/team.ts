@@ -1,6 +1,7 @@
 import { type Entity, Player, world } from "@minecraft/server";
 import { ColorCode } from "../shared/colorCodes";
 import { DyeColorId } from "../shared/dyeColorId";
+import { isEntityValid } from "../shared/entityState";
 import type { TeleportLocation } from "../shared/locations";
 import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
 import { type EliminationEvent, EliminationManager } from "./eliminationManager";
@@ -106,10 +107,18 @@ export class Team {
 		for (const p of this._activePlayers.getPlayerIds()) {
 			Team._globalPlayerIds.delete(p);
 			this._activePlayers.remove(p);
+			const entity = world.getEntity(p);
+			if (entity instanceof Player && isEntityValid(entity)) {
+				Team.clearPlayerStyle(entity);
+			}
 		}
 		for (const p of this._eliminatedPlayers.getPlayerIds()) {
 			Team._globalPlayerIds.delete(p);
 			this._eliminatedPlayers.remove(p);
+			const entity = world.getEntity(p);
+			if (entity instanceof Player && isEntityValid(entity)) {
+				Team.clearPlayerStyle(entity);
+			}
 		}
 		if (this._eliminationManager !== null) {
 			this._eliminationManager.clearPlayers();
