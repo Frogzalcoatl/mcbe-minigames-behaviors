@@ -45,6 +45,7 @@ export class Team {
 
 	public shutdownEliminationManager(): void {
 		if (this._eliminationManager !== null) {
+			this._eliminationManager.onPlayerElimination.unsubscribe(this.handleElimination);
 			this._eliminationManager.shutdown();
 			this._eliminationManager = null;
 		}
@@ -57,7 +58,7 @@ export class Team {
 	private handleElimination = (event: EliminationEvent): void => {
 		this._activePlayers.remove(event.playerId);
 		const player: Entity | undefined = world.getEntity(event.playerId);
-		if (player instanceof Player) {
+		if (player instanceof Player && isEntityValid(player)) {
 			this._eliminatedPlayers.add(player);
 		}
 	};
