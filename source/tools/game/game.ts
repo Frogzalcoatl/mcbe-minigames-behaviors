@@ -75,32 +75,6 @@ export function gameTypeIcon(type: GameType): string {
 }
 
 export abstract class Game {
-	private static _globalPlayerIds = new Map<string, Game>();
-
-	public static findPlayer(playerId: string): Game | undefined {
-		return Game._globalPlayerIds.get(playerId);
-	}
-
-	private static _games = new Map<string, Game>();
-	private static _gamesByType = new Map<GameType, Game[]>();
-
-	public static getId(gameId: string): Game | undefined {
-		return Game._games.get(gameId);
-	}
-
-	public static getByType(type: GameType): readonly Game[] {
-		return Game._gamesByType.get(type) ?? [];
-	}
-
-	public static playerCountByType(type: GameType): number {
-		const list = Game._gamesByType.get(type) ?? [];
-		let count = 0;
-		for (const game of list) {
-			count += game._players.size;
-		}
-		return count;
-	}
-
 	public readonly id: string; // Should be unique to each instance
 	public readonly type: GameType;
 	public dimensionId: string;
@@ -192,4 +166,33 @@ export abstract class Game {
 	public abstract reset(): void;
 
 	public abstract shutdown(): void;
+
+	private static _globalPlayerIds = new Map<string, Game>();
+
+	public static findPlayer(playerId: string): Game | undefined {
+		return Game._globalPlayerIds.get(playerId);
+	}
+
+	private static _games = new Map<string, Game>();
+	private static _gamesByType = new Map<GameType, Game[]>();
+
+	public static getId(gameId: string): Game | undefined {
+		return Game._games.get(gameId);
+	}
+
+	public static getByType(type: GameType): readonly Game[] {
+		return Game._gamesByType.get(type) ?? [];
+	}
+
+	public static playerCountByType(type: GameType): number {
+		const list = Game._gamesByType.get(type);
+		if (list === undefined) {
+			return 0;
+		}
+		let count = 0;
+		for (const game of list) {
+			count += game._players.size;
+		}
+		return count;
+	}
 }
