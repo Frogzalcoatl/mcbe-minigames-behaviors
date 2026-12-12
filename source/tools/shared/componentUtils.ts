@@ -26,6 +26,9 @@ import { MinecraftEffectTypes } from "@minecraft/vanilla-data";
 export const MAX_EFFECT_DURATION: number = 2e7;
 
 export function removeItem(container: Container, item: ItemStack, amount: number): void {
+	if (amount <= 0) {
+		return;
+	}
 	const itemIndex = container.find(item);
 	if (itemIndex === undefined) {
 		return;
@@ -91,6 +94,8 @@ export function giveItem(
 		if (spawnOverflow.dimension.isChunkLoaded(spawnOverflow.location)) {
 			spawnOverflow.dimension.spawnItem(overflow, spawnOverflow.location);
 			amount -= overflow.amount;
+		} else {
+			break;
 		}
 	}
 	item.amount = savedAmount;
