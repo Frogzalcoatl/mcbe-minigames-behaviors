@@ -1,23 +1,14 @@
-import { type PlayerSpawnAfterEvent, world } from "@minecraft/server";
-import { mainHub } from "./games/mainHub";
+import { CommandPermissionLevel } from "@minecraft/server";
 import { Minigames } from "./minigames";
 
-// biome-ignore lint/style/useExportsLast: Need to run init() below
+// biome-ignore lint/style/useExportsLast: Non export line "minigames.init()" is needed
 export const minigames = new Minigames({
 	chatCooldownTicks: 10,
 	combatCooldownTicks: 140,
+	commandPermissions: {
+		simulatedPlayers: CommandPermissionLevel.Admin,
+		structures: CommandPermissionLevel.Admin,
+	},
 	namespace: "mg",
 });
 minigames.init();
-
-world.afterEvents.playerSpawn.subscribe((event: PlayerSpawnAfterEvent): void => {
-	if (event.initialSpawn) {
-		mainHub.queue(event.player);
-	}
-});
-
-world.afterEvents.worldLoad.subscribe(() => {
-	for (const p of world.getAllPlayers()) {
-		mainHub.queue(p);
-	}
-});

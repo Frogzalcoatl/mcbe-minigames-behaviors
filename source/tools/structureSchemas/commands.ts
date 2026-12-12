@@ -1,5 +1,5 @@
 import {
-	CommandPermissionLevel,
+	type CommandPermissionLevel,
 	type CustomCommandOrigin,
 	CustomCommandParamType,
 	type CustomCommandResult,
@@ -18,7 +18,10 @@ import {
 } from "../shared/commandOrigin";
 import type { StructureSchemaManager } from "./manager";
 
-export function registerStructureCommands(schemaManager: StructureSchemaManager): void {
+export function registerStructureCommands(
+	schemaManager: StructureSchemaManager,
+	permissionLevel: CommandPermissionLevel,
+): void {
 	system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 		const enumStructureIds: string = `${schemaManager.namespace}:ssm_structure_ids`;
 		const enumAnimationMode: string = `${schemaManager.namespace}:ssm_animation_mode`;
@@ -40,7 +43,7 @@ export function registerStructureCommands(schemaManager: StructureSchemaManager)
 					},
 					{ name: "animationSeconds", type: CustomCommandParamType.Integer },
 				],
-				permissionLevel: CommandPermissionLevel.Admin,
+				permissionLevel: permissionLevel,
 			},
 			(
 				origin: CustomCommandOrigin,
@@ -106,7 +109,7 @@ export function registerStructureCommands(schemaManager: StructureSchemaManager)
 				],
 				name: `${schemaManager.namespace}:existingsave`,
 				optionalParameters: [{ name: "at", type: CustomCommandParamType.Location }],
-				permissionLevel: CommandPermissionLevel.Admin,
+				permissionLevel: permissionLevel,
 			},
 			(
 				origin: CustomCommandOrigin,
@@ -158,7 +161,7 @@ export function registerStructureCommands(schemaManager: StructureSchemaManager)
 					{ name: "to", type: CustomCommandParamType.Location },
 				],
 				name: `${schemaManager.namespace}:newsave`,
-				permissionLevel: CommandPermissionLevel.Admin,
+				permissionLevel: permissionLevel,
 			},
 			(
 				origin: CustomCommandOrigin,

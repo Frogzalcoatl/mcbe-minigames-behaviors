@@ -3,7 +3,7 @@ import { minigames } from "..";
 import { spreadParticles } from "../tools/helpers/particles";
 import type { MountDespawnBeforeEvent } from "../tools/temporaryMountManager";
 
-minigames.mounts.despawnBeforeEvent.subscribe((event: MountDespawnBeforeEvent): void => {
+minigames.temporaryMounts.despawnBeforeEvent.subscribe((event: MountDespawnBeforeEvent): void => {
 	if (event.fromWorldRestart) {
 		return;
 	}
