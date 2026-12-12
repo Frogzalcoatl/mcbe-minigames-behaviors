@@ -96,6 +96,7 @@ export abstract class Game {
 		}
 		this._players.add(player);
 		Game._globalPlayerIds.set(player.id, this);
+		player.sendMessage(`§7Joined: ${this.id}`);
 	}
 
 	// Call in this.leave() implementation
