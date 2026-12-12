@@ -4,8 +4,8 @@ Each minigame instance is split into its own custom dimension.
 
 ## Games
 Will include established games from popular servers such as Kit Pvp, Skywars, and The Bridge.
-We will brainstorm unique game ideas in the future.
-I'll start a list of games I'm interested in adding below.
+Will brainstorm unique game ideas in the future.
+Below is a list of games I'm interested in adding.
 
 - Kit Pvp
 - Duels
@@ -15,9 +15,32 @@ I'll start a list of games I'm interested in adding below.
 - Bedwars
 - Build Battle
 
-## Structure Loading
+## Features
+This project includes a folder of modular, reusable features in ``source/tools/``.
+These include:
+
+- Kit Manager
+- Simulated Player Manager
+- Structure Manager
+- Teams
+- Elimination Manager for Teams (respawns etc.)
+- Chat Cooldown / Styling Manager
+- Custom Dimension Manager
+- Death Location Tracker
+- Death Time Tracker
+- Abstract Game class
+- Item Event Manager (Item Use, Item Cooldowns, and Player Swing)
+- Java Golden Apple Behavior
+- Kill Tracker
+- Projectile Tracker
+- Temporary Mount Manager
+- Waiting Rooms
+
+Documentation for these features in the future, but for now, they are simply listed here.
+
+## Structures
 This project does not rely on a world file.
-We solely use structure files to improve ease of collaboration.
+It solely uses structure files to improve ease of collaboration.
 
 ### Exporting Structures
 Structures built by contributors should be exported to .mcstructure files using structure blocks in game.
@@ -82,6 +105,3 @@ Use the **/load** command. Example:
 /load "username/myStructure"
 ```
 Loads structure with id "username/myStructure" at the user's current position.
-
-## Features
-I am in the process of refactoring this pack's features. Will update this once done.
