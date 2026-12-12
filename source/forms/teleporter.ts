@@ -5,7 +5,7 @@ import {
 	type GameTypeInfo,
 	gameTypeDummyInfo,
 	gameTypeGetInfo,
-	gameTypesFilterPublicity,
+	gameTypesArrFilterPublicity,
 } from "../games/gameTypes";
 import { Game } from "../tools/game/game";
 import { safeActionFormShow } from "../tools/shared/safeFormShow";
@@ -13,7 +13,7 @@ import { safeActionFormShow } from "../tools/shared/safeFormShow";
 export async function showFormTeleporter(player: Player): Promise<void> {
 	const form = new ActionFormData();
 	form.title("§0Teleporter");
-	const gameTypes = gameTypesFilterPublicity(true);
+	const gameTypes = gameTypesArrFilterPublicity(true);
 	for (const type of gameTypes) {
 		const info: GameTypeInfo | undefined = gameTypeGetInfo(type) ?? gameTypeDummyInfo(type);
 		const playerCount: number = Game.playerCountByType(type);

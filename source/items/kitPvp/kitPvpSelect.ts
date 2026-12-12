@@ -4,7 +4,6 @@ import {
 	type ItemUseAfterEvent,
 	type Player,
 	type PlayerSwingStartAfterEvent,
-	world,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";

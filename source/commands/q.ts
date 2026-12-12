@@ -2,27 +2,27 @@ import {
 	CommandPermissionLevel,
 	type CustomCommandOrigin,
 	CustomCommandParamType,
-	type CustomCommandRegistry,
 	type CustomCommandResult,
 	CustomCommandStatus,
 	type Player,
+	type StartupEvent,
 	system,
 } from "@minecraft/server";
-import { PACK_NAMESPACE } from "../constants";
-import { showFormTeleporter } from "../forms/teleporter";
-import { RoomType } from "../tools/room/roomType";
+import { minigames } from "../config";
+import { type GameType, gameTypeQueue, gameTypesArrFilterPublicity } from "../games/gameTypes";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
-import { commandEnums } from "./enums";
 
-export function registerCommandQ(registry: CustomCommandRegistry): void {
-	registry.registerCommand(
+system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
+	const enumName = `${minigames.namespace}:game_types`;
+	event.customCommandRegistry.registerEnum(enumName, gameTypesArrFilterPublicity(true));
+	event.customCommandRegistry.registerCommand(
 		{
 			description: "Join a game queue.",
-			name: `${PACK_NAMESPACE}:q`,
-			optionalParameters: [{ name: commandEnums.roomTypeId, type: CustomCommandParamType.Enum }],
+			mandatoryParameters: [{ name: enumName, type: CustomCommandParamType.Enum }],
+			name: `${minigames.namespace}:q`,
 			permissionLevel: CommandPermissionLevel.Any,
 		},
-		(origin: CustomCommandOrigin, roomTypeId?: string): CustomCommandResult | undefined => {
+		(origin: CustomCommandOrigin, gameType: GameType): CustomCommandResult | undefined => {
 			const player: Player | null = getPlayerFromOrigin(origin);
 			if (player === null) {
 				return {
@@ -30,21 +30,18 @@ export function registerCommandQ(registry: CustomCommandRegistry): void {
 					status: CustomCommandStatus.Failure,
 				};
 			}
+			if (!gameTypesArrFilterPublicity(true).includes(gameType)) {
+				return {
+					message: `Invalid game type "${gameType}"`,
+					status: CustomCommandStatus.Failure,
+				};
+			}
 			system.run(() => {
-				if (roomTypeId === undefined) {
-					showFormTeleporter(player);
-					return;
-				}
-				const roomType: RoomType | undefined = RoomType.get(roomTypeId);
-				if (roomType === undefined) {
-					player.sendMessage(`§cUnable to find "${roomTypeId}"`);
-					return;
-				}
-				roomType.queue(player);
+				gameTypeQueue(gameType, player);
 			});
 			return {
 				status: CustomCommandStatus.Success,
 			};
 		},
 	);
-}
+});

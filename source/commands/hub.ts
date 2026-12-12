@@ -2,23 +2,21 @@ import {
 	CommandPermissionLevel,
 	type CustomCommandOrigin,
 	CustomCommandParamType,
-	type CustomCommandRegistry,
 	type CustomCommandResult,
 	CustomCommandStatus,
 	type Player,
+	type StartupEvent,
 	system,
 } from "@minecraft/server";
-import { gameIds, PACK_NAMESPACE } from "../constants";
-import type { LocalHub } from "../tools/game/tools/localHub";
-import { Room } from "../tools/room/room";
-import { RoomType } from "../tools/room/roomType";
+import { minigames } from "../config";
+import { gameTypesRunHub } from "../games/gameTypes";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
 
-export function registerCommandHub(registry: CustomCommandRegistry): void {
-	registry.registerCommand(
+system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
+	event.customCommandRegistry.registerCommand(
 		{
 			description: "Transfer to hub.",
-			name: `${PACK_NAMESPACE}:hub`,
+			name: `${minigames.namespace}:hub`,
 			optionalParameters: [{ name: "id", type: CustomCommandParamType.Integer }],
 			permissionLevel: CommandPermissionLevel.Any,
 		},
@@ -30,44 +28,12 @@ export function registerCommandHub(registry: CustomCommandRegistry): void {
 					status: CustomCommandStatus.Failure,
 				};
 			}
-			const playerRoom: Room | undefined = Room.findPlayer(player);
-			if (playerRoom?.localHub?.isActive && !playerRoom.localHub.has(player)) {
-				const hub: LocalHub = playerRoom.localHub;
-				system.run(() => {
-					hub.join(player);
-				});
-				return;
-			}
-			const mainHubRoomType: RoomType | undefined = RoomType.get(gameIds.mainHub);
-			if (mainHubRoomType === undefined) {
-				return {
-					message: "No valid hubs found",
-					status: CustomCommandStatus.Failure,
-				};
-			}
-			const actualIndex: number = displayIndex - 1;
-			if (actualIndex >= mainHubRoomType.rooms.length || actualIndex < 0) {
-				return {
-					message: `Invalid hub id "${displayIndex}". Must be within range 1-${mainHubRoomType.rooms.length}`,
-					status: CustomCommandStatus.Failure,
-				};
-			}
-			const room: Room | undefined = mainHubRoomType.rooms[actualIndex];
-			if (room === undefined) {
-				return {
-					message: `Unable to join hub`,
-					status: CustomCommandStatus.Failure,
-				};
-			}
 			system.run(() => {
-				const joinResult: boolean = room.join(player);
-				if (!joinResult) {
-					player.sendMessage("§cUnable to join hub");
-				}
+				gameTypesRunHub(player, displayIndex);
 			});
 			return {
 				status: CustomCommandStatus.Success,
 			};
 		},
 	);
-}
+});

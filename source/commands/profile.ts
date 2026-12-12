@@ -2,21 +2,21 @@ import {
 	CommandPermissionLevel,
 	type CustomCommandOrigin,
 	CustomCommandParamType,
-	type CustomCommandRegistry,
 	type CustomCommandResult,
 	CustomCommandStatus,
 	type Player,
+	type StartupEvent,
 	system,
 } from "@minecraft/server";
-import { PACK_NAMESPACE } from "../constants";
+import { minigames } from "../config";
 import { showFormAllProfiles, showFormPlayerProfile } from "../forms/profiles";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
 
-export function registerCommandProfile(registry: CustomCommandRegistry): void {
-	registry.registerCommand(
+system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
+	event.customCommandRegistry.registerCommand(
 		{
 			description: "View a player profile",
-			name: `${PACK_NAMESPACE}:profile`,
+			name: `${minigames.namespace}:profile`,
 			optionalParameters: [{ name: "player", type: CustomCommandParamType.PlayerSelector }],
 			permissionLevel: CommandPermissionLevel.Any,
 		},
@@ -57,4 +57,4 @@ export function registerCommandProfile(registry: CustomCommandRegistry): void {
 			}
 		},
 	);
-}
+});

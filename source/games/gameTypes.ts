@@ -17,7 +17,7 @@ export interface GameTypeInfo {
 	readonly displayName: string;
 	readonly icon: string;
 	readonly isPublic: boolean; // if false, should only be displayed to operators
-	readonly onHub?: (player: Player) => GameJoinResult;
+	readonly onHub?: (player: Player, displayIndex?: number) => GameJoinResult;
 	readonly queue: (player: Player, games: readonly Game[]) => GameJoinResult;
 	readonly settingsForm?: (viewer: Player) => Promise<void>;
 }
@@ -36,7 +36,7 @@ export function gameTypeQueue(type: GameType, player: Player): GameJoinResult {
 	return gameTypeInfo.get(type)?.queue(player, Game.getByType(type)) ?? GameJoinResult.Failure;
 }
 
-export function gameTypesFilterPublicity(isPublic: boolean): GameType[] {
+export function gameTypesArrFilterPublicity(isPublic: boolean): GameType[] {
 	const result: GameType[] = [];
 	for (const type of Object.values(GameType)) {
 		const info = gameTypeInfo.get(type);
@@ -47,12 +47,15 @@ export function gameTypesFilterPublicity(isPublic: boolean): GameType[] {
 	return result;
 }
 
-export function gameTypesRunHub(player: Player): GameJoinResult {
+export function gameTypesRunHub(player: Player, displayIndex?: number): GameJoinResult {
 	const game = Game.findPlayer(player.id);
 	if (game !== undefined) {
+		if (game.type === GameType.MainHub) {
+			return game.join(player);
+		}
 		const info = gameTypeInfo.get(game.type);
 		if (info !== undefined && info.onHub !== undefined) {
-			return info.onHub(player);
+			return info.onHub(player, displayIndex);
 		}
 	}
 	return gameTypeQueue(GameType.MainHub, player);

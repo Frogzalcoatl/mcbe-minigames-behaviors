@@ -1,21 +1,21 @@
 import {
 	CommandPermissionLevel,
 	type CustomCommandOrigin,
-	type CustomCommandRegistry,
 	type CustomCommandResult,
 	CustomCommandStatus,
 	type Player,
+	type StartupEvent,
 	system,
 } from "@minecraft/server";
-import { PACK_NAMESPACE } from "../constants";
+import { minigames } from "../config";
 import { showFormSettings } from "../forms/settings";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
 
-export function registerCommandSettings(registry: CustomCommandRegistry): void {
-	registry.registerCommand(
+system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
+	event.customCommandRegistry.registerCommand(
 		{
 			description: "Manage active rooms.",
-			name: `${PACK_NAMESPACE}:settings`,
+			name: `${minigames.namespace}:settings`,
 			permissionLevel: CommandPermissionLevel.Admin,
 		},
 		(origin: CustomCommandOrigin): CustomCommandResult | undefined => {
@@ -32,4 +32,4 @@ export function registerCommandSettings(registry: CustomCommandRegistry): void {
 			return { status: CustomCommandStatus.Success };
 		},
 	);
-}
+});
