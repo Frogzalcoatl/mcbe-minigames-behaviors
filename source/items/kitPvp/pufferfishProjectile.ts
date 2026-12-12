@@ -1,13 +1,13 @@
-import { GameMode, type ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
+import { GameMode, ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { tools } from "../../tools";
-import { pufferfishProjectile } from "../../tools/projectiles/pufferfish";
-import { decrementMainhandItem, defaultItemStackFunc } from "../../tools/shared/componentUtils";
+import { minigames } from "../../config";
+import { decrementMainhandItem } from "../../tools/shared/componentUtils";
+import { pufferfishProjectile } from "../projectiles/pufferfish";
 
 const typeId: string = MinecraftItemTypes.Pufferfish;
 const nameTag: string = "§r§aPufferfish§7 (Use)";
 
-tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
+minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	if (event.source.getGameMode() !== GameMode.Creative) {
 		decrementMainhandItem(event.source);
 	}
@@ -16,5 +16,7 @@ tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
 });
 
 export function itemPufferfishProjectile(): ItemStack {
-	return defaultItemStackFunc(typeId, nameTag);
+	const item = new ItemStack(typeId);
+	item.nameTag = nameTag;
+	return item;
 }

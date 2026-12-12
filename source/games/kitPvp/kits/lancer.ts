@@ -8,7 +8,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/game/kits";
+} from "../../../tools/kits/manager";
 import { applyEnchant, setDurability } from "../../../tools/shared/componentUtils";
 
 export function getKitLancer(): Kit {

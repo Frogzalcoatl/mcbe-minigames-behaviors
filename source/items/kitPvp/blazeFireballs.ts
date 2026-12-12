@@ -1,14 +1,14 @@
-import { GameMode, type ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
+import { GameMode, ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
 import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { tools } from "../../tools";
-import { throwFireballFromEntity } from "../../tools/projectiles/fireball";
-import { decrementMainhandItem, defaultItemStackFunc } from "../../tools/shared/componentUtils";
+import { minigames } from "../../config";
+import { throwFireballFromEntity } from "../../tools/helpers/fireball";
+import { decrementMainhandItem } from "../../tools/shared/componentUtils";
 
 const typeId: string = MinecraftItemTypes.FireCharge;
 const nameTag: string = "§rBlaze Fireball";
 const blazeFireballSpeed: number = 4;
 
-tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
+minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	if (event.source.getGameMode() !== GameMode.Creative) {
 		decrementMainhandItem(event.source);
 	}
@@ -17,5 +17,7 @@ tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
 });
 
 export function itemBlazeFireball(): ItemStack {
-	return defaultItemStackFunc(typeId, nameTag);
+	const item = new ItemStack(typeId);
+	item.nameTag = nameTag;
+	return item;
 }

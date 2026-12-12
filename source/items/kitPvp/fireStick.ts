@@ -3,11 +3,10 @@ import {
 	type EntityEquippableComponent,
 	type EntityHitEntityAfterEvent,
 	EquipmentSlot,
-	type ItemStack,
+	ItemStack,
 	world,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { defaultItemStackFunc } from "../../tools/shared/componentUtils";
 
 const typeId: string = MinecraftItemTypes.BlazeRod;
 const nameTag: string = "§r§eFire Stick";
@@ -33,5 +32,7 @@ world.afterEvents.entityHitEntity.subscribe((event: EntityHitEntityAfterEvent) =
 });
 
 export function itemFireStick(): ItemStack {
-	return defaultItemStackFunc(typeId, nameTag);
+	const item = new ItemStack(typeId);
+	item.nameTag = nameTag;
+	return item;
 }

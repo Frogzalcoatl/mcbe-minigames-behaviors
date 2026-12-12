@@ -1,6 +1,6 @@
 import { type Player, system, world } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
-import { Room } from "../tools/room/room";
+import { Game } from "../tools/game/game";
 import { safeActionFormShow } from "../tools/shared/safeFormShow";
 
 export async function showFormPlayerProfile(
@@ -10,11 +10,11 @@ export async function showFormPlayerProfile(
 ): Promise<void> {
 	const form = new ActionFormData();
 	form.title(`§0${playerToView.name}`);
-	let room: Room | undefined = Room.findPlayer(playerToView);
+	let game: Game | undefined = Game.findPlayer(playerToView.id);
 	let currentButtonIndex = 0;
 	let joinButtonIndex: number | undefined;
-	if (viewer.id !== playerToView.id && room !== undefined) {
-		form.button(`>> Join <<\nPlaying: ${room.displayName}`);
+	if (viewer.id !== playerToView.id && game !== undefined) {
+		form.button(`>> Join <<\nCurrently On: ${game.type}`);
 		joinButtonIndex = currentButtonIndex;
 		currentButtonIndex++;
 	}
@@ -29,9 +29,9 @@ export async function showFormPlayerProfile(
 			});
 		}
 	} else if (resp.selection === joinButtonIndex) {
-		room = Room.findPlayer(playerToView);
-		if (room !== undefined) {
-			room.join(viewer);
+		game = Game.findPlayer(playerToView.id);
+		if (game !== undefined) {
+			game.join(viewer);
 		}
 	}
 }

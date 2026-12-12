@@ -2,7 +2,7 @@ import {
 	type Entity,
 	EntityDamageCause,
 	GameMode,
-	type ItemStack,
+	ItemStack,
 	type ItemUseAfterEvent,
 	Player,
 	system,
@@ -10,10 +10,10 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { tools } from "../../tools";
+import { minigames } from "../../config";
+import { beamFromEntity } from "../../tools/helpers/beam";
 import { beamParticles } from "../../tools/helpers/particles";
-import { beamFrom } from "../../tools/projectiles/beam";
-import { decrementMainhandItem, defaultItemStackFunc } from "../../tools/shared/componentUtils";
+import { decrementMainhandItem } from "../../tools/shared/componentUtils";
 
 const typeId: string = MinecraftItemTypes.EndRod;
 const nameTag: string = "§r§bLightning§7 (Use)";
@@ -58,17 +58,19 @@ world.afterEvents.entityHurt.subscribe((event) => {
 	if (thrower === undefined || !thrower.isValid || thrower.id === event.hurtEntity.id) {
 		return;
 	}
-	tools.killTracker.setCombat(event.hurtEntity, thrower);
+	minigames.killTracker.setHitter(event.hurtEntity, thrower);
 });
 
-tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
+minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	if (event.source.getGameMode() !== GameMode.Creative) {
 		decrementMainhandItem(event.source);
 	}
-	beamFrom(event.source, 128, onHit);
+	beamFromEntity(event.source, 128, onHit);
 	event.source.dimension.playSound("cauldron_drip.water.pointed_dripstone", event.source.location);
 });
 
 export function itemLightning(): ItemStack {
-	return defaultItemStackFunc(typeId, nameTag);
+	const item = new ItemStack(typeId);
+	item.nameTag = nameTag;
+	return item;
 }

@@ -7,31 +7,26 @@ import {
 	system,
 } from "@minecraft/server";
 import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { tools } from "../../tools";
-import { spawnTemporaryMount } from "../../tools/helpers/actions";
-import { defaultItemStackFunc } from "../../tools/shared/componentUtils";
+import { minigames } from "../../config";
+import { isEntityValid } from "../../tools/shared/entityState";
 
 const typeId: string = MinecraftItemTypes.ZombieHorseSpawnEgg;
 const nameTag: string = "§r§dZombie Horse §7(Use)";
 const horseRideDurationTicks: number = 20 * 8;
 
-tools.items.cooldowns.set(nameTag, typeId, 20 * 15, true);
-
-tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
-	if (!tools.items.cooldowns.check(event.source, event.itemStack)) {
-		return;
-	}
-	const entity: Entity | null = spawnTemporaryMount(
+// 15 second cooldown
+minigames.items.registerItemUse(typeId, nameTag, 300, (event: ItemUseAfterEvent): void => {
+	const entity: Entity | undefined = minigames.temporaryMounts.spawn(
 		MinecraftEntityTypes.ZombieHorse,
 		event.source,
 		horseRideDurationTicks,
 	);
-	if (entity === null) {
+	if (entity === undefined) {
 		return;
 	}
 	system.runTimeout(() => {
 		// Must wait one tick for inventory to exist
-		if (!entity.isValid) {
+		if (!isEntityValid(entity)) {
 			return;
 		}
 		entity.extinguishFire();
@@ -46,5 +41,7 @@ tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
 });
 
 export function itemZombieHorse(): ItemStack {
-	return defaultItemStackFunc(typeId, nameTag);
+	const item = new ItemStack(typeId);
+	item.nameTag = nameTag;
+	return item;
 }

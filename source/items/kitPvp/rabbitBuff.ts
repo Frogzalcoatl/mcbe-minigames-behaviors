@@ -1,14 +1,14 @@
-import type { ItemStack, ItemUseAfterEvent } from "@minecraft/server";
+import { ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { tools } from "../../tools";
-import { decrementMainhandItem, defaultItemStackFunc } from "../../tools/shared/componentUtils";
+import { minigames } from "../../config";
+import { decrementMainhandItem } from "../../tools/shared/componentUtils";
 
 const typeId: string = MinecraftItemTypes.GoldenCarrot;
 const nameTag: string = "§r§eGolden Carrot §7(Use)";
 const effectDurationTicks: number = 20 * 10;
 const absorptionDurationTicks: number = 20 * 180;
 
-tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
+minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	decrementMainhandItem(event.source);
 	event.source.addEffect(MinecraftEffectTypes.Speed, effectDurationTicks, { amplifier: 4 });
 	event.source.addEffect(MinecraftEffectTypes.JumpBoost, effectDurationTicks, {
@@ -25,5 +25,7 @@ tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
 });
 
 export function itemRabbitGoldenCarrot(): ItemStack {
-	return defaultItemStackFunc(typeId, nameTag);
+	const item = new ItemStack(typeId);
+	item.nameTag = nameTag;
+	return item;
 }

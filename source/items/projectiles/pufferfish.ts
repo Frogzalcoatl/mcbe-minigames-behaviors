@@ -7,6 +7,7 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftEntityTypes } from "@minecraft/vanilla-data";
+import { minigames } from "../../config";
 import { spreadParticles } from "../../tools/helpers/particles";
 
 function despawnEffects(pos: Vector3, dimension: Dimension): void {
@@ -27,7 +28,7 @@ function applyPoisonToEntities(thrower: Entity, pufferfish: Entity, maxDistance:
 		}
 		entity.addEffect(MinecraftEffectTypes.Poison, 20 * 10, { amplifier: 4 });
 		if (entity instanceof Player) {
-			tools.killTracker.setCombat(entity, thrower);
+			minigames.killTracker.setHitter(entity, thrower);
 		}
 	}
 }

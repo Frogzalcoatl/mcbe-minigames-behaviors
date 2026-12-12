@@ -1,31 +1,38 @@
-import { type Player, world } from "@minecraft/server";
+import { EntityComponentTypes, GameMode, type Player, world } from "@minecraft/server";
+import { MinecraftEffectTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { Game, GameJoinResult } from "../../tools/game/game";
-import { KillTracker } from "../../tools/killTracker";
-import type { TeleportLocation } from "../../tools/shared/locations";
+import { clearEntityEffects, MAX_EFFECT_DURATION } from "../../tools/shared/componentUtils";
+import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
-import { GameType, gameTypeInfoRegister } from "../gameTypes";
-import type { KitPvpHub } from "./hub";
+import { GameType, gameTypeGetInfo, gameTypeQueue, gameTypeRegisterInfo } from "../gameTypes";
+import { settingsFormResetButtons } from "../settingsPresets";
 
-gameTypeInfoRegister(GameType.KitPvpArena, {
+gameTypeRegisterInfo(GameType.KitPvpArena, {
 	displayName: "KitPvp Arena",
 	icon: "textures/items/blaze_powder.png",
 	isPublic: false,
-	queue(_player: Player, _games: readonly Game[]): GameJoinResult {
-		return GameJoinResult.Success;
+	queue(player: Player, _games: readonly Game[]): GameJoinResult {
+		// Players should not be able to directly queue into an arena
+		// Simply queue into kit pvp hub instead
+		return (
+			gameTypeGetInfo(GameType.KitPvpHub)?.queue(player, Game.getByType(GameType.KitPvpHub)) ??
+			GameJoinResult.Failure
+		);
+	},
+	async settingsForm(viewer: Player): Promise<void> {
+		settingsFormResetButtons(viewer, GameType.KitPvpArena);
 	},
 });
 
 export class KitPvpArena extends Game {
 	public spawnPoints: TeleportLocation[];
 	public hubId: string;
-	public readonly killTracker: KillTracker;
 
-	public constructor(id: string, hubId: string, hitCooldownTicks: number) {
+	public constructor(id: string, hubId: string) {
 		super(id, GameType.KitPvpArena, minigames.dimensions.register(hubId));
 		this.spawnPoints = [];
 		this.hubId = hubId;
-		this.killTracker = new KillTracker(hitCooldownTicks);
 	}
 
 	public canJoin(_player: Player): GameJoinResult {
@@ -33,16 +40,42 @@ export class KitPvpArena extends Game {
 	}
 
 	public join(player: Player): GameJoinResult {
+		const currentGame = Game.findPlayer(player.id);
+		if (currentGame === undefined || currentGame.type !== GameType.KitPvpHub) {
+			// Should only be able to join arena from the kit pvp hub
+			return gameTypeQueue(GameType.KitPvpHub, player);
+		}
+		const randomIndex = Math.floor(Math.random() * this.spawnPoints.length);
+		let spawnPoint: TeleportLocation | undefined;
+		for (let i = 0; i < this.spawnPoints.length; i++) {
+			const current = this.spawnPoints[(i + randomIndex) % this.spawnPoints.length];
+			if (current !== undefined) {
+				spawnPoint = current;
+				break;
+			}
+		}
+		if (spawnPoint === undefined) {
+			player.sendMessage("§cNo valid spawn points in arena");
+			gameTypeQueue(GameType.KitPvpHub, player);
+			return GameJoinResult.Failure;
+		}
 		this.addPlayer(player);
-		this.killTracker.init();
+		player.setGameMode(GameMode.Adventure);
+		const health = player.getComponent(EntityComponentTypes.Health);
+		clearEntityEffects(player);
+		if (health !== undefined) {
+			health.resetToMaxValue();
+		}
+		player.addEffect(MinecraftEffectTypes.Saturation, MAX_EFFECT_DURATION, {
+			amplifier: 255,
+			showParticles: false,
+		});
+		teleportLocation(player, spawnPoint);
 		return GameJoinResult.Success;
 	}
 
 	public leave(player: Player): void {
 		this.removePlayer(player);
-		if (this.playerCount === 0) {
-			this.killTracker.shutdown();
-		}
 	}
 
 	protected handleDisconnect = (_event: PlayerManagerDisconnectEvent): void => {};

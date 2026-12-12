@@ -3,8 +3,8 @@ import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import {
 	GameType,
 	type GameTypeInfo,
-	gameTypeInfoDummy,
-	gameTypeInfoGet,
+	gameTypeDummyInfo,
+	gameTypeGetInfo,
 } from "../games/gameTypes";
 import { Game } from "../tools/game/game";
 import { safeActionFormShow } from "../tools/shared/safeFormShow";
@@ -38,7 +38,7 @@ export async function showFormSettings(player: Player): Promise<void> {
 	const gameTypesStartingIndex: number = 1;
 	const gameTypes = Object.values(GameType);
 	for (const type of gameTypes) {
-		const info: GameTypeInfo = gameTypeInfoGet(type) ?? gameTypeInfoDummy(type);
+		const info: GameTypeInfo = gameTypeGetInfo(type) ?? gameTypeDummyInfo(type);
 		const playerCount: number = Game.playerCountByType(type);
 		form.button(
 			`${info.displayName}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,
@@ -57,7 +57,7 @@ export async function showFormSettings(player: Player): Promise<void> {
 	}
 	const selectedType: GameType | undefined = gameTypes[resp.selection - gameTypesStartingIndex];
 	if (selectedType !== undefined) {
-		const info: GameTypeInfo | undefined = gameTypeInfoGet(selectedType);
+		const info: GameTypeInfo | undefined = gameTypeGetInfo(selectedType);
 		if (info !== undefined && info.settingsForm !== undefined) {
 			const form = info.settingsForm;
 			system.run(() => {

@@ -4,27 +4,47 @@ import {
 	type ItemUseAfterEvent,
 	type Player,
 	type PlayerSwingStartAfterEvent,
+	world,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { kitPvpKits } from "../../games/kitPvp/arena";
-import { joinKitPvpArena } from "../../games/kitPvp/joinArena";
-import { tools } from "../../tools";
-import type { Kit } from "../../tools/game/kits";
+import { minigames } from "../../config";
+import { GameType } from "../../games/gameTypes";
+import { KitPvpHub } from "../../games/kitPvp/hub";
+import { Game, GameJoinResult } from "../../tools/game/game";
+import { kitSelectionForm } from "../../tools/kits/form";
+import type { Kit } from "../../tools/kits/manager";
+import { clearEntityEquippable, clearEntityInventory } from "../../tools/shared/componentUtils";
 
 const typeId: string = MinecraftItemTypes.TotemOfUndying;
 const nameTag: string = "§r§eKit Select §7(Use)";
 
 async function callback(player: Player): Promise<void> {
-	const selectedKit: Kit | undefined = await tools.kitManager.form(kitPvpKits, player);
-	if (selectedKit !== undefined) {
-		joinKitPvpArena(player, selectedKit);
+	const game = Game.findPlayer(player.id);
+	if (game instanceof KitPvpHub === false) {
+		player.sendMessage(`§cYou must be in a ${GameType.KitPvpHub} to use this item`);
+		return;
 	}
+	const arena = Game.getId(game.arenaId);
+	if (arena === undefined) {
+		player.sendMessage(`§cUnable to get kit pvp arena "${game.arenaId}"`);
+		return;
+	}
+	const selectedKit: Kit | undefined = await kitSelectionForm(game.kits, player);
+	if (selectedKit === undefined) {
+		return;
+	}
+	if (arena.join(player) !== GameJoinResult.Success) {
+		return;
+	}
+	clearEntityInventory(player);
+	clearEntityEquippable(player);
+	minigames.kits.set(player, selectedKit);
 }
-tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
+minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	callback(event.source);
 });
 
-tools.items.onSwing(nameTag, typeId, (event: PlayerSwingStartAfterEvent): void => {
+minigames.items.registerItemSwing(typeId, nameTag, (event: PlayerSwingStartAfterEvent): void => {
 	callback(event.player);
 });
 

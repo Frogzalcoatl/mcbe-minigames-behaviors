@@ -1,14 +1,14 @@
-import { GameMode, type ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
+import { GameMode, ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { tools } from "../../tools";
-import { decrementMainhandItem, defaultItemStackFunc } from "../../tools/shared/componentUtils";
+import { minigames } from "../../config";
+import { decrementMainhandItem } from "../../tools/shared/componentUtils";
 
 const typeId: string = MinecraftItemTypes.HeartOfTheSea;
 const nameTag: string = "§r§bPoseidon Buff §7(Use)";
 const effectDurationTicks: number = 20 * 10;
 const absoprtionDurationTicks: number = 20 * 120;
 
-tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
+minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	if (event.source.getGameMode() !== GameMode.Creative) {
 		decrementMainhandItem(event.source);
 	}
@@ -25,5 +25,7 @@ tools.items.onUse(nameTag, typeId, (event: ItemUseAfterEvent): void => {
 });
 
 export function itemPoseidonBuff(): ItemStack {
-	return defaultItemStackFunc(typeId, nameTag);
+	const item = new ItemStack(typeId);
+	item.nameTag = nameTag;
+	return item;
 }

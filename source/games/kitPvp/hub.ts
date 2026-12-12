@@ -1,25 +1,40 @@
-import { type Player, world } from "@minecraft/server";
+import {
+	EntityComponentTypes,
+	GameMode,
+	type Player,
+	PlayerPermissionLevel,
+	world,
+} from "@minecraft/server";
 import { minigames } from "../../config";
+import { itemKitPvpSelect } from "../../items/kitPvp/kitPvpSelect";
+import { itemSettings } from "../../items/other/settings";
+import { itemTeleporter } from "../../items/other/teleporter";
 import { Game, GameJoinResult } from "../../tools/game/game";
-import type { TeleportLocation } from "../../tools/shared/locations";
+import type { Kit } from "../../tools/kits/manager";
+import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
-import { GameType, gameTypeInfoRegister } from "../gameTypes";
+import { GameType, gameTypeRegisterInfo } from "../gameTypes";
+import { queueRandomSkipCanJoin } from "../queuePresets";
+import { settingsFormResetButtons } from "../settingsPresets";
 
-gameTypeInfoRegister(GameType.KitPvpHub, {
+gameTypeRegisterInfo(GameType.KitPvpHub, {
 	displayName: "KitPvp",
 	icon: "textures/items/blaze_powder.png",
 	isPublic: true,
-	queue(_player: Player, _games: readonly Game[]): GameJoinResult {
-		return GameJoinResult.Success;
+	queue: queueRandomSkipCanJoin,
+	async settingsForm(viewer: Player): Promise<void> {
+		settingsFormResetButtons(viewer, GameType.KitPvpHub);
 	},
 });
 
 export class KitPvpHub extends Game {
-	public spawn: TeleportLocation;
+	public readonly kits: Kit[];
+	public readonly arenaId: string;
 
-	public constructor(id: string, spawn: TeleportLocation) {
+	public constructor(id: string, arenaId: string) {
 		super(id, GameType.KitPvpHub, minigames.dimensions.register(id));
-		this.spawn = spawn;
+		this.kits = [];
+		this.arenaId = arenaId;
 	}
 
 	public canJoin(_player: Player): GameJoinResult {
@@ -27,7 +42,25 @@ export class KitPvpHub extends Game {
 	}
 
 	public join(player: Player): GameJoinResult {
+		const dimension = this.dimension;
+		if (dimension === undefined) {
+			player.sendMessage(`§4Unable to join: §cInvalid dimension ID "${this.dimensionId}"`);
+			return GameJoinResult.Failure;
+		}
 		this.addPlayer(player);
+		player.setGameMode(GameMode.Adventure);
+		hubEffectHelper(player);
+		clearEntityEquippable(player);
+		const inventory = player.getComponent(EntityComponentTypes.Inventory);
+		if (inventory !== undefined) {
+			inventory.container.clearAll();
+			inventory.container.setItem(4, itemTeleporter());
+			inventory.container.setItem(2, itemKitPvpSelect());
+			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
+				inventory.container.setItem(8, itemSettings());
+			}
+		}
+		player.teleport({ x: 0, y: 0, z: 0 }, { dimension: dimension });
 		return GameJoinResult.Success;
 	}
 

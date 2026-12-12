@@ -3,7 +3,7 @@
 /** biome-ignore-all lint/style/useExportsLast: Registering types beneath export of enum */
 
 import type { Player } from "@minecraft/server";
-import { type Game, GameJoinResult } from "../tools/game/game";
+import { Game, GameJoinResult } from "../tools/game/game";
 
 export const GameType = {
 	MainHub: "hub",
@@ -22,17 +22,43 @@ export interface GameTypeInfo {
 	readonly settingsForm?: (viewer: Player) => Promise<void>;
 }
 
-const gameTypeInfo = new Map<GameType, GameTypeInfo>();
+const gameTypeInfo = new Map<string, GameTypeInfo>();
 
-export function gameTypeInfoRegister(type: GameType, info: GameTypeInfo): void {
+export function gameTypeRegisterInfo(type: GameType, info: GameTypeInfo): void {
 	gameTypeInfo.set(type, info);
 }
 
-export function gameTypeInfoGet(type: GameType): GameTypeInfo | undefined {
+export function gameTypeGetInfo(type: GameType): GameTypeInfo | undefined {
 	return gameTypeInfo.get(type);
 }
 
-export function gameTypeInfoDummy(type: string): GameTypeInfo {
+export function gameTypeQueue(type: GameType, player: Player): GameJoinResult {
+	return gameTypeInfo.get(type)?.queue(player, Game.getByType(type)) ?? GameJoinResult.Failure;
+}
+
+export function gameTypesFilterPublicity(isPublic: boolean): GameType[] {
+	const result: GameType[] = [];
+	for (const type of Object.values(GameType)) {
+		const info = gameTypeInfo.get(type);
+		if (info !== undefined && info.isPublic === isPublic) {
+			result.push(type);
+		}
+	}
+	return result;
+}
+
+export function gameTypesRunHub(player: Player): GameJoinResult {
+	const game = Game.findPlayer(player.id);
+	if (game !== undefined) {
+		const info = gameTypeInfo.get(game.type);
+		if (info !== undefined && info.onHub !== undefined) {
+			return info.onHub(player);
+		}
+	}
+	return gameTypeQueue(GameType.MainHub, player);
+}
+
+export function gameTypeDummyInfo(type: string): GameTypeInfo {
 	return {
 		displayName: type,
 		icon: "unknown",
@@ -44,7 +70,7 @@ export function gameTypeInfoDummy(type: string): GameTypeInfo {
 	};
 }
 
-gameTypeInfoRegister(GameType.Duels, {
+gameTypeRegisterInfo(GameType.Duels, {
 	displayName: "Duels",
 	icon: "textures/items/iron_sword.png",
 	isPublic: true,
