@@ -1,5 +1,4 @@
 /** biome-ignore-all lint/style/useNamingConvention: GameJoinResult enum style */
-/** biome-ignore-all assist/source/useSortedInterfaceMembers: Pref */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
 import { type Player, world } from "@minecraft/server";
@@ -41,47 +40,20 @@ export const GameJoinResult = {
 } as const;
 export type GameJoinResult = (typeof GameJoinResult)[keyof typeof GameJoinResult];
 
-export const GameType = {
-	MainHub: "hub",
-	KitPvp: "kit",
-	Duels: "duels",
-} as const;
-export type GameType = (typeof GameType)[keyof typeof GameType];
-
-export function gameTypeDisplayName(type: GameType): string {
-	switch (type) {
-		case GameType.MainHub:
-			return "Main Hub";
-		case GameType.KitPvp:
-			return "KitPvp";
-		case GameType.Duels:
-			return "Duels";
-		default:
-			return "Unknown Game";
-	}
-}
-
-export function gameTypeIcon(type: GameType): string {
-	switch (type) {
-		case GameType.MainHub:
-			return "textures/items/ender_eye.png";
-		case GameType.KitPvp:
-			return "textures/items/blaze_powder.png";
-		case GameType.Duels:
-			return "textures/items/iron_sword.png";
-		default:
-			return "";
-	}
+export interface GameTypeInfo {
+	readonly displayName: string;
+	readonly icon: string;
+	readonly queue: (player: Player, games: readonly Game[]) => GameJoinResult;
 }
 
 export abstract class Game {
 	public readonly id: string; // Should be unique to each instance
-	public readonly type: GameType;
+	public readonly type: string;
 	public dimensionId: string;
 	private readonly _players: PlayerManager;
 	protected _state: GameState;
 
-	public constructor(id: string, type: GameType, dimensionId: string) {
+	public constructor(id: string, type: string, dimensionId: string) {
 		this.id = id;
 		this.type = type;
 		this.dimensionId = dimensionId;
@@ -174,17 +146,36 @@ export abstract class Game {
 	}
 
 	private static _games = new Map<string, Game>();
-	private static _gamesByType = new Map<GameType, Game[]>();
 
 	public static getId(gameId: string): Game | undefined {
 		return Game._games.get(gameId);
 	}
 
-	public static getByType(type: GameType): readonly Game[] {
+	private static _gamesByType = new Map<string, Game[]>();
+	private static _typeInfo = new Map<string, GameTypeInfo>();
+
+	public static registerType(type: string, info: GameTypeInfo): void {
+		Game._typeInfo.set(type, info);
+	}
+
+	public static getTypeInfo(type: string): GameTypeInfo | undefined {
+		return Game._typeInfo.get(type);
+	}
+
+	public static getByType(type: string): readonly Game[] {
 		return Game._gamesByType.get(type) ?? [];
 	}
 
-	public static playerCountByType(type: GameType): number {
+	public static queue(player: Player, type: string): GameJoinResult {
+		const info = Game._typeInfo.get(type);
+		if (info === undefined) {
+			world.sendMessage(`§4Queue Error: §cUnregistered game type "${type}"`);
+			return GameJoinResult.Failure;
+		}
+		return info.queue(player, Game.getByType(type));
+	}
+
+	public static playerCountByType(type: string): number {
 		const list = Game._gamesByType.get(type);
 		if (list === undefined) {
 			return 0;
