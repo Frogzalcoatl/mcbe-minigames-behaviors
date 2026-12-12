@@ -1,5 +1,5 @@
 import type { DimensionLocation } from "@minecraft/server";
-import { minigames } from "..";
+import { minigames } from "../config";
 import { spreadParticles } from "../tools/helpers/particles";
 import type { MountDespawnBeforeEvent } from "../tools/temporaryMountManager";
 

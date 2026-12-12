@@ -1,5 +1,5 @@
 import { world } from "@minecraft/server";
-import { minigames } from "..";
+import { minigames } from "../config";
 import { deathMessageFormat } from "../tools/helpers/textFormatting";
 import type { HitterClearEvent, HitterSetEvent, KillTrackerDeathEvent } from "../tools/killTracker";
 

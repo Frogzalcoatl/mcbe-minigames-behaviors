@@ -1,5 +1,5 @@
 import { GameMode, Player, world } from "@minecraft/server";
-import { minigames } from "..";
+import { minigames } from "../config";
 import { deathLocationTeleport } from "../tools/deathLocationTracker";
 import type {
 	EliminationEvent,

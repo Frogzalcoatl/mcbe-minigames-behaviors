@@ -1,4 +1,4 @@
-import { minigames } from "..";
+import { minigames } from "../config";
 import type { ItemCooldownCompleteEvent, ItemUseRejectEvent } from "../tools/itemEventManager";
 
 minigames.items.onUseReject.subscribe((event: ItemUseRejectEvent): void => {

@@ -1,5 +1,5 @@
 import { type Player, PlayerPermissionLevel, world } from "@minecraft/server";
-import { minigames } from "..";
+import { minigames } from "../config";
 import type { ChatCooldownAcceptEvent, ChatCooldownRejectEvent } from "../tools/chatCooldown";
 
 minigames.chat.onChatAccept.subscribe((event: ChatCooldownAcceptEvent): void => {
