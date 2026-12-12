@@ -141,15 +141,13 @@ export class KillTracker {
 				this.onHitterClear.triggerEvent({ oldHitterId: oldValue.hitterId, playerId: playerId });
 			}
 		}
-		if (triggerDeathEvent) {
+		if (triggerDeathEvent && oldValue !== undefined && system.currentTick < oldValue.expireTick) {
 			const deathEvent: KillTrackerDeathEvent = {
 				cause: EntityDamageCause.override,
 				deadPlayerId: playerId,
 				deadPlayerName: playerName,
+				killerId: oldValue.hitterId,
 			};
-			if (oldValue !== undefined && system.currentTick < oldValue.expireTick) {
-				deathEvent.killerId = oldValue.hitterId;
-			}
 			this.onDeath.triggerEvent(deathEvent);
 		}
 	}
@@ -162,7 +160,8 @@ export class KillTracker {
 		if (
 			event.damageSource.damagingEntity !== undefined &&
 			isEntityValid(event.damageSource.damagingEntity) &&
-			event.hurtEntity instanceof Player
+			event.hurtEntity instanceof Player &&
+			event.damageSource.damagingEntity.id !== event.hurtEntity.id
 		) {
 			this.setHitter(event.hurtEntity, event.damageSource.damagingEntity);
 		}
@@ -192,7 +191,11 @@ export class KillTracker {
 			deadPlayerId: event.deadEntity.id,
 			deadPlayerName: event.deadEntity.name,
 		};
-		if (event.damageSource.damagingEntity !== undefined) {
+		if (
+			event.damageSource.damagingEntity !== undefined &&
+			isEntityValid(event.damageSource.damagingEntity) &&
+			event.damageSource.damagingEntity.id !== event.deadEntity.id
+		) {
 			deathEvent.killerId = event.damageSource.damagingEntity.id;
 		} else if (lastHitterId !== undefined) {
 			deathEvent.killerId = lastHitterId;
