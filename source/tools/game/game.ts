@@ -1,7 +1,8 @@
 /** biome-ignore-all lint/style/useNamingConvention: GameJoinResult enum style */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
-import { type Player, world } from "@minecraft/server";
+import { type Dimension, type Player, world } from "@minecraft/server";
+import { getDimensionSafe } from "../helpers/getDimensionSafe";
 import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
 
 export const GameState = {
@@ -39,13 +40,6 @@ export const GameJoinResult = {
 	Spectate: 2,
 } as const;
 export type GameJoinResult = (typeof GameJoinResult)[keyof typeof GameJoinResult];
-
-export interface GameTypeInfo {
-	readonly displayName: string;
-	readonly icon: string;
-	readonly queue: (player: Player, games: readonly Game[]) => GameJoinResult;
-	readonly settingsForm?: (viewer: Player) => Promise<void>;
-}
 
 export abstract class Game {
 	public readonly id: string; // Should be unique to each instance
@@ -158,27 +152,9 @@ export abstract class Game {
 	}
 
 	private static _gamesByType = new Map<string, Game[]>();
-	private static _typeInfo = new Map<string, GameTypeInfo>();
-
-	public static registerType(type: string, info: GameTypeInfo): void {
-		Game._typeInfo.set(type, info);
-	}
-
-	public static getTypeInfo(type: string): GameTypeInfo | undefined {
-		return Game._typeInfo.get(type);
-	}
 
 	public static getByType(type: string): readonly Game[] {
 		return Game._gamesByType.get(type) ?? [];
-	}
-
-	public static queue(player: Player, type: string): GameJoinResult {
-		const info = Game._typeInfo.get(type);
-		if (info === undefined) {
-			world.sendMessage(`§4Queue Error: §cUnregistered game type "${type}"`);
-			return GameJoinResult.Failure;
-		}
-		return info.queue(player, Game.getByType(type));
 	}
 
 	public static playerCountByType(type: string): number {

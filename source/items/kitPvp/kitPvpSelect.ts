@@ -6,7 +6,7 @@ import {
 	type PlayerSwingStartAfterEvent,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { kitPvpKits } from "../../games/kitPvp";
+import { kitPvpKits } from "../../games/kitPvp/arena";
 import { joinKitPvpArena } from "../../games/kitPvp/joinArena";
 import { tools } from "../../tools";
 import type { Kit } from "../../tools/game/kits";

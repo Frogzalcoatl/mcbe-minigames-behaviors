@@ -3,19 +3,40 @@
 /** biome-ignore-all lint/style/useExportsLast: Registering types beneath export of enum */
 
 import type { Player } from "@minecraft/server";
-import { Game, GameJoinResult, type GameTypeInfo } from "../tools/game/game";
+import { type Game, GameJoinResult } from "../tools/game/game";
 
 export const GameType = {
 	MainHub: "hub",
-	KitPvp: "kit",
+	KitPvpHub: "kit",
+	KitPvpArena: "kit-arena",
 	Duels: "duels",
 } as const;
 export type GameType = (typeof GameType)[keyof typeof GameType];
 
-export function dummyGameTypeInfo(type: string): GameTypeInfo {
+export interface GameTypeInfo {
+	readonly displayName: string;
+	readonly icon: string;
+	readonly isPublic: boolean; // if false, should only be displayed to operators
+	readonly onHub?: (player: Player) => GameJoinResult;
+	readonly queue: (player: Player, games: readonly Game[]) => GameJoinResult;
+	readonly settingsForm?: (viewer: Player) => Promise<void>;
+}
+
+const gameTypeInfo = new Map<GameType, GameTypeInfo>();
+
+export function gameTypeInfoRegister(type: GameType, info: GameTypeInfo): void {
+	gameTypeInfo.set(type, info);
+}
+
+export function gameTypeInfoGet(type: GameType): GameTypeInfo | undefined {
+	return gameTypeInfo.get(type);
+}
+
+export function gameTypeInfoDummy(type: string): GameTypeInfo {
 	return {
 		displayName: type,
 		icon: "unknown",
+		isPublic: false,
 		queue(player: Player): GameJoinResult {
 			player.sendMessage(`§cUnable to join "${type}"`);
 			return GameJoinResult.Failure;
@@ -23,17 +44,10 @@ export function dummyGameTypeInfo(type: string): GameTypeInfo {
 	};
 }
 
-Game.registerType(GameType.KitPvp, {
-	displayName: "KitPvp",
-	icon: "textures/items/blaze_powder.png",
-	queue(_player: Player, _games: readonly Game[]): GameJoinResult {
-		return GameJoinResult.Success;
-	},
-});
-
-Game.registerType(GameType.Duels, {
+gameTypeInfoRegister(GameType.Duels, {
 	displayName: "Duels",
 	icon: "textures/items/iron_sword.png",
+	isPublic: true,
 	queue(_player: Player, _games: readonly Game[]): GameJoinResult {
 		return GameJoinResult.Success;
 	},

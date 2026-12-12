@@ -40,7 +40,6 @@ export class KillTracker {
 	public readonly onHitterSet: EventSignal<HitterSetEvent>;
 	public readonly onHitterClear: EventSignal<HitterClearEvent>;
 	private readonly _hitMap: Map<string, KillTrackerValue>; // key is entityId
-	public deathEventOnDisconnect: boolean;
 	private _isInitialized: boolean;
 
 	public constructor(hitCooldownTicks: number) {
@@ -49,7 +48,6 @@ export class KillTracker {
 		this.onHitterSet = new EventSignal();
 		this.onHitterClear = new EventSignal();
 		this._hitMap = new Map();
-		this.deathEventOnDisconnect = true;
 		this._isInitialized = false;
 	}
 
@@ -153,7 +151,7 @@ export class KillTracker {
 	}
 
 	private playerLeave = (event: PlayerLeaveAfterEvent): void => {
-		this.handleHitterClear(event.playerId, event.playerName, this.deathEventOnDisconnect);
+		this.handleHitterClear(event.playerId, event.playerName, true);
 	};
 
 	private entityHurt = (event: EntityHurtAfterEvent): void => {

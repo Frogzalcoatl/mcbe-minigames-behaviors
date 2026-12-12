@@ -5,7 +5,6 @@ import { DeathLocationTracker } from "./tools/deathLocationTracker";
 import { DeathTimeTracker } from "./tools/deathTimeTracker";
 import { ItemEventManager } from "./tools/itemEventManager";
 import { JavaGoldenApple } from "./tools/javaGoldenApple";
-import { KillTracker } from "./tools/killTracker";
 import { KitManager } from "./tools/kits/manager";
 import { ProjectileTracker } from "./tools/projectileTracker";
 import { registerSimulatedPlayerCommands } from "./tools/simulatedPlayers/commands";
@@ -17,7 +16,6 @@ import { TemporaryMountManager } from "./tools/temporaryMountManager";
 
 export interface MinigamesConfig {
 	chatCooldownTicks: number;
-	combatCooldownTicks: number;
 	commandPermissions: {
 		structures: CommandPermissionLevel;
 		simulatedPlayers: CommandPermissionLevel;
@@ -35,8 +33,6 @@ export class Minigames {
 	public readonly items: ItemEventManager;
 
 	public readonly chat: ChatCooldownManager;
-
-	public readonly killTracker: KillTracker;
 
 	public readonly simulatedPlayers: SimulatedPlayerManager;
 
@@ -66,8 +62,6 @@ export class Minigames {
 
 		this.chat = new ChatCooldownManager(config.chatCooldownTicks);
 
-		this.killTracker = new KillTracker(config.combatCooldownTicks);
-
 		this.simulatedPlayers = new SimulatedPlayerManager(this.namespace, true);
 		registerSimulatedPlayerCommands(
 			this.simulatedPlayers,
@@ -93,7 +87,6 @@ export class Minigames {
 		this.dimensions.init();
 		this.items.init();
 		this.chat.init();
-		this.killTracker.init();
 		this.javaGoldenApple.init();
 		this.deathLocations.init();
 		this.deathTimes.init();
@@ -107,7 +100,6 @@ export class Minigames {
 		// No shutdown method on this.dimensions
 		this.items.shutdown();
 		this.chat.shutdown();
-		this.killTracker.shutdown();
 		this.javaGoldenApple.shutdown();
 		this.deathLocations.shutdown();
 		this.deathTimes.shutdown();

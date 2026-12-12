@@ -1,5 +1,4 @@
 import {
-	type Dimension,
 	EntityComponentTypes,
 	type EntityInventoryComponent,
 	GameMode,
@@ -11,17 +10,17 @@ import { minigames } from "../../config";
 import { itemSettings } from "../../items/other/settings";
 import { itemTeleporter } from "../../items/other/teleporter";
 import { Game, GameJoinResult } from "../../tools/game/game";
-import { getDimensionSafe } from "../../tools/helpers/getDimensionSafe";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
-import { GameType } from "../gameTypes";
+import { GameType, gameTypeInfoRegister } from "../gameTypes";
 import { mainHubQueue } from "./queue";
 import { mainHubSettingsForm } from "./settings";
 
-Game.registerType(GameType.MainHub, {
+gameTypeInfoRegister(GameType.MainHub, {
 	displayName: "Main Hub",
 	icon: "textures/items/ender_eye.png",
+	isPublic: true,
 	queue: mainHubQueue,
 	settingsForm: mainHubSettingsForm,
 });
@@ -34,12 +33,12 @@ export class MainHub extends Game {
 		this.spawn = spawn;
 	}
 
-	public canJoin(): GameJoinResult {
+	public canJoin(_player: Player): GameJoinResult {
 		return GameJoinResult.Success;
 	}
 
 	public join(player: Player): GameJoinResult {
-		const dimension: Dimension | undefined = getDimensionSafe(this.dimensionId);
+		const dimension = this.dimension;
 		if (dimension === undefined) {
 			player.sendMessage(`§4Unable to join: §cInvalid dimension ID "${this.dimensionId}"`);
 			return GameJoinResult.Failure;
@@ -67,7 +66,7 @@ export class MainHub extends Game {
 	protected handleDisconnect = (_event: PlayerManagerDisconnectEvent): void => {};
 
 	public reset(): void {
-		const dimension = getDimensionSafe(this.dimensionId);
+		const dimension = this.dimension;
 		if (dimension === undefined) {
 			world.sendMessage(
 				`§4Unable to reset MainHub "${this.id}": §cInvalid dimension ID "${this.dimensionId}"`,
