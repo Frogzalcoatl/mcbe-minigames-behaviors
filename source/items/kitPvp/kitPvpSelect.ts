@@ -28,6 +28,7 @@ async function callback(player: Player): Promise<void> {
 		player.sendMessage(`§cUnable to get kit pvp arena "${game.arenaId}"`);
 		return;
 	}
+	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
 	const selectedKit: Kit | undefined = await kitSelectionForm(game.kits, player);
 	if (selectedKit === undefined) {
 		return;

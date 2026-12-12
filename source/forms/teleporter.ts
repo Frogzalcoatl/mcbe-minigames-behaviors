@@ -11,6 +11,7 @@ import { Game } from "../tools/game";
 import { safeActionFormShow } from "../tools/shared/safeFormShow";
 
 export async function showFormTeleporter(player: Player): Promise<void> {
+	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
 	const form = new ActionFormData();
 	form.title("§0Teleporter");
 	const gameTypes = gameTypesArrFilterPublicity(true);
