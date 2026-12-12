@@ -219,4 +219,10 @@ export class KillTracker {
 			this._isInitialized = false;
 		}
 	}
+
+	private static _globalPlayers = new Map<string, KillTracker>();
+
+	public static findPlayer(playerId: string): KillTracker | undefined {
+		return KillTracker._globalPlayers.get(playerId);
+	}
 }
