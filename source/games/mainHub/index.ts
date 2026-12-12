@@ -16,6 +16,15 @@ import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/compo
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
 import { GameType } from "../gameTypes";
+import { mainHubQueue } from "./queue";
+import { mainHubSettingsForm } from "./settings";
+
+Game.registerType(GameType.MainHub, {
+	displayName: "Main Hub",
+	icon: "textures/items/ender_eye.png",
+	queue: mainHubQueue,
+	settingsForm: mainHubSettingsForm,
+});
 
 export class MainHub extends Game {
 	public spawn: TeleportLocation;

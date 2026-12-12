@@ -7,6 +7,10 @@ import { teleportLocationDefault } from "./tools/shared/locations";
 
 const mainHub = new MainHub("main_hub_1", teleportLocationDefault());
 
+for (let i = 2; i <= 5; i++) {
+	new MainHub(`main_hub_${i}`, teleportLocationDefault());
+}
+
 world.afterEvents.playerSpawn.subscribe((event: PlayerSpawnAfterEvent) => {
 	if (!event.initialSpawn) {
 		return;
@@ -15,7 +19,6 @@ world.afterEvents.playerSpawn.subscribe((event: PlayerSpawnAfterEvent) => {
 });
 
 world.afterEvents.worldLoad.subscribe(() => {
-	// mainHub.reset();
 	for (const p of world.getAllPlayers()) {
 		mainHub.join(p);
 	}
