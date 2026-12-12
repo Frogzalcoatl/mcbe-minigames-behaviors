@@ -58,8 +58,8 @@ export abstract class Game {
 	private static _games = new Map<string, Game>();
 	private static _gamesByType = new Map<GameType, Game[]>();
 
-	public static getId(id: string): Game | undefined {
-		return Game._games.get(id);
+	public static getId(gameId: string): Game | undefined {
+		return Game._games.get(gameId);
 	}
 
 	public static getByType(type: GameType): readonly Game[] {
