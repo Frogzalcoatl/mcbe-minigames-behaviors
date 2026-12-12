@@ -14,7 +14,19 @@ import { Game, GameJoinResult } from "../../tools/game/game";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
-import { GameType } from "../gameTypes";
+import { GameType, gameTypeRegisterInfo } from "../gameTypes";
+import { queueRandomSkipCanJoin } from "../queuePresets";
+import { settingsFormResetButtons } from "../settingsPresets";
+
+gameTypeRegisterInfo(GameType.MainHub, {
+	displayName: "Main Hub",
+	icon: "textures/items/ender_eye.png",
+	isPublic: true,
+	queue: queueRandomSkipCanJoin,
+	async settingsForm(viewer: Player): Promise<void> {
+		settingsFormResetButtons(viewer, GameType.MainHub);
+	},
+});
 
 export class MainHub extends Game {
 	public spawn: TeleportLocation;

@@ -1,19 +1,6 @@
-import { type Player, type PlayerSpawnAfterEvent, world } from "@minecraft/server";
+import { type PlayerSpawnAfterEvent, world } from "@minecraft/server";
 import { teleportLocationDefault } from "../../tools/shared/locations";
-import { GameType, gameTypeRegisterInfo } from "../gameTypes";
-import { queueRandomSkipCanJoin } from "../queuePresets";
-import { settingsFormResetButtons } from "../settingsPresets";
 import { MainHub } from "./mainHub";
-
-gameTypeRegisterInfo(GameType.MainHub, {
-	displayName: "Main Hub",
-	icon: "textures/items/ender_eye.png",
-	isPublic: true,
-	queue: queueRandomSkipCanJoin,
-	async settingsForm(viewer: Player): Promise<void> {
-		settingsFormResetButtons(viewer, GameType.MainHub);
-	},
-});
 
 const mainHub = new MainHub("main_hub_1", teleportLocationDefault());
 

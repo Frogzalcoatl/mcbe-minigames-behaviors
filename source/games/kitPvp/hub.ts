@@ -13,7 +13,19 @@ import { Game, GameJoinResult } from "../../tools/game/game";
 import type { Kit } from "../../tools/kits/manager";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
-import { GameType } from "../gameTypes";
+import { GameType, gameTypeRegisterInfo } from "../gameTypes";
+import { queueRandomSkipCanJoin } from "../queuePresets";
+import { settingsFormResetButtons } from "../settingsPresets";
+
+gameTypeRegisterInfo(GameType.KitPvpHub, {
+	displayName: "KitPvp",
+	icon: "textures/items/blaze_powder.png",
+	isPublic: true,
+	queue: queueRandomSkipCanJoin,
+	async settingsForm(viewer: Player): Promise<void> {
+		settingsFormResetButtons(viewer, GameType.KitPvpHub);
+	},
+});
 
 export class KitPvpHub extends Game {
 	public readonly kits: Kit[];
