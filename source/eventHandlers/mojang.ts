@@ -1,4 +1,4 @@
-import { GameMode, world } from "@minecraft/server";
+import { GameMode, type PlayerDimensionChangeAfterEvent, world } from "@minecraft/server";
 import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
 
 // Currently no games that need block interaction enabled.
@@ -13,3 +13,9 @@ world.afterEvents.projectileHitBlock.subscribe((event) => {
 		event.projectile.remove();
 	}
 });
+
+world.afterEvents.playerDimensionChange.subscribe(
+	(event: PlayerDimensionChangeAfterEvent): void => {
+		event.player.stopSound("portal.travel");
+	},
+);
