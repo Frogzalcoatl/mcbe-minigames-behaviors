@@ -1,14 +1,20 @@
-import { CommandPermissionLevel } from "@minecraft/server";
-import { Minigames } from "./minigames";
+import { type PlayerSpawnAfterEvent, world } from "@minecraft/server";
+import { MainHub } from "./games/mainHub";
+import { teleportLocationDefault } from "./tools/shared/locations";
+import "./structures/index";
 
-// biome-ignore lint/style/useExportsLast: Non export line "minigames.init()" is needed
-export const minigames = new Minigames({
-	chatCooldownTicks: 10,
-	combatCooldownTicks: 140,
-	commandPermissions: {
-		simulatedPlayers: CommandPermissionLevel.Admin,
-		structures: CommandPermissionLevel.Admin,
-	},
-	namespace: "mg",
+const mainHub = new MainHub("main_hub_1", teleportLocationDefault());
+
+world.afterEvents.playerSpawn.subscribe((event: PlayerSpawnAfterEvent) => {
+	if (!event.initialSpawn) {
+		return;
+	}
+	mainHub.join(event.player);
 });
-minigames.init();
+
+world.afterEvents.worldLoad.subscribe(() => {
+	mainHub.reset();
+	for (const p of world.getAllPlayers()) {
+		mainHub.join(p);
+	}
+});
