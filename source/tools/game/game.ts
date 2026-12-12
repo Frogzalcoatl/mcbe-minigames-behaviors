@@ -83,12 +83,15 @@ export abstract class Game {
 		return this._state;
 	}
 
+	public get dimension(): Dimension | undefined {
+		return getDimensionSafe(this.dimensionId);
+	}
+
 	private handleDisconnectBase = (event: PlayerManagerDisconnectEvent): void => {
 		this.removePlayer(event.playerId);
 		this.handleDisconnect(event);
 	};
 
-	// Call in this.join() implementation
 	protected addPlayer(player: Player): void {
 		const oldGame: Game | undefined = Game._globalPlayerIds.get(player.id);
 		if (oldGame !== undefined && oldGame.id !== this.id) {
@@ -99,7 +102,6 @@ export abstract class Game {
 		player.sendMessage(`§7Joined: ${this.id}`);
 	}
 
-	// Call in this.leave() implementation
 	protected removePlayer(player: Player | string): void {
 		this._players.remove(player);
 		Game._globalPlayerIds.delete(typeof player === "string" ? player : player.id);
@@ -123,7 +125,6 @@ export abstract class Game {
 		return this._players.getPlayerIds();
 	}
 
-	// Call in this.shutdown() implementation
 	protected shutdownPlayerManager(): void {
 		this.clearPlayers();
 		this._players.shutdown();
@@ -131,14 +132,17 @@ export abstract class Game {
 
 	public abstract canJoin(player: Player): GameJoinResult;
 
+	// Should call this.addPlayer()
 	public abstract join(player: Player): GameJoinResult;
 
+	// Should call this.removePlayer()
 	public abstract leave(player: Player): void;
 
 	protected abstract handleDisconnect: (event: PlayerManagerDisconnectEvent) => void;
 
 	public abstract reset(): void;
 
+	// Should call this.shutdownPlayerManager()
 	public abstract shutdown(): void;
 
 	private static _globalPlayerIds = new Map<string, Game>();
