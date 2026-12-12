@@ -91,9 +91,11 @@ export abstract class Game {
 		if (oldGame !== undefined && oldGame.id !== this.id) {
 			oldGame.leave(player);
 		}
+		if (!this._players.has(player)) {
+			player.sendMessage(`§7Joined: ${this.id}`);
+		}
 		this._players.add(player);
 		Game._globalPlayerIds.set(player.id, this);
-		player.sendMessage(`§7Joined: ${this.id}`);
 	}
 
 	protected removePlayer(player: Player | string): void {
