@@ -2,7 +2,8 @@
 /** biome-ignore-all assist/source/useSortedInterfaceMembers: Pref */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
-import type { Player } from "@minecraft/server";
+import { type Player, world } from "@minecraft/server";
+import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
 
 export const GameState = {
 	Inactive: 0,
@@ -37,7 +38,7 @@ export const GameJoinResult = {
 	Failure: 0,
 	Success: 1,
 	Spectate: 2,
-};
+} as const;
 export type GameJoinResult = (typeof GameJoinResult)[keyof typeof GameJoinResult];
 
 export const GameType = {
@@ -47,15 +48,113 @@ export const GameType = {
 } as const;
 export type GameType = (typeof GameType)[keyof typeof GameType];
 
-export interface Game {
-	readonly type: GameType;
-	readonly id: string;
-	readonly state: GameState;
-	readonly playerCount: number;
+export abstract class Game {
+	private static _globalPlayerIds = new Map<string, Game>();
 
-	canJoin(player: Player): GameJoinResult;
-	join(player: Player): GameJoinResult;
-	leave(player: Player | string): void; // string is playerId
-	reset(): void;
-	shutdown(): void;
+	public static findPlayer(playerId: string): Game | undefined {
+		return Game._globalPlayerIds.get(playerId);
+	}
+
+	private static _games = new Map<string, Game>();
+	private static _gamesByType = new Map<GameType, Game[]>();
+
+	public static getId(id: string): Game | undefined {
+		return Game._games.get(id);
+	}
+
+	public static getByType(type: GameType): readonly Game[] {
+		return Game._gamesByType.get(type) ?? [];
+	}
+
+	public readonly id: string; // Should be unique to each instance
+	public readonly type: GameType;
+	public dimensionId: string;
+	private readonly _players: PlayerManager;
+	protected _state: GameState;
+
+	public constructor(id: string, type: GameType, dimensionId: string) {
+		this.id = id;
+		this.type = type;
+		this.dimensionId = dimensionId;
+		this._players = new PlayerManager();
+		this._players.onDisconnect.subscribe(this.handleDisconnectBase);
+		this._state = GameState.Inactive;
+		if (Game._games.has(id)) {
+			world.sendMessage(`§4Duplicate Game Error: §cMultiple games created with ID §6"${id}"`);
+		} else {
+			Game._games.set(id, this);
+			const list = Game._gamesByType.get(type) ?? [];
+			list.push(this);
+			Game._gamesByType.set(type, list);
+		}
+	}
+
+	public get playerCount(): number {
+		return this._players.size;
+	}
+
+	public get isEmpty(): boolean {
+		return this._players.isEmpty;
+	}
+
+	public get state(): GameState {
+		return this._state;
+	}
+
+	private handleDisconnectBase = (event: PlayerManagerDisconnectEvent): void => {
+		this.removePlayer(event.playerId);
+		this.handleDisconnect(event);
+	};
+
+	// Call in this.join() implementation
+	protected addPlayer(player: Player): void {
+		const oldGame: Game | undefined = Game._globalPlayerIds.get(player.id);
+		if (oldGame !== undefined && oldGame.id !== this.id) {
+			oldGame.leave(player);
+		}
+		this._players.add(player);
+		Game._globalPlayerIds.set(player.id, this);
+	}
+
+	// Call in this.leave() implementation
+	protected removePlayer(player: Player | string): void {
+		this._players.remove(player);
+		Game._globalPlayerIds.delete(typeof player === "string" ? player : player.id);
+	}
+
+	public hasPlayer(player: Player | string): boolean {
+		return this._players.has(player);
+	}
+
+	public clearPlayers(): void {
+		for (const p of this.getPlayerIds()) {
+			this.removePlayer(p);
+		}
+	}
+
+	public getPlayers(): Player[] {
+		return this._players.getAll();
+	}
+
+	public getPlayerIds(): SetIterator<string> {
+		return this._players.getPlayerIds();
+	}
+
+	// Call in this.shutdown() implementation
+	protected shutdownPlayerManager(): void {
+		this.clearPlayers();
+		this._players.shutdown();
+	}
+
+	public abstract canJoin(player: Player): GameJoinResult;
+
+	public abstract join(player: Player): GameJoinResult;
+
+	public abstract leave(player: Player): void;
+
+	protected abstract handleDisconnect: (event: PlayerManagerDisconnectEvent) => void;
+
+	public abstract reset(): void;
+
+	public abstract shutdown(): void;
 }
