@@ -1,32 +1,19 @@
 import {
+	type Dimension,
 	EntityComponentTypes,
 	type EntityInventoryComponent,
 	GameMode,
 	type Player,
-	system,
 	type Vector3,
-	world,
 } from "@minecraft/server";
 import { minigames } from "../..";
-import { Game, GameJoinResult } from "../../tools/game/game";
-import { GameType, QueueMode } from "../../tools/game/gameType";
+import { Game, GameJoinResult, type GameSpawn } from "../../tools/game/game";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
-import { type TeleportLocation, teleportLocationDefault } from "../../tools/shared/locations";
+import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
 
-const HUB_COUNT = 3;
-
-// biome-ignore lint/style/useExportsLast: Makes more sense here
-export const mainHub = new GameType(
-	"hub",
-	"textures/items/ender_eye.png",
-	"Hub",
-	QueueMode.FullyRandom,
-);
-mainHub.hub = mainHub;
-
-class MainHub extends Game {
-	public constructor(id: string, spawn: TeleportLocation = teleportLocationDefault()) {
-		super(id, spawn);
+export class MainHub extends Game {
+	public constructor(id: string, spawn: GameSpawn, dimension: Dimension) {
+		super(id, spawn, dimension);
 	}
 
 	public canJoin(): GameJoinResult {
@@ -51,34 +38,20 @@ class MainHub extends Game {
 		this.removePlayer(player);
 	}
 
+	protected handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
+		this.leave(event.playerId);
+	};
+
 	public reset(): void {
 		const loadPos: Vector3 = {
 			x: this.spawn.pos.x - 55,
 			y: this.spawn.pos.y - 11,
 			z: this.spawn.pos.z - 59,
 		};
-		minigames.structures.load("ghostly/spawn", loadPos, this.spawn.dimension);
+		minigames.structures.load("ghostly/spawn", loadPos, this.dimension);
 	}
 
 	public shutdown(): void {
 		this.shutdownPlayerManager();
 	}
 }
-
-system.beforeEvents.startup.subscribe((event): void => {
-	for (let i = 2; i <= HUB_COUNT; i++) {
-		event.dimensionRegistry.registerCustomDimension(`${minigames.namespace}:main_hub_${i}`);
-	}
-});
-
-world.afterEvents.worldLoad.subscribe(() => {
-	mainHub.instances.push(new MainHub("hub-1", teleportLocationDefault()));
-	for (let i = 2; i <= HUB_COUNT; i++) {
-		const location = teleportLocationDefault();
-		location.dimension = world.getDimension(`${minigames.namespace}:main_hub`);
-		mainHub.instances.push(new MainHub(`hub-${i}`, location));
-	}
-	for (const h of mainHub.instances) {
-		h.reset();
-	}
-});

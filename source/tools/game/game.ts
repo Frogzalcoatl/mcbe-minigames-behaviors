@@ -1,7 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: GameJoinResult enum style */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 import { type Dimension, type Player, type Vector3, world } from "@minecraft/server";
-import { EventSignal } from "../shared/eventSignal";
 import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
 
 export const GameState = {
@@ -43,23 +42,7 @@ export interface GameSpawn {
 	pos: Vector3;
 }
 
-export interface GameTestJoinEvent {
-	player: Player;
-	result: GameJoinResult;
-}
-
-export interface GameJoinAfterEvent {
-	game: Game;
-	player: Player;
-}
-
-export interface GameLeaveAfterEvent {
-	game: Game;
-	playerId: string;
-	playerName: string;
-}
-
-export class Game {
+export abstract class Game {
 	private static _globalPlayerIds = new Map<string, Game>();
 
 	public static findPlayer(playerId: string): Game | undefined {
@@ -72,17 +55,14 @@ export class Game {
 		return Game._games.get(id);
 	}
 
-	public id: string; // Should be unique to each instance
 	public spawn: GameSpawn;
 	public dimension: Dimension;
 	private readonly _players: PlayerManager;
+	private _id: string; // Should be unique to each instance
 	protected _state: GameState;
-	public canJoin: (player: Player) => GameJoinResult;
-	public readonly afterJoin: EventSignal<GameJoinAfterEvent>;
-	public readonly afterLeave: EventSignal<GameLeaveAfterEvent>;
 
 	public constructor(id: string, spawn: GameSpawn, dimension: Dimension) {
-		this.id = id;
+		this._id = id;
 		if (Game._games.has(id)) {
 			world.sendMessage(`§4Duplicate Game Error: §cMultiple games created with ID "${id}"`);
 		} else {
@@ -93,11 +73,6 @@ export class Game {
 		this._players = new PlayerManager();
 		this._players.onDisconnect.subscribe(this.handleDisconnect);
 		this._state = GameState.Inactive;
-		this.canJoin = (): GameJoinResult => {
-			return GameJoinResult.Success;
-		};
-		this.afterJoin = new EventSignal();
-		this.afterLeave = new EventSignal();
 	}
 
 	public get playerCount(): number {
@@ -112,26 +87,26 @@ export class Game {
 		return this._state;
 	}
 
-	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
-		this.leave(event.playerId);
-	};
+	public get id(): string {
+		return this._id;
+	}
 
-	public join(player: Player): void {
+	protected addPlayer(player: Player): void {
 		const oldGame: Game | undefined = Game._globalPlayerIds.get(player.id);
 		if (oldGame !== undefined) {
 			oldGame.leave(player);
 		}
-		Game._globalPlayerIds.set(player.id, this);
 		this._players.add(player);
+		Game._globalPlayerIds.set(player.id, this);
 	}
 
-	protected internalLeave(player: Player | string): void {
-		Game._globalPlayerIds.delete(typeof player === "string" ? player : player.id);
+	protected removePlayer(player: Player | string): void {
 		this._players.remove(player);
+		Game._globalPlayerIds.delete(typeof player === "string" ? player : player.id);
 	}
 
-	protected internalShutdown(): void {
-		this._players.shutdown();
+	public hasPlayer(player: Player | string): boolean {
+		return this._players.has(player);
 	}
 
 	public getPlayers(): Player[] {
@@ -142,13 +117,17 @@ export class Game {
 		return this._players.getPlayerIds();
 	}
 
-	public hasPlayer(player: Player | string): boolean {
-		return this._players.has(player);
+	protected shutdownPlayerManager(): void {
+		this._players.shutdown();
 	}
+
+	public abstract canJoin(player: Player): GameJoinResult;
 
 	public abstract join(player: Player): GameJoinResult;
 
 	public abstract leave(player: Player | string): void;
+
+	protected abstract handleDisconnect(event: PlayerManagerDisconnectEvent): void;
 
 	public abstract reset(): void;
 
