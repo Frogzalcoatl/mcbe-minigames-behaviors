@@ -16,7 +16,7 @@ const commandGameModes: Record<string, GameMode> = {
 };
 
 export function parseCommandGameMode(str: string): GameMode | undefined {
-	return commandGameModes[str.toLocaleLowerCase()];
+	return commandGameModes[str.toLowerCase()];
 }
 
 let isRegistered = false;
