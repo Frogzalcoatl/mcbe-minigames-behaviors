@@ -6,7 +6,7 @@ export function arrRemoveSwapByIndex<T>(arr: T[], i: number): boolean {
 		arr.copyWithin(i, arr.length - 1);
 	}
 	arr.pop();
-	return false;
+	return true;
 }
 
 export function arrRemoveSwap<T>(arr: T[], val: T): boolean {
