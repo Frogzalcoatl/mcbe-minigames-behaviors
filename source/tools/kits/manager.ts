@@ -112,6 +112,7 @@ export class KitManager {
 	public shutdown(): void {
 		if (this._isInitialized) {
 			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
+			this._entityKits.clear();
 			this._isInitialized = false;
 		}
 	}

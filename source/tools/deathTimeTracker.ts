@@ -39,6 +39,7 @@ export class DeathTimeTracker {
 		if (this._isInitialized) {
 			world.afterEvents.entityDie.unsubscribe(this.entityDie);
 			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
+			this._deathTimes.clear();
 			this._isInitialized = false;
 		}
 	}

@@ -49,6 +49,7 @@ export class DeathLocationTracker {
 		if (this._isInitialized) {
 			world.afterEvents.entityDie.unsubscribe(this.entityDie);
 			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
+			this._locations.clear();
 			this._isInitialized = false;
 		}
 	}
