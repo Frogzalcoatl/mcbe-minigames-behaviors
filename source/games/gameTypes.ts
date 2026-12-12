@@ -1,9 +1,10 @@
 /** biome-ignore-all lint/style/useNamingConvention: GameJoinResult enum style */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
-/** biome-ignore-all lint/style/useExportsLast: Registering types beneath export of enum */
 
 import type { Player } from "@minecraft/server";
 import { Game, GameJoinResult } from "../tools/game";
+
+const gameTypeInfo = new Map<string, GameTypeInfo>();
 
 export const GameType = {
 	MainHub: "hub",
@@ -21,8 +22,6 @@ export interface GameTypeInfo {
 	readonly queue: (player: Player, games: readonly Game[]) => GameJoinResult;
 	readonly settingsForm?: (viewer: Player) => Promise<void>;
 }
-
-const gameTypeInfo = new Map<string, GameTypeInfo>();
 
 export function gameTypeRegisterInfo(type: GameType, info: GameTypeInfo): void {
 	gameTypeInfo.set(type, info);
