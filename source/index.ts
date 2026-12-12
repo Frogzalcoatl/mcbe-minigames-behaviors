@@ -1,7 +1,9 @@
+import "./structures/index";
+import "./items";
+
 import { type PlayerSpawnAfterEvent, world } from "@minecraft/server";
 import { MainHub } from "./games/mainHub";
 import { teleportLocationDefault } from "./tools/shared/locations";
-import "./structures/index";
 
 const mainHub = new MainHub("main_hub_1", teleportLocationDefault());
 

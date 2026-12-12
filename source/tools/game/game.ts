@@ -48,6 +48,32 @@ export const GameType = {
 } as const;
 export type GameType = (typeof GameType)[keyof typeof GameType];
 
+export function gameTypeDisplayName(type: GameType): string {
+	switch (type) {
+		case GameType.MainHub:
+			return "Main Hub";
+		case GameType.KitPvp:
+			return "KitPvp";
+		case GameType.Duels:
+			return "Duels";
+		default:
+			return "Unknown Game";
+	}
+}
+
+export function gameTypeIcon(type: GameType): string {
+	switch (type) {
+		case GameType.MainHub:
+			return "textures/items/ender_eye.png";
+		case GameType.KitPvp:
+			return "textures/items/blaze_powder.png";
+		case GameType.Duels:
+			return "textures/items/iron_sword.png";
+		default:
+			return "";
+	}
+}
+
 export abstract class Game {
 	private static _globalPlayerIds = new Map<string, Game>();
 
@@ -64,6 +90,15 @@ export abstract class Game {
 
 	public static getByType(type: GameType): readonly Game[] {
 		return Game._gamesByType.get(type) ?? [];
+	}
+
+	public static playerCountByType(type: GameType): number {
+		const list = Game._gamesByType.get(type) ?? [];
+		let count = 0;
+		for (const game of list) {
+			count += game._players.size;
+		}
+		return count;
 	}
 
 	public readonly id: string; // Should be unique to each instance

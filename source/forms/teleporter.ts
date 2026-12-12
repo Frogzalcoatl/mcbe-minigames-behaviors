@@ -1,32 +1,27 @@
-import { type Player, system } from "@minecraft/server";
+import type { Player } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
-import { RoomType } from "../tools/room/roomType";
+import { Game, GameType, gameTypeDisplayName, gameTypeIcon } from "../tools/game/game";
 import { safeActionFormShow } from "../tools/shared/safeFormShow";
 
 export async function showFormTeleporter(player: Player): Promise<void> {
 	const form = new ActionFormData();
 	form.title("§0Teleporter");
-	const roomTypes: RoomType[] = RoomType.getAll();
-	for (const type of roomTypes) {
-		const playerCount: number = type.playerCount;
+	const gameTypes = Object.values(GameType);
+	for (const type of gameTypes) {
+		const playerCount: number = Game.playerCountByType(type);
 		form.button(
-			`${type.displayName}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,
-			type.icon,
+			`${gameTypeDisplayName(type)}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,
+			gameTypeIcon(type),
 		);
 	}
 	const resp: ActionFormResponse = await safeActionFormShow(form, player);
 	if (!player.isValid || resp.selection === undefined) {
 		return;
 	}
-	const selectedType: RoomType | undefined = roomTypes[resp.selection];
+	const selectedType: GameType | undefined = gameTypes[resp.selection];
 	if (selectedType === undefined) {
-		player.sendMessage(`§cUnable to get selected room type at index ${resp.selection}`);
+		player.sendMessage(`§cUnable to get selected game type at index ${resp.selection}`);
 		return;
 	}
-	const queueResult: boolean = await selectedType.queue(player);
-	if (!queueResult && player.isValid) {
-		system.run(() => {
-			showFormTeleporter(player);
-		});
-	}
+	player.sendMessage("Would join game here");
 }
