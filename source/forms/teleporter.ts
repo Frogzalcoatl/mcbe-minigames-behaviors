@@ -7,7 +7,7 @@ import {
 	gameTypeGetInfo,
 	gameTypesArrFilterPublicity,
 } from "../games/gameTypes";
-import { Game } from "../tools/game/game";
+import { Game } from "../tools/game";
 import { safeActionFormShow } from "../tools/shared/safeFormShow";
 
 export async function showFormTeleporter(player: Player): Promise<void> {

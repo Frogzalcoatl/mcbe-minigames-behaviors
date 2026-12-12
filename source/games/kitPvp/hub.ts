@@ -9,7 +9,7 @@ import { minigames } from "../../config";
 import { itemKitPvpSelect } from "../../items/kitPvp/kitPvpSelect";
 import { itemSettings } from "../../items/other/settings";
 import { itemTeleporter } from "../../items/other/teleporter";
-import { Game, GameJoinResult } from "../../tools/game/game";
+import { Game, GameJoinResult } from "../../tools/game";
 import type { Kit } from "../../tools/kits/manager";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";

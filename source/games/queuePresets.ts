@@ -1,5 +1,5 @@
 import type { Player } from "@minecraft/server";
-import { type Game, GameJoinResult } from "../tools/game/game";
+import { type Game, GameJoinResult } from "../tools/game";
 
 export function queueRandomSkipCanJoin(player: Player, games: readonly Game[]): GameJoinResult {
 	const randomIndex = Math.floor(Math.random() * games.length);

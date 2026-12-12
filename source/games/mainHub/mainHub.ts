@@ -10,7 +10,7 @@ import {
 import { minigames } from "../../config";
 import { itemSettings } from "../../items/other/settings";
 import { itemTeleporter } from "../../items/other/teleporter";
-import { Game, GameJoinResult } from "../../tools/game/game";
+import { Game, GameJoinResult } from "../../tools/game";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";

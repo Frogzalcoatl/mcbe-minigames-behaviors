@@ -1,7 +1,7 @@
 import { type Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { showFormSettings } from "../forms/settings";
-import { Game } from "../tools/game/game";
+import { Game } from "../tools/game";
 import { safeActionFormShow } from "../tools/shared/safeFormShow";
 import { type GameType, gameTypeGetInfo } from "./gameTypes";
 

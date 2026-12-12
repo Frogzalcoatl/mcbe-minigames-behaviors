@@ -9,7 +9,7 @@ import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { GameType } from "../../games/gameTypes";
 import { KitPvpHub } from "../../games/kitPvp/hub";
-import { Game, GameJoinResult } from "../../tools/game/game";
+import { Game, GameJoinResult } from "../../tools/game";
 import { kitSelectionForm } from "../../tools/kits/form";
 import type { Kit } from "../../tools/kits/manager";
 import { clearEntityEquippable, clearEntityInventory } from "../../tools/shared/componentUtils";

@@ -10,7 +10,7 @@ import {
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { gameIds, PACK_NAMESPACE } from "../../constants";
 import { GameState, QueueMode } from "../../todo/game/gameState";
-import type { Game } from "../../tools/game/game";
+import type { Game } from "../../tools/game";
 import type { Team } from "../../tools/game/tools/team";
 import { formatTimeSeconds } from "../../tools/helpers/textFormatting";
 import { clearEntityEquippable } from "../../tools/shared/componentUtils";

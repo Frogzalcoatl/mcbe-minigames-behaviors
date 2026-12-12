@@ -2,8 +2,8 @@
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
 import { type Dimension, type Player, world } from "@minecraft/server";
-import { getDimensionSafe } from "../helpers/getDimensionSafe";
-import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
+import { getDimensionSafe } from "./helpers/getDimensionSafe";
+import { PlayerManager, type PlayerManagerDisconnectEvent } from "./shared/playerManager";
 
 export const GameState = {
 	Inactive: 0,

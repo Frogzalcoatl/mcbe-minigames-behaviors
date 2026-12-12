@@ -3,7 +3,7 @@
 /** biome-ignore-all lint/style/useExportsLast: Registering types beneath export of enum */
 
 import type { Player } from "@minecraft/server";
-import { Game, GameJoinResult } from "../tools/game/game";
+import { Game, GameJoinResult } from "../tools/game";
 
 export const GameType = {
 	MainHub: "hub",

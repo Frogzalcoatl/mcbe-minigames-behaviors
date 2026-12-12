@@ -1,6 +1,6 @@
 import { type Player, system, world } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
-import { Game } from "../tools/game/game";
+import { Game } from "../tools/game";
 import { safeActionFormShow } from "../tools/shared/safeFormShow";
 
 export async function showFormPlayerProfile(

@@ -1,5 +1,5 @@
 import type { Player } from "@minecraft/server";
-import { type Game, GameJoinResult } from "../../tools/game/game";
+import { type Game, GameJoinResult } from "../../tools/game";
 import { GameType, gameTypeRegisterInfo } from "../gameTypes";
 
 gameTypeRegisterInfo(GameType.Duels, {
