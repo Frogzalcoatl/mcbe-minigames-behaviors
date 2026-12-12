@@ -1,8 +1,6 @@
 import {
 	EntitySwingSource,
 	HeldItemOption,
-	ItemComponentTypes,
-	type ItemCooldownComponent,
 	type ItemStack,
 	type ItemUseAfterEvent,
 	type Player,
@@ -30,11 +28,8 @@ export interface ItemCooldownCompleteEvent {
 	player: Player;
 }
 
-export function itemCooldownsCategory(item: ItemStack): string {
-	const cooldownComponent: ItemCooldownComponent | undefined = item.getComponent(
-		ItemComponentTypes.Cooldown,
-	);
-	return cooldownComponent?.cooldownCategory ?? `${item.typeId}:${item.nameTag ?? "default"}`;
+export function itemCooldownsCategory(typeId: string, nameTag?: string): string {
+	return `${typeId}:${nameTag ?? "default"}`;
 }
 
 export class ItemEventManager {
@@ -53,33 +48,38 @@ export class ItemEventManager {
 	}
 
 	public registerItemUse(
-		item: ItemStack,
+		typeId: string,
+		nameTag: string | null,
 		cooldownTicks: number,
 		callback: (event: ItemUseAfterEvent) => void,
 	): void {
-		this._itemUse.set(itemCooldownsCategory(item), {
+		this._itemUse.set(itemCooldownsCategory(typeId, nameTag ?? undefined), {
 			callback: callback,
 			cooldownTicks: cooldownTicks,
 		});
 	}
 
-	public unregisterItemUse(item: ItemStack): boolean {
-		return this._itemUse.delete(itemCooldownsCategory(item));
+	public unregisterItemUse(typeId: string, nameTag: string | null): boolean {
+		return this._itemUse.delete(itemCooldownsCategory(typeId, nameTag ?? undefined));
 	}
 
 	public registerItemSwing(
-		item: ItemStack,
+		typeId: string,
+		nameTag: string | null,
 		callback: (event: PlayerSwingStartAfterEvent) => void,
 	): void {
-		this._itemSwing.set(itemCooldownsCategory(item), callback);
+		this._itemSwing.set(itemCooldownsCategory(typeId, nameTag ?? undefined), callback);
 	}
 
-	public unregisterItemSwing(item: ItemStack): boolean {
-		return this._itemSwing.delete(itemCooldownsCategory(item));
+	public unregisterItemSwing(typeId: string, nameTag: string | null): boolean {
+		return this._itemSwing.delete(itemCooldownsCategory(typeId, nameTag ?? undefined));
 	}
 
 	private itemUse = (event: ItemUseAfterEvent): void => {
-		const category: string = itemCooldownsCategory(event.itemStack);
+		const category: string = itemCooldownsCategory(
+			event.itemStack.typeId,
+			event.itemStack.nameTag,
+		);
 		const entry: ItemUseEntry | undefined = this._itemUse.get(category);
 		if (entry === undefined) {
 			return;
@@ -114,7 +114,7 @@ export class ItemEventManager {
 			return;
 		}
 		const callback: ItemSwingHandler | undefined = this._itemSwing.get(
-			itemCooldownsCategory(event.heldItemStack),
+			itemCooldownsCategory(event.heldItemStack.typeId, event.heldItemStack.nameTag),
 		);
 		if (callback !== undefined) {
 			callback(event);
