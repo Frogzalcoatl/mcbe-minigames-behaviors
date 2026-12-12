@@ -5,7 +5,7 @@ import { Game, GameJoinResult } from "../../tools/game/game";
 import { clearEntityEffects, MAX_EFFECT_DURATION } from "../../tools/shared/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
-import { GameType, gameTypeGetInfo, gameTypeQueue, gameTypeRegisterInfo } from "../gameTypes";
+import { GameType, gameTypeGetInfo, gameTypeRegisterInfo, queueGame } from "../gameTypes";
 import { settingsFormResetButtons } from "../settingsPresets";
 
 gameTypeRegisterInfo(GameType.KitPvpArena, {
@@ -43,7 +43,7 @@ export class KitPvpArena extends Game {
 		const currentGame = Game.findPlayer(player.id);
 		if (currentGame === undefined || currentGame.type !== GameType.KitPvpHub) {
 			// Should only be able to join arena from the kit pvp hub
-			return gameTypeQueue(GameType.KitPvpHub, player);
+			return queueGame(GameType.KitPvpHub, player);
 		}
 		const randomIndex = Math.floor(Math.random() * this.spawnPoints.length);
 		let spawnPoint: TeleportLocation | undefined;
@@ -56,7 +56,7 @@ export class KitPvpArena extends Game {
 		}
 		if (spawnPoint === undefined) {
 			player.sendMessage("§cNo valid spawn points in arena");
-			gameTypeQueue(GameType.KitPvpHub, player);
+			queueGame(GameType.KitPvpHub, player);
 			return GameJoinResult.Failure;
 		}
 		this.addPlayer(player);

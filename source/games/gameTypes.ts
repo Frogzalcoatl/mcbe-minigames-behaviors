@@ -32,7 +32,7 @@ export function gameTypeGetInfo(type: GameType): GameTypeInfo | undefined {
 	return gameTypeInfo.get(type);
 }
 
-export function gameTypeQueue(type: GameType, player: Player): GameJoinResult {
+export function queueGame(type: GameType, player: Player): GameJoinResult {
 	return gameTypeInfo.get(type)?.queue(player, Game.getByType(type)) ?? GameJoinResult.Failure;
 }
 
@@ -47,7 +47,7 @@ export function gameTypesArrFilterPublicity(isPublic: boolean): GameType[] {
 	return result;
 }
 
-export function gameTypesRunHub(player: Player, displayIndex?: number): GameJoinResult {
+export function sendToHub(player: Player, displayIndex?: number): GameJoinResult {
 	const game = Game.findPlayer(player.id);
 	if (game !== undefined) {
 		if (game.type === GameType.MainHub) {
@@ -58,7 +58,7 @@ export function gameTypesRunHub(player: Player, displayIndex?: number): GameJoin
 			return info.onHub(player, displayIndex);
 		}
 	}
-	return gameTypeQueue(GameType.MainHub, player);
+	return queueGame(GameType.MainHub, player);
 }
 
 export function gameTypeDummyInfo(type: string): GameTypeInfo {
@@ -72,12 +72,3 @@ export function gameTypeDummyInfo(type: string): GameTypeInfo {
 		},
 	};
 }
-
-gameTypeRegisterInfo(GameType.Duels, {
-	displayName: "Duels",
-	icon: "textures/items/iron_sword.png",
-	isPublic: true,
-	queue(_player: Player, _games: readonly Game[]): GameJoinResult {
-		return GameJoinResult.Success;
-	},
-});

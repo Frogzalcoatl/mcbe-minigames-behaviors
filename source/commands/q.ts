@@ -9,7 +9,7 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
-import { type GameType, gameTypeQueue, gameTypesArrFilterPublicity } from "../games/gameTypes";
+import { type GameType, gameTypesArrFilterPublicity, queueGame } from "../games/gameTypes";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
@@ -37,7 +37,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 				};
 			}
 			system.run(() => {
-				gameTypeQueue(gameType, player);
+				queueGame(gameType, player);
 			});
 			return {
 				status: CustomCommandStatus.Success,

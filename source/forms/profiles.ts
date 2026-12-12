@@ -14,7 +14,7 @@ export async function showFormPlayerProfile(
 	let currentButtonIndex = 0;
 	let joinButtonIndex: number | undefined;
 	if (viewer.id !== playerToView.id && game !== undefined) {
-		form.button(`>> Join <<\nCurrently On: ${game.type}`);
+		form.button(`>> Join <<\nCurrently On: ${game.id}`);
 		joinButtonIndex = currentButtonIndex;
 		currentButtonIndex++;
 	}

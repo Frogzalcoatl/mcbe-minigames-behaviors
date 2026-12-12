@@ -9,7 +9,7 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
-import { gameTypesRunHub } from "../games/gameTypes";
+import { sendToHub } from "../games/gameTypes";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
@@ -29,7 +29,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 				};
 			}
 			system.run(() => {
-				gameTypesRunHub(player, displayIndex);
+				sendToHub(player, displayIndex);
 			});
 			return {
 				status: CustomCommandStatus.Success,
