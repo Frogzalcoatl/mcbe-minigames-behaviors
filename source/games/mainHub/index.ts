@@ -8,6 +8,7 @@ import {
 	world,
 } from "@minecraft/server";
 import { minigames } from "../../config";
+import { itemSettings } from "../../items/other/settings";
 import { itemTeleporter } from "../../items/other/teleporter";
 import { Game, GameJoinResult } from "../../tools/game/game";
 import { getDimensionSafe } from "../../tools/helpers/getDimensionSafe";
@@ -44,6 +45,7 @@ export class MainHub extends Game {
 		if (inventory !== undefined) {
 			inventory.container.clearAll();
 			inventory.container.setItem(4, itemTeleporter());
+			inventory.container.setItem(6, itemSettings());
 		}
 		teleportLocation(player, this.spawn, dimension);
 		return GameJoinResult.Success;

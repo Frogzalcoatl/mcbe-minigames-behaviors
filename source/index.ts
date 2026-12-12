@@ -15,7 +15,7 @@ world.afterEvents.playerSpawn.subscribe((event: PlayerSpawnAfterEvent) => {
 });
 
 world.afterEvents.worldLoad.subscribe(() => {
-	mainHub.reset();
+	// mainHub.reset();
 	for (const p of world.getAllPlayers()) {
 		mainHub.join(p);
 	}

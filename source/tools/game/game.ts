@@ -44,6 +44,7 @@ export interface GameTypeInfo {
 	readonly displayName: string;
 	readonly icon: string;
 	readonly queue: (player: Player, games: readonly Game[]) => GameJoinResult;
+	readonly settingsForm?: (viewer: Player) => Promise<void>;
 }
 
 export abstract class Game {
