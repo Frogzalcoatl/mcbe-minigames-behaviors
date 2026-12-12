@@ -24,12 +24,12 @@ export interface KillTrackerDeathEvent {
 	killerId?: string;
 }
 
-export interface HitterSetEvent {
+export interface KillTrackerSetEvent {
 	hitter: Entity;
 	player: Player;
 }
 
-export interface HitterClearEvent {
+export interface KillTrackerClearEvent {
 	oldHitterId: string;
 	playerId: string;
 }
@@ -37,8 +37,8 @@ export interface HitterClearEvent {
 export class KillTracker {
 	public hitCooldownTicks: number;
 	public readonly onDeath: EventSignal<KillTrackerDeathEvent>;
-	public readonly onHitterSet: EventSignal<HitterSetEvent>;
-	public readonly onHitterClear: EventSignal<HitterClearEvent>;
+	public readonly onHitterSet: EventSignal<KillTrackerSetEvent>;
+	public readonly onHitterClear: EventSignal<KillTrackerClearEvent>;
 	private readonly _hitMap: Map<string, KillTrackerValue>; // key is entityId
 	private _isInitialized: boolean;
 	private readonly _players: PlayerManager;
