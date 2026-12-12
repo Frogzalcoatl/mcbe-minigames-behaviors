@@ -25,7 +25,10 @@ export function registerStructureCommands(
 	system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 		const enumStructureIds: string = `${schemaManager.namespace}:ssm_structure_ids`;
 		const enumAnimationMode: string = `${schemaManager.namespace}:ssm_animation_mode`;
-		event.customCommandRegistry.registerEnum(enumStructureIds, [...schemaManager.ids]);
+
+		// Added empty string in case ids is empty. Would throw errors if empty
+		event.customCommandRegistry.registerEnum(enumStructureIds, [...schemaManager.ids, ""]);
+
 		event.customCommandRegistry.registerEnum(
 			enumAnimationMode,
 			Object.values(StructureAnimationMode),
