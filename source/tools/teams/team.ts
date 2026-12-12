@@ -34,11 +34,11 @@ export class Team {
 		return this._eliminationManager;
 	}
 
-	public initEliminationManager(spawnPoint: TeleportLocation): void {
+	public initEliminationManager(spawnPoint: TeleportLocation, dimensionId: string): void {
 		if (this._eliminationManager !== null) {
 			return;
 		}
-		this._eliminationManager = new EliminationManager(spawnPoint, this);
+		this._eliminationManager = new EliminationManager(spawnPoint, dimensionId, this);
 		this._eliminationManager.onPlayerElimination.subscribe(this.handleElimination);
 	}
 

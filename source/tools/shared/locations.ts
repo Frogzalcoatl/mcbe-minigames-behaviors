@@ -1,5 +1,4 @@
-import { type Dimension, type Entity, type Vector3, world } from "@minecraft/server";
-import { MinecraftDimensionTypes } from "@minecraft/vanilla-data";
+import type { Dimension, Entity, TeleportOptions, Vector3 } from "@minecraft/server";
 
 export function vector3ToString(v: Vector3): string {
 	return `${v.x} ${v.y} ${v.z}`;
@@ -21,23 +20,31 @@ export function vector3Center(min: Vector3, max: Vector3): Vector3 {
 }
 
 export interface TeleportLocation {
-	dimension: Dimension;
 	facing: Vector3;
 	pos: Vector3;
 }
 
-export function teleportLocationToString(loc: TeleportLocation): string {
-	return `${loc.dimension.id}: ${vector3ToString(loc.pos)} (Facing ${vector3ToString(loc.facing)})`;
+export function teleportLocationToString(l: TeleportLocation): string {
+	return `${vector3ToString(l.pos)} (Facing ${vector3ToString(l.facing)})`;
 }
 
 export function teleportLocationDefault(): TeleportLocation {
 	return {
-		dimension: world.getDimension(MinecraftDimensionTypes.Overworld),
 		facing: { x: 0.5, y: 0, z: 0.5 },
 		pos: { x: 0.5, y: 0, z: 0.5 },
 	};
 }
 
-export function teleportLocation(entity: Entity, loc: TeleportLocation): void {
-	entity.teleport(loc.pos, { dimension: loc.dimension, facingLocation: loc.facing });
+export function teleportLocation(
+	entity: Entity,
+	loc: TeleportLocation,
+	dimension?: Dimension,
+): void {
+	const options: TeleportOptions = {
+		facingLocation: loc.facing,
+	};
+	if (dimension !== undefined) {
+		options.dimension = dimension;
+	}
+	entity.teleport(loc.pos, options);
 }

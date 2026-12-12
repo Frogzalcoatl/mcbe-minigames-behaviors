@@ -1,4 +1,5 @@
-import { type Player, system } from "@minecraft/server";
+import { type Player, system, world } from "@minecraft/server";
+import { getDimensionSafe } from "../helpers/getDimensionSafe";
 import { EventSignal } from "../shared/eventSignal";
 import { type TeleportLocation, teleportLocation } from "../shared/locations";
 import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
@@ -27,6 +28,7 @@ export class EliminationManager {
 	public canRespawn: boolean;
 	public respawnTimeTicks: number;
 	public spawnPoint: TeleportLocation;
+	public dimensionId: string;
 	public readonly team: Team;
 	public readonly onSpawn: EventSignal<EliminationSpawnEvent>;
 	public readonly onRespawnTick: EventSignal<PlayerRespawnTickEvent>;
@@ -35,10 +37,11 @@ export class EliminationManager {
 	private readonly _players: PlayerManager;
 	private readonly _respawnIntervalIds: Map<string, number>; // key is playerId
 
-	public constructor(spawnPoint: TeleportLocation, team: Team) {
+	public constructor(spawnPoint: TeleportLocation, dimensionId: string, team: Team) {
 		this.canRespawn = false;
 		this.respawnTimeTicks = 0;
 		this.spawnPoint = spawnPoint;
+		this.dimensionId = dimensionId;
 		this.team = team;
 		this.onSpawn = new EventSignal();
 		this.onRespawnTick = new EventSignal();
@@ -152,7 +155,7 @@ export class EliminationManager {
 		if (!this._players.has(player)) {
 			return;
 		}
-		teleportLocation(player, this.spawnPoint);
+		teleportLocation(player, this.spawnPoint, getDimensionSafe(this.dimensionId));
 		this.onSpawn.triggerEvent({ initialSpawn: true, player: player, team: this.team });
 	}
 
@@ -172,7 +175,7 @@ export class EliminationManager {
 			return;
 		}
 		if (this.respawnTimeTicks <= 0) {
-			teleportLocation(player, this.spawnPoint);
+			teleportLocation(player, this.spawnPoint, getDimensionSafe(this.dimensionId));
 			this.onSpawn.triggerEvent({ initialSpawn: false, player: player, team: this.team });
 			return;
 		}
@@ -190,7 +193,7 @@ export class EliminationManager {
 			}
 			if (ticksRemaining <= 0) {
 				this.clearRespawnInterval(player.id);
-				teleportLocation(player, this.spawnPoint);
+				teleportLocation(player, this.spawnPoint, getDimensionSafe(this.dimensionId));
 				this.onSpawn.triggerEvent({ initialSpawn: false, player: player, team: this.team });
 				return;
 			}
