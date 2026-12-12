@@ -202,7 +202,7 @@ export class WaitingRoom {
 		this.stopCountdownTick();
 		this.stopWaitingTick();
 		this.secondsRemaining = this.countdownDurationSeconds;
-		this._players.clear();
+		this._players.shutdown();
 		this._state = WaitingRoomState.Open;
 	}
 

@@ -52,11 +52,6 @@ export class PlayerManager {
 		return this._playerIds.has(id);
 	}
 
-	public clear(): void {
-		this._playerIds.clear();
-		this.shutdown();
-	}
-
 	public getAll(): Player[] {
 		const players: Player[] = [];
 		for (const id of this._playerIds) {
@@ -92,6 +87,7 @@ export class PlayerManager {
 
 	// shutdown is run automatically when final player is removed, but still public in case caller wants to run it manually for whatever reason.
 	public shutdown(): void {
+		this._playerIds.clear();
 		if (this._isInitialized) {
 			world.afterEvents.playerLeave.unsubscribe(this.handleDisconnect);
 			this._isInitialized = false;
