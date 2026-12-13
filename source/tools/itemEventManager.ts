@@ -37,6 +37,7 @@ export class ItemEventManager {
 	public readonly onCooldownComplete: EventSignal<ItemCooldownCompleteEvent>;
 	private readonly _itemUse: Map<string, ItemUseEntry>;
 	private readonly _itemSwing: Map<string, ItemSwingHandler>;
+	private readonly _cooldownCompleteIds: Set<number>;
 	private _isInitialized: boolean;
 
 	public constructor() {
@@ -44,6 +45,7 @@ export class ItemEventManager {
 		this.onCooldownComplete = new EventSignal();
 		this._itemUse = new Map();
 		this._itemSwing = new Map();
+		this._cooldownCompleteIds = new Set();
 		this._isInitialized = false;
 	}
 
@@ -91,14 +93,16 @@ export class ItemEventManager {
 		if (event.source.getItemCooldown(category) <= 0) {
 			entry.callback(event);
 			event.source.startItemCooldown(category, entry.cooldownTicks);
-			system.runTimeout(() => {
+			const runId: number = system.runTimeout(() => {
 				if (event.source.isValid) {
 					this.onCooldownComplete.triggerEvent({
 						item: event.itemStack,
 						player: event.source,
 					});
 				}
+				this._cooldownCompleteIds.delete(runId);
 			}, entry.cooldownTicks);
+			this._cooldownCompleteIds.add(runId);
 		} else {
 			const rejectEvent: ItemUseRejectEvent = {
 				item: event.itemStack,
@@ -136,6 +140,10 @@ export class ItemEventManager {
 		if (this._isInitialized) {
 			world.afterEvents.itemUse.unsubscribe(this.itemUse);
 			world.afterEvents.playerSwingStart.unsubscribe(this.playerSwing);
+			for (const id of this._cooldownCompleteIds) {
+				system.clearRun(id);
+			}
+			this._cooldownCompleteIds.clear();
 			this._isInitialized = false;
 		}
 	}

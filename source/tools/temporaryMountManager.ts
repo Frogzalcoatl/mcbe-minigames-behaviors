@@ -28,35 +28,13 @@ export interface MountDespawnBeforeEvent {
 
 export class TemporaryMountManager {
 	public readonly despawnBeforeEvent: EventSignal<MountDespawnBeforeEvent>;
+	private readonly _intervalIds: Set<number>;
 	private _isInitialized: boolean;
 
 	public constructor() {
 		this.despawnBeforeEvent = new EventSignal();
+		this._intervalIds = new Set();
 		this._isInitialized = false;
-	}
-
-	private entityLoadCleanup = (event: EntityLoadAfterEvent): void => {
-		if (
-			event.entity.isValid &&
-			event.entity.getDynamicProperty(MOUNT_PROPERTY_ID) !== undefined
-		) {
-			this.despawnBeforeEvent.triggerEvent({ fromWorldRestart: true, mount: event.entity });
-			event.entity.remove();
-		}
-	};
-
-	public init(): void {
-		if (!this._isInitialized) {
-			world.afterEvents.entityLoad.subscribe(this.entityLoadCleanup);
-			this._isInitialized = true;
-		}
-	}
-
-	public shutdown(): void {
-		if (this._isInitialized) {
-			world.afterEvents.entityLoad.unsubscribe(this.entityLoadCleanup);
-			this._isInitialized = false;
-		}
 	}
 
 	public spawn(
@@ -95,6 +73,7 @@ export class TemporaryMountManager {
 			const isExpired: boolean = tickCount >= durationTicks;
 			if (isDismounted || isExpired) {
 				system.clearRun(intervalId);
+				this._intervalIds.delete(intervalId);
 				if (mountEntity.isValid) {
 					const event: MountDespawnBeforeEvent = {
 						fromWorldRestart: false,
@@ -110,6 +89,35 @@ export class TemporaryMountManager {
 				}
 			}
 		});
+		this._intervalIds.add(intervalId);
 		return mountEntity;
+	}
+
+	private entityLoadCleanup = (event: EntityLoadAfterEvent): void => {
+		if (
+			event.entity.isValid &&
+			event.entity.getDynamicProperty(MOUNT_PROPERTY_ID) !== undefined
+		) {
+			this.despawnBeforeEvent.triggerEvent({ fromWorldRestart: true, mount: event.entity });
+			event.entity.remove();
+		}
+	};
+
+	public init(): void {
+		if (!this._isInitialized) {
+			world.afterEvents.entityLoad.subscribe(this.entityLoadCleanup);
+			this._isInitialized = true;
+		}
+	}
+
+	public shutdown(): void {
+		if (this._isInitialized) {
+			world.afterEvents.entityLoad.unsubscribe(this.entityLoadCleanup);
+			for (const id of this._intervalIds) {
+				system.clearRun(id);
+			}
+			this._intervalIds.clear();
+			this._isInitialized = false;
+		}
 	}
 }
