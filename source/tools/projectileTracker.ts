@@ -21,12 +21,14 @@ export class ProjectileTracker {
 	public readonly projectileTypeIds: Set<string>; // entity type ids
 	private readonly _trackedPlayerIds: Set<string>;
 	private readonly _projectiles: Map<string, string>; // [projectileId, playerId]
+	private readonly _sessionId: string;
 	private _isInitialized: boolean;
 
 	public constructor(projectileTypeIds: string[]) {
 		this._trackedPlayerIds = new Set();
 		this.projectileTypeIds = new Set(projectileTypeIds);
 		this._projectiles = new Map<string, string>();
+		this._sessionId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 		this._isInitialized = false;
 	}
 
@@ -83,7 +85,7 @@ export class ProjectileTracker {
 			this._trackedPlayerIds.has(projectileComponent.owner.id)
 		) {
 			this._projectiles.set(event.entity.id, projectileComponent.owner.id);
-			event.entity.setDynamicProperty(TRACKED_PROPERTY_ID, true);
+			event.entity.setDynamicProperty(TRACKED_PROPERTY_ID, this._sessionId);
 		}
 	};
 
@@ -91,7 +93,7 @@ export class ProjectileTracker {
 		if (
 			event.entity.isValid &&
 			this.projectileTypeIds.has(event.entity.typeId) &&
-			event.entity.getDynamicProperty(TRACKED_PROPERTY_ID) !== undefined
+			event.entity.getDynamicProperty(TRACKED_PROPERTY_ID) !== this._sessionId
 		) {
 			event.entity.remove();
 		}
