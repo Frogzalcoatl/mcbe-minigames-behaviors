@@ -4,6 +4,7 @@ import {
 	type EntityDieAfterEvent,
 	type EntityHurtAfterEvent,
 	Player,
+	type PlayerSpawnAfterEvent,
 	system,
 	world,
 } from "@minecraft/server";
@@ -34,11 +35,16 @@ export interface KillTrackerClearEvent {
 	playerId: string;
 }
 
+export interface KillTrackerRespawnEvent {
+	player: Player;
+}
+
 export class KillTracker {
 	public hitCooldownTicks: number;
 	public readonly onDeath: EventSignal<KillTrackerDeathEvent>;
 	public readonly onHitterSet: EventSignal<KillTrackerSetEvent>;
 	public readonly onHitterClear: EventSignal<KillTrackerClearEvent>;
+	public readonly onRespawn: EventSignal<KillTrackerRespawnEvent>;
 	private readonly _hitMap: Map<string, KillTrackerValue>; // key is entityId
 	private _isInitialized: boolean;
 	private readonly _players: PlayerManager;
@@ -48,6 +54,7 @@ export class KillTracker {
 		this.onDeath = new EventSignal();
 		this.onHitterSet = new EventSignal();
 		this.onHitterClear = new EventSignal();
+		this.onRespawn = new EventSignal();
 		this._hitMap = new Map();
 		this._isInitialized = false;
 		this._players = new PlayerManager();
@@ -110,44 +117,6 @@ export class KillTracker {
 		return this._players.getPlayerIds();
 	}
 
-	public hasValidHitter(playerId: string): boolean {
-		if (!this._players.has(playerId)) {
-			return false;
-		}
-		const value: KillTrackerValue | undefined = this._hitMap.get(playerId);
-		if (value === undefined) {
-			return false;
-		}
-		return system.currentTick < value.expireTick;
-	}
-
-	public hitterTicksRemaining(playerId: string): number {
-		if (!this._players.has(playerId)) {
-			return 0;
-		}
-		const value = this._hitMap.get(playerId);
-		if (!value) {
-			return 0;
-		}
-		return Math.max(0, value.expireTick - system.currentTick);
-	}
-
-	public getHitter(playerId: string): Entity | undefined {
-		if (!this._players.has(playerId)) {
-			return undefined;
-		}
-		const value = this._hitMap.get(playerId);
-		if (value === undefined || system.currentTick >= value.expireTick) {
-			return undefined;
-		}
-		const hitter: Entity | undefined = world.getEntity(value.hitterId);
-		if (hitter === undefined) {
-			return undefined;
-		} else {
-			return isEntityValid(hitter) ? hitter : undefined;
-		}
-	}
-
 	private onTimeoutExpire(playerId: string, expectedExpireTick: number): void {
 		if (!this._players.has(playerId)) {
 			return;
@@ -189,18 +158,52 @@ export class KillTracker {
 		this.onHitterSet.triggerEvent({ hitter: hitter, player: player });
 	}
 
-	public clearHitter(player: Player, triggerDeathEvent: boolean): void {
+	public getHitter(playerId: string): Entity | undefined {
+		if (!this._players.has(playerId)) {
+			return undefined;
+		}
+		const value = this._hitMap.get(playerId);
+		if (value === undefined || system.currentTick >= value.expireTick) {
+			return undefined;
+		}
+		const hitter: Entity | undefined = world.getEntity(value.hitterId);
+		if (hitter === undefined) {
+			return undefined;
+		} else {
+			return isEntityValid(hitter) ? hitter : undefined;
+		}
+	}
+
+	public hasValidHitter(playerId: string): boolean {
+		if (!this._players.has(playerId)) {
+			return false;
+		}
+		const value: KillTrackerValue | undefined = this._hitMap.get(playerId);
+		if (value === undefined) {
+			return false;
+		}
+		return system.currentTick < value.expireTick;
+	}
+
+	public hitterTicksRemaining(playerId: string): number {
+		if (!this._players.has(playerId)) {
+			return 0;
+		}
+		const value = this._hitMap.get(playerId);
+		if (!value) {
+			return 0;
+		}
+		return Math.max(0, value.expireTick - system.currentTick);
+	}
+
+	public simulateDeath(player: Player): void {
 		if (!this._players.has(player)) {
 			return;
 		}
-		this.handleHitterClear(player.id, player.name, triggerDeathEvent);
+		this.simulateDeathInternal(player.id, player.name);
 	}
 
-	private handleHitterClear(
-		playerId: string,
-		playerName: string,
-		triggerDeathEvent: boolean,
-	): void {
+	private simulateDeathInternal(playerId: string, playerName: string): void {
 		const oldValue = this._hitMap.get(playerId);
 		if (oldValue !== undefined) {
 			system.clearRun(oldValue.timeoutId);
@@ -209,7 +212,7 @@ export class KillTracker {
 				this.onHitterClear.triggerEvent({ oldHitterId: oldValue.hitterId, playerId: playerId });
 			}
 		}
-		if (triggerDeathEvent && oldValue !== undefined && system.currentTick < oldValue.expireTick) {
+		if (oldValue !== undefined && system.currentTick < oldValue.expireTick) {
 			const deathEvent: KillTrackerDeathEvent = {
 				cause: EntityDamageCause.override,
 				deadPlayerId: playerId,
@@ -221,7 +224,7 @@ export class KillTracker {
 	}
 
 	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
-		this.handleHitterClear(event.playerId, event.playerName, true);
+		this.simulateDeathInternal(event.playerId, event.playerName);
 		this.removePlayer(event.playerId);
 	};
 
@@ -277,10 +280,17 @@ export class KillTracker {
 		this.onDeath.triggerEvent(deathEvent);
 	};
 
+	private playerSpawn = (event: PlayerSpawnAfterEvent): void => {
+		if (this._players.has(event.player)) {
+			this.onRespawn.triggerEvent({ player: event.player });
+		}
+	};
+
 	public init(): void {
 		if (!this._isInitialized) {
 			world.afterEvents.entityHurt.subscribe(this.entityHurt);
 			world.afterEvents.entityDie.subscribe(this.entityDie);
+			world.afterEvents.playerSpawn.subscribe(this.playerSpawn);
 			this._players.init();
 			this._isInitialized = true;
 		}
@@ -291,6 +301,7 @@ export class KillTracker {
 			this._isInitialized = false;
 			world.afterEvents.entityHurt.unsubscribe(this.entityHurt);
 			world.afterEvents.entityDie.unsubscribe(this.entityDie);
+			world.afterEvents.playerSpawn.unsubscribe(this.playerSpawn);
 			this.clearPlayers();
 		}
 	}

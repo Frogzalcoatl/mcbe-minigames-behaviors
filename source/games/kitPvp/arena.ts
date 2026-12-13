@@ -1,11 +1,19 @@
-import { EntityComponentTypes, GameMode, type Player, world } from "@minecraft/server";
+import { EntityComponentTypes, GameMode, Player, world } from "@minecraft/server";
 import { MinecraftEffectTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { Game, GameJoinResult } from "../../tools/game";
+import { deathMessageFormat } from "../../tools/helpers/textFormatting";
+import {
+	KillTracker,
+	type KillTrackerClearEvent,
+	type KillTrackerDeathEvent,
+	type KillTrackerRespawnEvent,
+} from "../../tools/killTracker";
 import { clearEntityEffects, MAX_EFFECT_DURATION } from "../../tools/shared/componentUtils";
+import { isEntityValid } from "../../tools/shared/entityState";
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
-import { GameType, gameTypeGetInfo, gameTypeRegisterInfo, queueGame } from "../gameTypes";
+import { GameType, gameTypeRegisterInfo, queueGame } from "../gameTypes";
 import { settingsFormResetButtons } from "../settingsPresets";
 
 gameTypeRegisterInfo(GameType.KitPvpArena, {
@@ -29,10 +37,7 @@ gameTypeRegisterInfo(GameType.KitPvpArena, {
 	queue(player: Player, _games: readonly Game[]): GameJoinResult {
 		// Players should not be able to directly queue into an arena
 		// Simply queue into kit pvp hub instead
-		return (
-			gameTypeGetInfo(GameType.KitPvpHub)?.queue(player, Game.getByType(GameType.KitPvpHub)) ??
-			GameJoinResult.Failure
-		);
+		return queueGame(GameType.KitPvpHub, player);
 	},
 	async settingsForm(viewer: Player): Promise<void> {
 		settingsFormResetButtons(viewer, GameType.KitPvpArena);
@@ -42,11 +47,16 @@ gameTypeRegisterInfo(GameType.KitPvpArena, {
 export class KitPvpArena extends Game {
 	public spawnPoints: TeleportLocation[];
 	public hubId: string;
+	public readonly killTracker: KillTracker;
 
-	public constructor(id: string, hubId: string) {
+	public constructor(id: string, hubId: string, combatCooldownTicks: number) {
 		super(id, GameType.KitPvpArena, minigames.dimensions.register(hubId));
 		this.spawnPoints = [];
 		this.hubId = hubId;
+		this.killTracker = new KillTracker(combatCooldownTicks);
+		this.killTracker.onDeath.subscribe(this.onDeath);
+		this.killTracker.onHitterClear.subscribe(this.onHitterClear);
+		this.killTracker.onRespawn.subscribe(this.onRespawn);
 	}
 
 	public canJoin(_player: Player): GameJoinResult {
@@ -54,6 +64,11 @@ export class KitPvpArena extends Game {
 	}
 
 	public join(player: Player): GameJoinResult {
+		const dimension = this.dimension;
+		if (dimension === undefined) {
+			player.sendMessage(`§4Unable to join: §cInvalid dimension ID "${this.dimensionId}"`);
+			return GameJoinResult.Failure;
+		}
 		const currentGame = Game.findPlayer(player.id);
 		if (currentGame === undefined || currentGame.type !== GameType.KitPvpHub) {
 			// Should only be able to join arena from the kit pvp hub
@@ -74,6 +89,8 @@ export class KitPvpArena extends Game {
 			return GameJoinResult.Failure;
 		}
 		this.addPlayer(player);
+		this.killTracker.addPlayer(player);
+		player.setSpawnPoint({ dimension: dimension, x: 0, y: 0, z: 0 });
 		player.setGameMode(GameMode.Adventure);
 		const health = player.getComponent(EntityComponentTypes.Health);
 		clearEntityEffects(player);
@@ -84,17 +101,21 @@ export class KitPvpArena extends Game {
 			amplifier: 255,
 			showParticles: false,
 		});
-		teleportLocation(player, spawnPoint);
+		teleportLocation(player, spawnPoint, dimension);
 		return GameJoinResult.Success;
 	}
 
 	public leave(player: Player): void {
+		this.killTracker.simulateDeath(player);
+		this.killTracker.removePlayer(player);
 		this.removePlayer(player);
 	}
 
 	protected handleDisconnect = (_event: PlayerManagerDisconnectEvent): void => {};
 
 	public reset(): void {
+		this.clearPlayers();
+		this.killTracker.clearPlayers();
 		const dimension = this.dimension;
 		if (dimension === undefined) {
 			world.sendMessage(
@@ -107,5 +128,42 @@ export class KitPvpArena extends Game {
 
 	public shutdown(): void {
 		this.shutdownPlayerManager();
+		this.killTracker.shutdown();
 	}
+
+	private onDeath = (event: KillTrackerDeathEvent): void => {
+		const deadPlayer = world.getEntity(event.deadPlayerId);
+		const deadName: string = deadPlayer?.nameTag ?? event.deadPlayerName;
+		let killerName: string | null = null;
+		if (event.killerId !== undefined) {
+			const killer = world.getEntity(event.killerId);
+			if (killer !== undefined) {
+				if (killer.nameTag.length > 0) {
+					killerName = killer.nameTag;
+				} else if (killer instanceof Player) {
+					killerName = killer.name;
+				} else {
+					killerName = killer?.typeId;
+				}
+			}
+		}
+		const message = deathMessageFormat(deadName, killerName, event.cause);
+		for (const p of this.getPlayers()) {
+			p.sendMessage(message);
+		}
+	};
+
+	private onHitterClear = (event: KillTrackerClearEvent): void => {
+		const player = world.getEntity(event.playerId);
+		if (player instanceof Player && isEntityValid(player)) {
+			player.onScreenDisplay.setActionBar(`§7No longer in combat`);
+		}
+	};
+
+	private onRespawn = (event: KillTrackerRespawnEvent): void => {
+		const hub = Game.getId(this.hubId);
+		if (hub !== undefined) {
+			hub.join(event.player);
+		}
+	};
 }
