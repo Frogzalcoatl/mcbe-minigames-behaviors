@@ -1,4 +1,5 @@
 import { EntityDamageCause } from "@minecraft/server";
+import { ColorCode } from "../shared/colorCodes";
 
 export function formatTimeSeconds(seconds: number): string {
 	seconds = Math.max(0, Math.floor(seconds));
@@ -21,7 +22,7 @@ export function deathMessageFormat(
 	deadName: string,
 	killerName: string | null,
 	_cause: EntityDamageCause = EntityDamageCause.void,
-	colorCode = "§7",
+	colorCode = ColorCode.Gray,
 ): string {
 	if (killerName === null) {
 		return `${colorCode}${deadName}§r${colorCode} died`;
