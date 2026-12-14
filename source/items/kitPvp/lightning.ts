@@ -13,6 +13,7 @@ import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-dat
 import { minigames } from "../../config";
 import { beamFromEntity } from "../../tools/helpers/beam";
 import { beamParticles } from "../../tools/helpers/particles";
+import { KillTracker } from "../../tools/killTracker";
 import { decrementMainhandItem } from "../../tools/shared/componentUtils";
 
 const typeId: string = MinecraftItemTypes.EndRod;
@@ -58,7 +59,10 @@ world.afterEvents.entityHurt.subscribe((event) => {
 	if (thrower === undefined || !thrower.isValid || thrower.id === event.hurtEntity.id) {
 		return;
 	}
-	minigames.killTracker.setHitter(event.hurtEntity, thrower);
+	const killTracker = KillTracker.findPlayer(event.hurtEntity.id);
+	if (killTracker !== undefined) {
+		killTracker.setHitter(event.hurtEntity, thrower);
+	}
 });
 
 minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {

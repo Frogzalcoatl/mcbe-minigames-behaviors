@@ -7,8 +7,8 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftEntityTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
 import { spreadParticles } from "../../tools/helpers/particles";
+import { KillTracker } from "../../tools/killTracker";
 
 function despawnEffects(pos: Vector3, dimension: Dimension): void {
 	dimension.playSound("random.fizz", pos);
@@ -28,7 +28,10 @@ function applyPoisonToEntities(thrower: Entity, pufferfish: Entity, maxDistance:
 		}
 		entity.addEffect(MinecraftEffectTypes.Poison, 20 * 10, { amplifier: 4 });
 		if (entity instanceof Player) {
-			minigames.killTracker.setHitter(entity, thrower);
+			const killTracker = KillTracker.findPlayer(entity.id);
+			if (killTracker !== undefined) {
+				killTracker.setHitter(entity, thrower);
+			}
 		}
 	}
 }
