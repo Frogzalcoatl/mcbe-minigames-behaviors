@@ -20,7 +20,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 			optionalParameters: [{ name: "id", type: CustomCommandParamType.Integer }],
 			permissionLevel: CommandPermissionLevel.Any,
 		},
-		(origin: CustomCommandOrigin, displayIndex = 1): CustomCommandResult | undefined => {
+		(origin: CustomCommandOrigin, displayIndex?: number): CustomCommandResult | undefined => {
 			const player: Player | null = getPlayerFromOrigin(origin);
 			if (player === null) {
 				return {

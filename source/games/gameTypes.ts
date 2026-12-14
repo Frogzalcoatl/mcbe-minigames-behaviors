@@ -47,14 +47,24 @@ export function gameTypesArrFilterPublicity(isPublic: boolean): GameType[] {
 }
 
 export function sendToHub(player: Player, displayIndex?: number): GameJoinResult {
-	const game = Game.findPlayer(player.id);
-	if (game !== undefined) {
-		if (game.type === GameType.MainHub) {
-			return game.join(player);
-		}
-		const info = gameTypeInfo.get(game.type);
+	const currentGame = Game.findPlayer(player.id);
+	if (currentGame !== undefined) {
+		const info = gameTypeInfo.get(currentGame.type);
 		if (info !== undefined && info.onHub !== undefined) {
 			return info.onHub(player, displayIndex);
+		}
+		if (currentGame.type === GameType.MainHub && displayIndex === undefined) {
+			return currentGame.join(player);
+		}
+	}
+	const mainHubs = Game.getByType(GameType.MainHub);
+	if (displayIndex !== undefined) {
+		const selectedHub = mainHubs[displayIndex - 1];
+		if (selectedHub === undefined) {
+			player.sendMessage(`§cHub ${displayIndex} does not exist`);
+			return GameJoinResult.Failure;
+		} else if (selectedHub.join(player) === GameJoinResult.Success) {
+			return GameJoinResult.Success;
 		}
 	}
 	return queueGame(GameType.MainHub, player);
