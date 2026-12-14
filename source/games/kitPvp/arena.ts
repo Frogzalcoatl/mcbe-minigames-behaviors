@@ -148,7 +148,7 @@ export class KitPvpArena extends Game {
 			}
 		}
 		const message = deathMessageFormat(deadName, killerName, event.cause);
-		for (const p of this.getPlayers()) {
+		for (const p of this.players.getAll()) {
 			p.sendMessage(message);
 		}
 	};

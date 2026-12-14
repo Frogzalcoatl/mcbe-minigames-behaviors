@@ -1,8 +1,12 @@
-import { type Player, system, world } from "@minecraft/server";
+import { type Player, system } from "@minecraft/server";
 import { getDimensionSafe } from "../helpers/getDimensionSafe";
 import { EventSignal } from "../shared/eventSignal";
 import { type TeleportLocation, teleportLocation } from "../shared/locations";
-import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
+import {
+	PlayerManager,
+	type PlayerManagerDisconnectEvent,
+	type ReadonlyPlayerManager,
+} from "../shared/playerManager";
 import type { Team } from "./team";
 
 export interface PlayerRespawnTickEvent {
@@ -52,6 +56,10 @@ export class EliminationManager {
 		this._respawnIntervalIds = new Map();
 	}
 
+	public get players(): ReadonlyPlayerManager {
+		return this._players;
+	}
+
 	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
 		this.clearRespawnInterval(event.playerId);
 		EliminationManager._globalPlayers.delete(event.playerId);
@@ -78,14 +86,6 @@ export class EliminationManager {
 			system.clearRun(intervalId);
 		}
 		this._respawnIntervalIds.clear();
-	}
-
-	public getPlayers(): Player[] {
-		return this._players.getAll();
-	}
-
-	public hasPlayer(player: Player): boolean {
-		return this._players.has(player);
 	}
 
 	public addPlayer(player: Player): void {

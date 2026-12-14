@@ -3,7 +3,11 @@
 
 import { type Dimension, type Player, world } from "@minecraft/server";
 import { getDimensionSafe } from "./helpers/getDimensionSafe";
-import { PlayerManager, type PlayerManagerDisconnectEvent } from "./shared/playerManager";
+import {
+	PlayerManager,
+	type PlayerManagerDisconnectEvent,
+	type ReadonlyPlayerManager,
+} from "./shared/playerManager";
 
 export const GameState = {
 	Inactive: 0,
@@ -81,6 +85,10 @@ export abstract class Game {
 		return getDimensionSafe(this.dimensionId);
 	}
 
+	public get players(): ReadonlyPlayerManager {
+		return this._players;
+	}
+
 	private handleDisconnectBase = (event: PlayerManagerDisconnectEvent): void => {
 		this.removePlayer(event.playerId);
 		this.handleDisconnect(event);
@@ -103,22 +111,10 @@ export abstract class Game {
 		Game._globalPlayerIds.delete(typeof player === "string" ? player : player.id);
 	}
 
-	public hasPlayer(player: Player | string): boolean {
-		return this._players.has(player);
-	}
-
 	public clearPlayers(): void {
-		for (const p of this.getPlayerIds()) {
+		for (const p of this._players.getPlayerIds()) {
 			this.removePlayer(p);
 		}
-	}
-
-	public getPlayers(): Player[] {
-		return this._players.getAll();
-	}
-
-	public getPlayerIds(): SetIterator<string> {
-		return this._players.getPlayerIds();
 	}
 
 	protected shutdownPlayerManager(): void {

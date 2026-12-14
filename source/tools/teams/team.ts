@@ -3,7 +3,11 @@ import { ColorCode } from "../shared/colorCodes";
 import { DyeColorId } from "../shared/dyeColorId";
 import { isEntityValid } from "../shared/entityState";
 import type { TeleportLocation } from "../shared/locations";
-import { PlayerManager, type PlayerManagerDisconnectEvent } from "../shared/playerManager";
+import {
+	PlayerManager,
+	type PlayerManagerDisconnectEvent,
+	type ReadonlyPlayerManager,
+} from "../shared/playerManager";
 import { type EliminationEvent, EliminationManager } from "./eliminationManager";
 
 export class Team {
@@ -33,6 +37,14 @@ export class Team {
 
 	public get eliminationManager(): EliminationManager | null {
 		return this._eliminationManager;
+	}
+
+	public get activePlayers(): ReadonlyPlayerManager {
+		return this._activePlayers;
+	}
+
+	public get eliminatedPlayers(): ReadonlyPlayerManager {
+		return this._eliminatedPlayers;
 	}
 
 	public initEliminationManager(spawnPoint: TeleportLocation, dimensionId: string): void {
@@ -124,14 +136,6 @@ export class Team {
 		if (this._eliminationManager !== null) {
 			this._eliminationManager.clearPlayers();
 		}
-	}
-
-	public getActivePlayers(): Player[] {
-		return this._activePlayers.getAll();
-	}
-
-	public getEliminatedPlayers(): Player[] {
-		return this._eliminatedPlayers.getAll();
 	}
 
 	public static clearPlayerStyle(player: Player): void {

@@ -9,6 +9,7 @@ import {
 	type PlayerLeaveAfterEvent,
 	world,
 } from "@minecraft/server";
+import { PlayerManager, type ReadonlyPlayerManager } from "./shared/playerManager";
 
 /*
 Maps projectile entities to player ids to remove them when the player disconnects, or at will by
@@ -19,25 +20,29 @@ const TRACKED_PROPERTY_ID: string = "frogzalcoatl:tracked_projectile";
 
 export class ProjectileTracker {
 	public readonly projectileTypeIds: Set<string>; // entity type ids
-	private readonly _trackedPlayerIds: Set<string>;
+	private readonly _trackedPlayers: PlayerManager;
 	private readonly _projectiles: Map<string, string>; // [projectileId, playerId]
 	private readonly _sessionId: string;
 	private _isInitialized: boolean;
 
 	public constructor(projectileTypeIds: string[]) {
-		this._trackedPlayerIds = new Set();
+		this._trackedPlayers = new PlayerManager();
 		this.projectileTypeIds = new Set(projectileTypeIds);
 		this._projectiles = new Map<string, string>();
 		this._sessionId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 		this._isInitialized = false;
 	}
 
-	public trackPlayer(playerId: string): void {
-		this._trackedPlayerIds.add(playerId);
+	public get players(): ReadonlyPlayerManager {
+		return this._trackedPlayers;
 	}
 
-	public untrackPlayer(playerId: string): void {
-		this._trackedPlayerIds.delete(playerId);
+	public trackPlayer(player: Player): void {
+		this._trackedPlayers.add(player);
+	}
+
+	public untrackPlayer(player: Player | string): void {
+		this._trackedPlayers.remove(player);
 	}
 
 	public removePlayerProjectiles(playerId: string): number {
@@ -82,7 +87,7 @@ export class ProjectileTracker {
 		);
 		if (
 			projectileComponent?.owner instanceof Player &&
-			this._trackedPlayerIds.has(projectileComponent.owner.id)
+			this._trackedPlayers.has(projectileComponent.owner)
 		) {
 			this._projectiles.set(event.entity.id, projectileComponent.owner.id);
 			event.entity.setDynamicProperty(TRACKED_PROPERTY_ID, this._sessionId);
@@ -110,6 +115,9 @@ export class ProjectileTracker {
 			world.afterEvents.entitySpawn.subscribe(this.entitySpawn);
 			world.afterEvents.entityLoad.subscribe(this.entityLoad);
 			world.afterEvents.playerLeave.subscribe(this.playerLeave);
+			if (!this._trackedPlayers.isEmpty) {
+				this._trackedPlayers.init();
+			}
 			this._isInitialized = true;
 		}
 	}
@@ -121,7 +129,7 @@ export class ProjectileTracker {
 			world.afterEvents.entityLoad.unsubscribe(this.entityLoad);
 			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
 			this._projectiles.clear();
-			this._trackedPlayerIds.clear();
+			this._trackedPlayers.shutdown();
 			this._isInitialized = false;
 		}
 	}

@@ -2,7 +2,11 @@
 
 import { type Player, system } from "@minecraft/server";
 import { EventSignal } from "./shared/eventSignal";
-import { PlayerManager, type PlayerManagerDisconnectEvent } from "./shared/playerManager";
+import {
+	PlayerManager,
+	type PlayerManagerDisconnectEvent,
+	type ReadonlyPlayerManager,
+} from "./shared/playerManager";
 
 // biome-ignore assist/source/useSortedKeys: Maintaining order since this is an enum
 export const WaitingRoomState = {
@@ -91,6 +95,10 @@ export class WaitingRoom {
 
 	public get state(): WaitingRoomState {
 		return this._state;
+	}
+
+	public get players(): ReadonlyPlayerManager {
+		return this._players;
 	}
 
 	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
@@ -204,14 +212,6 @@ export class WaitingRoom {
 		this.secondsRemaining = this.countdownDurationSeconds;
 		this._players.shutdown();
 		this._state = WaitingRoomState.Open;
-	}
-
-	public getPlayers(): Player[] {
-		return this._players.getAll();
-	}
-
-	public has(player: Player): boolean {
-		return this._players.has(player);
 	}
 
 	public shutdown(): void {

@@ -10,7 +10,11 @@ import {
 } from "@minecraft/server";
 import { isEntityValid } from "./shared/entityState";
 import { EventSignal } from "./shared/eventSignal";
-import { PlayerManager, type PlayerManagerDisconnectEvent } from "./shared/playerManager";
+import {
+	PlayerManager,
+	type PlayerManagerDisconnectEvent,
+	type ReadonlyPlayerManager,
+} from "./shared/playerManager";
 
 interface KillTrackerValue {
 	expireTick: number;
@@ -69,6 +73,10 @@ export class KillTracker {
 		return this._players.isEmpty;
 	}
 
+	public get players(): ReadonlyPlayerManager {
+		return this._players;
+	}
+
 	public addPlayer(player: Player): void {
 		const oldTracker = KillTracker._globalPlayers.get(player.id);
 		if (oldTracker !== undefined && oldTracker !== this) {
@@ -80,7 +88,9 @@ export class KillTracker {
 	}
 
 	public removePlayer(player: Player | string): void {
-		this._players.remove(player);
+		if (!this._players.remove(player)) {
+			return;
+		}
 		const id = typeof player === "string" ? player : player.id;
 		KillTracker._globalPlayers.delete(id);
 		const hitMapValue = this._hitMap.get(id);
@@ -93,10 +103,6 @@ export class KillTracker {
 		}
 	}
 
-	public hasPlayer(player: Player | string): boolean {
-		return this._players.has(player);
-	}
-
 	public clearPlayers(): void {
 		for (const p of this._players.getPlayerIds()) {
 			this.removePlayer(p);
@@ -107,14 +113,6 @@ export class KillTracker {
 			system.clearRun(value.timeoutId);
 		}
 		this._hitMap.clear();
-	}
-
-	public getPlayers(): Player[] {
-		return this._players.getAll();
-	}
-
-	public getPlayerIds(): SetIterator<string> {
-		return this._players.getPlayerIds();
 	}
 
 	private onTimeoutExpire(playerId: string, expectedExpireTick: number): void {
@@ -281,7 +279,7 @@ export class KillTracker {
 	};
 
 	private playerSpawn = (event: PlayerSpawnAfterEvent): void => {
-		if (this._players.has(event.player)) {
+		if (!event.initialSpawn && this._players.has(event.player)) {
 			this.onRespawn.triggerEvent({ player: event.player });
 		}
 	};
@@ -291,7 +289,9 @@ export class KillTracker {
 			world.afterEvents.entityHurt.subscribe(this.entityHurt);
 			world.afterEvents.entityDie.subscribe(this.entityDie);
 			world.afterEvents.playerSpawn.subscribe(this.playerSpawn);
-			this._players.init();
+			if (!this._players.isEmpty) {
+				this._players.init();
+			}
 			this._isInitialized = true;
 		}
 	}

@@ -1,4 +1,5 @@
 import { type Entity, Player, type PlayerLeaveAfterEvent, world } from "@minecraft/server";
+import { isEntityValid } from "./entityState";
 import { EventSignal } from "./eventSignal";
 
 // Add and remove players to a Set, with autromatic removals on disconnect.
@@ -56,7 +57,7 @@ export class PlayerManager {
 		const players: Player[] = [];
 		for (const id of this._playerIds) {
 			const entity: Entity | undefined = world.getEntity(id);
-			if (entity instanceof Player && entity.isValid) {
+			if (entity instanceof Player && isEntityValid(entity)) {
 				players.push(entity);
 			} // If false, player is in the process of being cleaned up by the PlayerLeaveAfterEvent
 		}
@@ -93,4 +94,12 @@ export class PlayerManager {
 			this._isInitialized = false;
 		}
 	}
+}
+
+export interface ReadonlyPlayerManager {
+	getAll(): Player[];
+	getPlayerIds(): SetIterator<string>;
+	has(player: Player | string): boolean;
+	readonly isEmpty: boolean;
+	readonly size: number;
 }
