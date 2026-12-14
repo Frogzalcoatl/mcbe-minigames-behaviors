@@ -11,7 +11,7 @@ import { getKitSkirmisher } from "./kits/skirmisher";
 import { getKitSnowman } from "./kits/snowman";
 
 const hub = new KitPvpHub("kit_1", "kit_arena_1");
-const arena = new KitPvpArena("kit_arena_1", "kit_1");
+const arena = new KitPvpArena("kit_arena_1", "kit_1", 140);
 arena.spawnPoints.push({ facing: { x: 323, y: 9, z: 204 }, pos: { x: 323, y: 9, z: 204 } });
 
 world.afterEvents.worldLoad.subscribe(() => {

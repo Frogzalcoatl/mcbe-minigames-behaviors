@@ -5,12 +5,10 @@ import { Game, GameJoinResult } from "../../tools/game";
 import { deathMessageFormat } from "../../tools/helpers/textFormatting";
 import {
 	KillTracker,
-	type KillTrackerClearEvent,
 	type KillTrackerDeathEvent,
 	type KillTrackerRespawnEvent,
 } from "../../tools/killTracker";
 import { clearEntityEffects, MAX_EFFECT_DURATION } from "../../tools/shared/componentUtils";
-import { isEntityValid } from "../../tools/shared/entityState";
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
 import { GameType, gameTypeRegisterInfo, queueGame } from "../gameTypes";
@@ -55,7 +53,6 @@ export class KitPvpArena extends Game {
 		this.hubId = hubId;
 		this.killTracker = new KillTracker(combatCooldownTicks);
 		this.killTracker.onDeath.subscribe(this.onDeath);
-		this.killTracker.onHitterClear.subscribe(this.onHitterClear);
 		this.killTracker.onRespawn.subscribe(this.onRespawn);
 	}
 
@@ -155,13 +152,6 @@ export class KitPvpArena extends Game {
 		const message = deathMessageFormat(deadName, killerName, event.cause);
 		for (const p of this.players.getAll()) {
 			p.sendMessage(message);
-		}
-	};
-
-	private onHitterClear = (event: KillTrackerClearEvent): void => {
-		const player = world.getEntity(event.playerId);
-		if (player instanceof Player && isEntityValid(player)) {
-			player.onScreenDisplay.setActionBar(`§7No longer in combat`);
 		}
 	};
 
