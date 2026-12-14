@@ -1,4 +1,5 @@
 import {
+	type DimensionLocation,
 	EntityComponentTypes,
 	GameMode,
 	type Player,
@@ -60,7 +61,9 @@ export class KitPvpHub extends Game {
 				inventory.container.setItem(8, itemSettings());
 			}
 		}
-		player.teleport({ x: 0, y: 0, z: 0 }, { dimension: dimension });
+		const spawn: DimensionLocation = { dimension: dimension, x: 0, y: 0, z: 0 };
+		player.setSpawnPoint(spawn);
+		player.teleport(spawn, { dimension: dimension });
 		return GameJoinResult.Success;
 	}
 

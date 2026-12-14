@@ -90,7 +90,6 @@ export class KitPvpArena extends Game {
 		}
 		this.addPlayer(player);
 		this.killTracker.addPlayer(player);
-		player.setSpawnPoint({ dimension: dimension, x: 0, y: 0, z: 0 });
 		player.setGameMode(GameMode.Adventure);
 		const health = player.getComponent(EntityComponentTypes.Health);
 		clearEntityEffects(player);
@@ -100,6 +99,12 @@ export class KitPvpArena extends Game {
 		player.addEffect(MinecraftEffectTypes.Saturation, MAX_EFFECT_DURATION, {
 			amplifier: 255,
 			showParticles: false,
+		});
+		player.setSpawnPoint({
+			dimension: dimension,
+			x: 0,
+			y: 0,
+			z: 0,
 		});
 		teleportLocation(player, spawnPoint, dimension);
 		return GameJoinResult.Success;

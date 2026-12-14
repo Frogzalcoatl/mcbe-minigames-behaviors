@@ -60,6 +60,12 @@ export class MainHub extends Game {
 				inventory.container.setItem(8, itemSettings());
 			}
 		}
+		player.setSpawnPoint({
+			dimension: dimension,
+			x: this.spawn.pos.x,
+			y: this.spawn.pos.y,
+			z: this.spawn.pos.z,
+		});
 		teleportLocation(player, this.spawn, dimension);
 		return GameJoinResult.Success;
 	}
