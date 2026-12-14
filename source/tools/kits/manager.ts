@@ -24,7 +24,7 @@ export interface Kit {
 	name: string;
 	offhand?: ItemStack;
 	onDeath?: (kitUser: Entity, killer?: Entity) => void;
-	onKill?: (kitUser: Entity, dead: Entity) => void;
+	onKill?: (kitUser: Entity, dead?: Entity) => void;
 }
 
 export class KitManager {
@@ -83,17 +83,17 @@ export class KitManager {
 		}
 	}
 
-	public handleDeath(deadEntity: Entity, killer?: Entity): void {
-		if (deadEntity.isValid) {
+	public handleDeath(deadEntity: Entity | null, killer: Entity | null): void {
+		if (deadEntity?.isValid) {
 			const kit: Kit | undefined = this._entityKits.get(deadEntity.id);
 			if (kit?.onDeath) {
-				kit.onDeath(deadEntity, killer);
+				kit.onDeath(deadEntity, killer ?? undefined);
 			}
 		}
 		if (killer?.isValid) {
 			const kit: Kit | undefined = this._entityKits.get(killer.id);
 			if (kit?.onKill) {
-				kit.onKill(killer, deadEntity);
+				kit.onKill(killer, deadEntity ?? undefined);
 			}
 		}
 	}

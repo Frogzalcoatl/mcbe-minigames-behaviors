@@ -1,4 +1,4 @@
-import { EntityComponentTypes, GameMode, Player, world } from "@minecraft/server";
+import { type Entity, EntityComponentTypes, GameMode, Player, world } from "@minecraft/server";
 import { MinecraftEffectTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { Game, GameJoinResult } from "../../tools/game";
@@ -8,7 +8,11 @@ import {
 	type KillTrackerDeathEvent,
 	type KillTrackerRespawnEvent,
 } from "../../tools/killTracker";
-import { clearEntityEffects, MAX_EFFECT_DURATION } from "../../tools/shared/componentUtils";
+import {
+	changeEntityHealth,
+	clearEntityEffects,
+	MAX_EFFECT_DURATION,
+} from "../../tools/shared/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
 import { GameType, gameTypeRegisterInfo, queueGame } from "../gameTypes";
@@ -46,14 +50,16 @@ export class KitPvpArena extends Game {
 	public spawnPoints: TeleportLocation[];
 	public hubId: string;
 	public readonly killTracker: KillTracker;
+	public healthOnKill: number;
 
-	public constructor(id: string, hubId: string, combatCooldownTicks: number) {
+	public constructor(id: string, hubId: string) {
 		super(id, GameType.KitPvpArena, minigames.dimensions.register(hubId));
 		this.spawnPoints = [];
 		this.hubId = hubId;
-		this.killTracker = new KillTracker(combatCooldownTicks);
+		this.killTracker = new KillTracker(140);
 		this.killTracker.onDeath.subscribe(this.onDeath);
 		this.killTracker.onRespawn.subscribe(this.onRespawn);
+		this.healthOnKill = 8;
 	}
 
 	public canJoin(_player: Player): GameJoinResult {
@@ -136,9 +142,10 @@ export class KitPvpArena extends Game {
 	private onDeath = (event: KillTrackerDeathEvent): void => {
 		const deadPlayer = world.getEntity(event.deadPlayerId);
 		const deadName: string = deadPlayer?.nameTag ?? event.deadPlayerName;
+		let killer: Entity | undefined;
 		let killerName: string | null = null;
 		if (event.killerId !== undefined) {
-			const killer = world.getEntity(event.killerId);
+			killer = world.getEntity(event.killerId);
 			if (killer !== undefined) {
 				if (killer.nameTag.length > 0) {
 					killerName = killer.nameTag;
@@ -152,6 +159,10 @@ export class KitPvpArena extends Game {
 		const message = deathMessageFormat(deadName, killerName, event.cause);
 		for (const p of this.players.getAll()) {
 			p.sendMessage(message);
+		}
+		minigames.kits.handleDeath(deadPlayer ?? null, killer ?? null);
+		if (killer !== undefined) {
+			changeEntityHealth(killer, this.healthOnKill);
 		}
 	};
 
