@@ -1,12 +1,4 @@
-import type { Player } from "@minecraft/server";
-import { type Game, GameJoinResult } from "../../tools/game";
-import { GameType, gameTypeRegisterInfo } from "../gameTypes";
+import { Duels } from "./duels";
+import { duelsMapMangrove } from "./maps";
 
-gameTypeRegisterInfo(GameType.Duels, {
-	displayName: "Duels",
-	icon: "textures/items/iron_sword.png",
-	isPublic: true,
-	queue(_player: Player, _games: readonly Game[]): GameJoinResult {
-		return GameJoinResult.Success;
-	},
-});
+new Duels("duels_1", duelsMapMangrove);
