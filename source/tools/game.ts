@@ -69,14 +69,6 @@ export abstract class Game {
 		}
 	}
 
-	public get playerCount(): number {
-		return this._players.size;
-	}
-
-	public get isEmpty(): boolean {
-		return this._players.isEmpty;
-	}
-
 	public get state(): GameState {
 		return this._state;
 	}
