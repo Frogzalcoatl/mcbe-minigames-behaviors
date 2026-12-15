@@ -39,7 +39,7 @@ export class KitPvpHub extends Game {
 	}
 
 	public canJoin(_player: Player): GameJoinResult {
-		return GameJoinResult.Success;
+		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
 	}
 
 	public join(player: Player): GameJoinResult {
@@ -55,10 +55,10 @@ export class KitPvpHub extends Game {
 		const inventory = player.getComponent(EntityComponentTypes.Inventory);
 		if (inventory !== undefined) {
 			inventory.container.clearAll();
-			inventory.container.setItem(4, itemTeleporter());
-			inventory.container.setItem(2, itemKitPvpSelect());
+			inventory.container.setItem(5, itemTeleporter());
+			inventory.container.setItem(3, itemKitPvpSelect());
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-				inventory.container.setItem(8, itemSettings());
+				inventory.container.setItem(0, itemSettings());
 			}
 		}
 		const spawn: DimensionLocation = { dimension: dimension, x: 0, y: 0, z: 0 };

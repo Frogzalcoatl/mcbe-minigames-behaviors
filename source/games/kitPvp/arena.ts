@@ -63,7 +63,7 @@ export class KitPvpArena extends Game {
 	}
 
 	public canJoin(_player: Player): GameJoinResult {
-		return GameJoinResult.Success;
+		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
 	}
 
 	public join(player: Player): GameJoinResult {

@@ -37,7 +37,7 @@ export class MainHub extends Game {
 	}
 
 	public canJoin(_player: Player): GameJoinResult {
-		return GameJoinResult.Success;
+		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
 	}
 
 	public join(player: Player): GameJoinResult {
@@ -57,7 +57,7 @@ export class MainHub extends Game {
 			inventory.container.clearAll();
 			inventory.container.setItem(4, itemTeleporter());
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-				inventory.container.setItem(8, itemSettings());
+				inventory.container.setItem(0, itemSettings());
 			}
 		}
 		player.setSpawnPoint({
