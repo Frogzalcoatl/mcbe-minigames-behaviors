@@ -6,6 +6,7 @@ import {
 	gameTypeDummyInfo,
 	gameTypeGetInfo,
 	gameTypesArrFilterPublicity,
+	queueGame,
 } from "../games/gameTypes";
 import { Game } from "../tools/game";
 import { safeActionFormShow } from "../tools/shared/safeFormShow";
@@ -32,8 +33,5 @@ export async function showFormTeleporter(player: Player): Promise<void> {
 		player.sendMessage(`§cUnable to get selected game type at index ${resp.selection}`);
 		return;
 	}
-	const info: GameTypeInfo | undefined = gameTypeGetInfo(selectedType);
-	if (info !== undefined) {
-		info.queue(player, Game.getByType(selectedType));
-	}
+	queueGame(selectedType, player);
 }
