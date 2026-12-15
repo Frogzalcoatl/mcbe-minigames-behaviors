@@ -18,9 +18,8 @@ function onRespawnTick(event: PlayerRespawnTickEvent): void {
 		}
 		event.player.onScreenDisplay.setTitle("§cYOU DIED!");
 	}
-	const secondsRemaining: number = Math.ceil(event.ticksRemaining / 2) / 10;
 	event.player.onScreenDisplay.setActionBar(
-		`§eYou will respawn in §c${secondsRemaining}§e seconds!`,
+		`§eYou will respawn in §c${(event.ticksRemaining / 20).toFixed(1)}s!`,
 	);
 }
 
