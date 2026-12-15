@@ -2,7 +2,7 @@ import { type Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { showFormSettings } from "../forms/settings";
 import { Game } from "../tools/game";
-import { safeActionFormShow } from "../tools/shared/safeFormShow";
+import { showFormSafeAction } from "../tools/shared/showFormSafe";
 import { type GameType, gameTypeGetInfo } from "./gameTypes";
 
 export async function settingsFormResetButtons(viewer: Player, type: GameType): Promise<void> {
@@ -24,7 +24,7 @@ export async function settingsFormResetButtons(viewer: Player, type: GameType): 
 	for (const game of instances) {
 		form.button(`${game.id}§r\nClick to reset!`);
 	}
-	const result = await safeActionFormShow(form, viewer);
+	const result = await showFormSafeAction(form, viewer);
 	if (result.selection === undefined || result.selection === backButtonIndex) {
 		system.run(() => {
 			showFormSettings(viewer);

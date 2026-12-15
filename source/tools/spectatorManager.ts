@@ -1,7 +1,7 @@
 import { GameMode, type Player, type Vector3, world } from "@minecraft/server";
-import type { Bounds } from "./bounds";
-import { BoundsTracker, type OutOfBoundsTickEvent } from "./boundsTracker";
-import { getDimensionSafe } from "./helpers/getDimensionSafe";
+import type { Bounds } from "./bounds/bounds";
+import { BoundsTracker, type OutOfBoundsTickEvent } from "./bounds/boundsTracker";
+import { getDimensionSafe } from "./shared/getDimensionSafe";
 import type { ReadonlyPlayerManager } from "./shared/playerManager";
 
 export class SpectatorManager {

@@ -9,7 +9,7 @@ import {
 	queueGame,
 } from "../games/gameTypes";
 import { Game } from "../tools/game";
-import { safeActionFormShow } from "../tools/shared/safeFormShow";
+import { showFormSafeAction } from "../tools/shared/showFormSafe";
 
 export async function showFormTeleporter(player: Player): Promise<void> {
 	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
@@ -24,7 +24,7 @@ export async function showFormTeleporter(player: Player): Promise<void> {
 			info.icon,
 		);
 	}
-	const resp: ActionFormResponse = await safeActionFormShow(form, player);
+	const resp: ActionFormResponse = await showFormSafeAction(form, player);
 	if (!player.isValid || resp.selection === undefined) {
 		return;
 	}

@@ -14,7 +14,7 @@ import {
 // These functions catch that error and return response object where resp.canceled = true
 // (as mojang should be doing imo)
 
-export async function safeActionFormShow(
+export async function showFormSafeAction(
 	form: ActionFormData,
 	player: Player,
 ): Promise<ActionFormResponse> {
@@ -33,7 +33,7 @@ export async function safeActionFormShow(
 	}
 }
 
-export async function safeModalFormShow(
+export async function showFormSafeModal(
 	form: ModalFormData,
 	player: Player,
 ): Promise<ModalFormResponse> {
@@ -52,7 +52,7 @@ export async function safeModalFormShow(
 	}
 }
 
-export async function safeMessageFormShow(
+export async function showFormSafeMessage(
 	form: MessageFormData,
 	player: Player,
 ): Promise<MessageFormResponse> {

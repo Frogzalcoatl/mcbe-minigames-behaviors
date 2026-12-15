@@ -2,7 +2,7 @@
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
 import { type Dimension, type Player, world } from "@minecraft/server";
-import { getDimensionSafe } from "./helpers/getDimensionSafe";
+import { getDimensionSafe } from "./shared/getDimensionSafe";
 import {
 	PlayerManager,
 	type PlayerManagerDisconnectEvent,

@@ -1,7 +1,7 @@
 import { type Player, system, world } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { Game } from "../tools/game";
-import { safeActionFormShow } from "../tools/shared/safeFormShow";
+import { showFormSafeAction } from "../tools/shared/showFormSafe";
 
 export async function showFormPlayerProfile(
 	viewer: Player,
@@ -18,7 +18,7 @@ export async function showFormPlayerProfile(
 		joinButtonIndex = currentButtonIndex;
 		currentButtonIndex++;
 	}
-	const resp: ActionFormResponse = await safeActionFormShow(form, viewer);
+	const resp: ActionFormResponse = await showFormSafeAction(form, viewer);
 	if (!(viewer.isValid && playerToView.isValid)) {
 		return;
 	}
@@ -43,7 +43,7 @@ export async function showFormAllProfiles(player: Player): Promise<void> {
 	for (const p of worldPlayers) {
 		form.button(p.name);
 	}
-	const resp: ActionFormResponse = await safeActionFormShow(form, player);
+	const resp: ActionFormResponse = await showFormSafeAction(form, player);
 	if (!player.isValid || resp.selection === undefined) {
 		return;
 	}

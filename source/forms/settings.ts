@@ -7,14 +7,14 @@ import {
 	gameTypeGetInfo,
 } from "../games/gameTypes";
 import { Game } from "../tools/game";
-import { safeActionFormShow } from "../tools/shared/safeFormShow";
+import { showFormSafeAction } from "../tools/shared/showFormSafe";
 
 async function showGeneral(player: Player): Promise<void> {
 	const form = new ActionFormData();
 	form.title("§0Settings");
 	form.button("Back");
 	const backButtonIndex: number = 0;
-	const resp: ActionFormResponse = await safeActionFormShow(form, player);
+	const resp: ActionFormResponse = await showFormSafeAction(form, player);
 	if (!player.isValid) {
 		return;
 	}
@@ -45,7 +45,7 @@ export async function showFormSettings(player: Player): Promise<void> {
 			info.icon,
 		);
 	}
-	const resp: ActionFormResponse = await safeActionFormShow(form, player);
+	const resp: ActionFormResponse = await showFormSafeAction(form, player);
 	if (!player.isValid || resp.selection === undefined) {
 		return;
 	}

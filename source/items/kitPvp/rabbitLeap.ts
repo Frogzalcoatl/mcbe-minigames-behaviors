@@ -1,7 +1,7 @@
 import { ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { entityLeap } from "../../tools/helpers/leap";
+import { entityLeap } from "../../tools/shared/leap";
 
 const typeId: string = MinecraftItemTypes.RabbitFoot;
 const nameTag: string = "§rRabbit Leap §7(Use)";

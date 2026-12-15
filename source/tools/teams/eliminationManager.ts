@@ -1,6 +1,6 @@
 import { type Player, system } from "@minecraft/server";
-import { getDimensionSafe } from "../helpers/getDimensionSafe";
 import { EventSignal } from "../shared/eventSignal";
+import { getDimensionSafe } from "../shared/getDimensionSafe";
 import { type TeleportLocation, teleportLocation } from "../shared/locations";
 import {
 	PlayerManager,

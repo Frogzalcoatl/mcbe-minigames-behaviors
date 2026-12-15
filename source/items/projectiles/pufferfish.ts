@@ -7,8 +7,8 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftEntityTypes } from "@minecraft/vanilla-data";
-import { spreadParticles } from "../../tools/helpers/particles";
 import { KillTracker } from "../../tools/killTracker";
+import { spreadParticles } from "../../tools/shared/particles";
 
 function despawnEffects(pos: Vector3, dimension: Dimension): void {
 	dimension.playSound("random.fizz", pos);
