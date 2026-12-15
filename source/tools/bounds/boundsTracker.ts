@@ -1,11 +1,11 @@
 import { type Player, system, type Vector3 } from "@minecraft/server";
-import { Bounds } from "./bounds";
-import { EventSignal } from "./shared/eventSignal";
+import { EventSignal } from "../shared/eventSignal";
 import {
 	PlayerManager,
 	type PlayerManagerDisconnectEvent,
 	type ReadonlyPlayerManager,
-} from "./shared/playerManager";
+} from "../shared/playerManager";
+import { Bounds } from "./bounds";
 
 export interface OutOfBoundsTickEvent {
 	players: Player[];
