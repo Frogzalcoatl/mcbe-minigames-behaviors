@@ -8,6 +8,7 @@ import {
 } from "../games/gameTypes";
 import { Game } from "../tools/game";
 import { showFormSafeAction } from "../tools/shared/showFormSafe";
+import { showFormGameType } from "./gameType";
 
 async function showGeneral(player: Player): Promise<void> {
 	const form = new ActionFormData();
@@ -57,14 +58,8 @@ export async function showFormSettings(player: Player): Promise<void> {
 	}
 	const selectedType: GameType | undefined = gameTypes[resp.selection - gameTypesStartingIndex];
 	if (selectedType !== undefined) {
-		const info: GameTypeInfo | undefined = gameTypeGetInfo(selectedType);
-		if (info !== undefined && info.settingsForm !== undefined) {
-			const form = info.settingsForm;
-			system.run(() => {
-				form(player);
-			});
-		} else {
-			player.sendMessage(`§cNo available settings for: "${info?.displayName ?? selectedType}"`);
-		}
+		system.run(() => {
+			showFormGameType(player, selectedType);
+		});
 	}
 }

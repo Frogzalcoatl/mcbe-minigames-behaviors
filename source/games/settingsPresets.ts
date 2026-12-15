@@ -1,6 +1,6 @@
 import { type Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { showFormSettings } from "../forms/settings";
+import { showFormGameType } from "../forms/gameType";
 import { Game } from "../tools/game";
 import { showFormSafeAction } from "../tools/shared/showFormSafe";
 import { type GameType, gameTypeGetInfo } from "./gameTypes";
@@ -27,7 +27,7 @@ export async function settingsFormResetButtons(viewer: Player, type: GameType): 
 	const result = await showFormSafeAction(form, viewer);
 	if (result.selection === undefined || result.selection === backButtonIndex) {
 		system.run(() => {
-			showFormSettings(viewer);
+			showFormGameType(viewer, type);
 		});
 		return;
 	}

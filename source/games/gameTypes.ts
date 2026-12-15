@@ -22,6 +22,14 @@ export interface GameTypeInfo {
 	readonly queue: (player: Player, games: readonly Game[]) => GameJoinResult;
 	readonly settingsForm?: (viewer: Player) => Promise<void>;
 }
+export const gameTypeInfoKeys: (keyof GameTypeInfo)[] = [
+	"displayName",
+	"icon",
+	"isPublic",
+	"onHub",
+	"queue",
+	"settingsForm",
+];
 
 export function gameTypeRegisterInfo(type: GameType, info: GameTypeInfo): void {
 	gameTypeInfo.set(type, info);

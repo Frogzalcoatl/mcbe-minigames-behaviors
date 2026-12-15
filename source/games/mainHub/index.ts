@@ -3,7 +3,7 @@ import { teleportLocationDefault } from "../../tools/shared/locations";
 import { GameType, queueGame } from "../gameTypes";
 import { MainHub } from "./mainHub";
 
-let hubCount = 1;
+let hubCount = 5;
 
 if (hubCount < 1) {
 	hubCount = 1;
