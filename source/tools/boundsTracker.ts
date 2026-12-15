@@ -1,6 +1,6 @@
-import { type BlockVolume, type Player, system, type Vector3 } from "@minecraft/server";
+import { type Player, system, type Vector3 } from "@minecraft/server";
+import { Bounds } from "./bounds";
 import { EventSignal } from "./shared/eventSignal";
-import { vector3Center } from "./shared/locations";
 import {
 	PlayerManager,
 	type PlayerManagerDisconnectEvent,
@@ -15,8 +15,8 @@ export interface ReenterBoundsEvent {
 	player: Player;
 }
 
-export class InvisibleBounds {
-	public readonly area: BlockVolume;
+export class BoundsTracker {
+	public readonly bounds: Bounds;
 	public readonly outOfBoundsTick: EventSignal<OutOfBoundsTickEvent>;
 	public readonly onReenter: EventSignal<ReenterBoundsEvent>;
 	private readonly _players: PlayerManager;
@@ -24,10 +24,10 @@ export class InvisibleBounds {
 	private _intervalTicks: number;
 	private _intervalId: number | null;
 
-	public constructor(area: BlockVolume) {
+	public constructor(from: Vector3, to: Vector3) {
+		this.bounds = new Bounds(from.x, from.y, from.z, to.x, to.y, to.z);
 		this._players = new PlayerManager();
 		this._players.onDisconnect.subscribe(this.handleDisconnect);
-		this.area = area;
 		this.outOfBoundsTick = new EventSignal();
 		this.onReenter = new EventSignal();
 		this._outsidePlayerIds = new Set();
@@ -49,10 +49,6 @@ export class InvisibleBounds {
 
 	public get players(): ReadonlyPlayerManager {
 		return this._players;
-	}
-
-	public getCenter(): Vector3 {
-		return vector3Center(this.area.getMin(), this.area.getMax());
 	}
 
 	public addPlayer(player: Player): void {
@@ -90,7 +86,7 @@ export class InvisibleBounds {
 	private tick = (): void => {
 		const players: Player[] = [];
 		for (const p of this._players.getAll()) {
-			if (!this.area.isInside(p.location)) {
+			if (!this.bounds.isInside(p.location)) {
 				players.push(p);
 				this._outsidePlayerIds.add(p.id);
 			} else if (this._outsidePlayerIds.delete(p.id)) {

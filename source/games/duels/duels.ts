@@ -32,15 +32,16 @@ export class Duels extends Game {
 			maxPlayers: 2,
 			playersToStartCountdown: 2,
 		});
-		this._spectators = new SpectatorManager(
-			new BlockVolume(map.area.from, map.area.to),
-			this.dimensionId,
-		);
+		this._spectators = new SpectatorManager(this.dimensionId, map.area.from, map.area.to);
 		this._state = GameState.Resetting;
 	}
 
 	public get spectators(): ReadonlyPlayerManager {
 		return this._spectators.players;
+	}
+
+	public get maxPlayers(): number {
+		return this._waitingRoom.maxPlayers;
 	}
 
 	public canJoin(_player: Player): GameJoinResult {

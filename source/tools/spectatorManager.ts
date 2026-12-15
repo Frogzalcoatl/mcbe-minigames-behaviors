@@ -1,24 +1,25 @@
-import { type BlockVolume, GameMode, type Player, world } from "@minecraft/server";
+import { GameMode, type Player, type Vector3, world } from "@minecraft/server";
+import type { Bounds } from "./bounds";
+import { BoundsTracker, type OutOfBoundsTickEvent } from "./boundsTracker";
 import { getDimensionSafe } from "./helpers/getDimensionSafe";
-import { InvisibleBounds, type OutOfBoundsTickEvent } from "./invisibleBounds";
 import type { ReadonlyPlayerManager } from "./shared/playerManager";
 
 export class SpectatorManager {
 	public dimensionId: string;
-	private readonly _bounds: InvisibleBounds;
+	private readonly _boundsTracker: BoundsTracker;
 
-	public constructor(area: BlockVolume, dimensionId: string) {
+	public constructor(dimensionId: string, from: Vector3, to: Vector3) {
 		this.dimensionId = dimensionId;
-		this._bounds = new InvisibleBounds(area);
-		this._bounds.outOfBoundsTick.subscribe(this.outOfBoundsTick);
+		this._boundsTracker = new BoundsTracker(from, to);
+		this._boundsTracker.outOfBoundsTick.subscribe(this.outOfBoundsTick);
 	}
 
 	public get players(): ReadonlyPlayerManager {
-		return this._bounds.players;
+		return this._boundsTracker.players;
 	}
 
-	public get area(): BlockVolume {
-		return this._bounds.area;
+	public get bounds(): Bounds {
+		return this._boundsTracker.bounds;
 	}
 
 	public add(player: Player): boolean {
@@ -27,22 +28,22 @@ export class SpectatorManager {
 			player.sendMessage(`§cUnable to spectate: Invalid dimension ID "${this.dimensionId}"`);
 			return false;
 		}
-		this._bounds.addPlayer(player);
+		this._boundsTracker.addPlayer(player);
 		player.setGameMode(GameMode.Spectator);
-		player.teleport(this._bounds.getCenter(), { dimension: dimension });
+		player.teleport(this._boundsTracker.bounds.getCenter(), { dimension: dimension });
 		return true;
 	}
 
 	public remove(player: Player | string): void {
-		this._bounds.removePlayer(player);
+		this._boundsTracker.removePlayer(player);
 	}
 
 	public init(): void {
-		this._bounds.init();
+		this._boundsTracker.init();
 	}
 
 	public shutdown(): void {
-		this._bounds.shutdown();
+		this._boundsTracker.shutdown();
 	}
 
 	private outOfBoundsTick = (event: OutOfBoundsTickEvent): void => {
@@ -51,10 +52,10 @@ export class SpectatorManager {
 			world.sendMessage(
 				`§4SpectatorManager Error: §cInvalid dimension ID "${this.dimensionId}"`,
 			);
-			this._bounds.shutdown();
+			this._boundsTracker.shutdown();
 			return;
 		}
-		const center = this._bounds.getCenter();
+		const center = this._boundsTracker.bounds.getCenter();
 		for (const p of event.players) {
 			p.teleport(center, { dimension: dimension });
 		}
