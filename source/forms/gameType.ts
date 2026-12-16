@@ -1,7 +1,7 @@
 import { type Player, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { type GameType, gameTypeGetInfo, gameTypeInfoKeys } from "../games/gameTypes";
-import { Game } from "../tools/game";
+import { Game, gameStateToString } from "../tools/game";
 import { showFormSafeAction } from "../tools/shared/showFormSafe";
 import { showFormSettings } from "./settings";
 
@@ -18,7 +18,10 @@ export async function showFormGameTypeInstances(player: Player, type: GameType):
 	const games = Game.getByType(type);
 	for (const game of games) {
 		const players = game.players.size;
-		form.button(`${game.id}§r\n${players} Player${players !== 1 ? "s" : ""}`, info.icon);
+		form.button(
+			`${game.id}§r - ${gameStateToString(game.state)}\n${players} Player${players !== 1 ? "s" : ""}`,
+			info.icon,
+		);
 	}
 	const resp = await showFormSafeAction(form, player);
 	if (!player.isValid) {
