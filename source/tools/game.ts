@@ -58,7 +58,7 @@ export abstract class Game {
 		this.dimensionId = dimensionId;
 		this._players = new PlayerManager();
 		this._players.onDisconnect.subscribe(this.handleDisconnectBase);
-		this._state = GameState.Inactive;
+		this._state = GameState.Active;
 		if (Game._games.has(id)) {
 			world.sendMessage(`§4Duplicate Game Error: §cMultiple games created with ID §6"${id}"`);
 		} else {
