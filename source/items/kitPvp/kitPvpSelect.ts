@@ -18,18 +18,18 @@ const typeId: string = MinecraftItemTypes.TotemOfUndying;
 const nameTag: string = "§r§eKit Select §7(Use)";
 
 async function callback(player: Player): Promise<void> {
-	const game = Game.findPlayer(player.id);
-	if (game instanceof KitPvpHub === false) {
+	const currentGame = Game.findPlayer(player.id);
+	if (currentGame instanceof KitPvpHub === false) {
 		player.sendMessage(`§cYou must be in a ${GameType.KitPvpHub} to use this item`);
 		return;
 	}
-	const arena = Game.getId(game.arenaId);
+	const arena = Game.getId(currentGame.arenaId);
 	if (arena === undefined) {
-		player.sendMessage(`§cUnable to get kit pvp arena "${game.arenaId}"`);
+		player.sendMessage(`§cUnable to get kit pvp arena "${currentGame.arenaId}"`);
 		return;
 	}
 	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
-	const selectedKit: Kit | undefined = await kitSelectionForm(game.kits, player);
+	const selectedKit: Kit | undefined = await kitSelectionForm(currentGame.kits, player);
 	if (selectedKit === undefined) {
 		return;
 	}
@@ -38,7 +38,7 @@ async function callback(player: Player): Promise<void> {
 	}
 	clearEntityInventory(player);
 	clearEntityEquippable(player);
-	minigames.kits.set(player, selectedKit);
+	minigames.kits.applyKit(player, selectedKit);
 }
 minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	callback(event.source);

@@ -1,6 +1,7 @@
 import {
 	type Entity,
 	EntityComponentTypes,
+	type EntityDieAfterEvent,
 	type EntityEquippableComponent,
 	type EntityInventoryComponent,
 	EquipmentSlot,
@@ -9,6 +10,7 @@ import {
 	type PlayerLeaveAfterEvent,
 	world,
 } from "@minecraft/server";
+import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
 import { applyEnchant, setDurability } from "../shared/componentUtils";
 import { setEquipmentSafe, setItemSafe } from "../shared/setItemSafe";
 
@@ -36,15 +38,22 @@ export class KitManager {
 		this._isInitialized = false;
 	}
 
-	public reset(entity: Entity): void {
-		this._entityKits.delete(entity.id);
+	public hasEntity(entity: Entity | string): boolean {
+		const id = typeof entity === "string" ? entity : entity.id;
+		return this._entityKits.has(id);
 	}
 
-	public get(entity: Entity): Kit | undefined {
-		return this._entityKits.get(entity.id);
+	public removeEntity(entity: Entity | string): void {
+		const id = typeof entity === "string" ? entity : entity.id;
+		this._entityKits.delete(id);
 	}
 
-	public set(entity: Entity, kit: Kit): void {
+	public getEntity(entity: Entity | string): Kit | undefined {
+		const id = typeof entity === "string" ? entity : entity.id;
+		return this._entityKits.get(id);
+	}
+
+	public applyKit(entity: Entity, kit: Kit): void {
 		this._entityKits.set(entity.id, kit);
 		const equippable: EntityEquippableComponent | undefined = entity.getComponent(
 			EntityComponentTypes.Equippable,
@@ -98,12 +107,20 @@ export class KitManager {
 		}
 	}
 
+	private entityDie = (event: EntityDieAfterEvent): void => {
+		if (event.deadEntity.typeId !== MinecraftEntityTypes.Player) {
+			// Non-player entities do not respawn
+			this._entityKits.delete(event.deadEntity.id);
+		}
+	};
+
 	private playerLeave = (event: PlayerLeaveAfterEvent): void => {
 		this._entityKits.delete(event.playerId);
 	};
 
 	public init(): void {
 		if (!this._isInitialized) {
+			world.afterEvents.entityDie.subscribe(this.entityDie);
 			world.afterEvents.playerLeave.subscribe(this.playerLeave);
 			this._isInitialized = true;
 		}
@@ -111,6 +128,7 @@ export class KitManager {
 
 	public shutdown(): void {
 		if (this._isInitialized) {
+			world.afterEvents.entityDie.unsubscribe(this.entityDie);
 			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
 			this._entityKits.clear();
 			this._isInitialized = false;

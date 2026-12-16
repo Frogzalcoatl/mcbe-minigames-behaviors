@@ -116,6 +116,7 @@ export class KitPvpArena extends Game {
 	public leave(player: Player): void {
 		this.killTracker.simulateDeath(player);
 		this.killTracker.removePlayer(player);
+		minigames.kits.removeEntity(player);
 		this.removePlayer(player);
 	}
 
