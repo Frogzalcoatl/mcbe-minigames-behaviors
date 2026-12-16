@@ -210,6 +210,7 @@ export function changeEntityHealth(entity: Entity, by: number): void {
 
 // Resets health to max and applies saturation/weakness
 export function hubEffectHelper(player: Player): void {
+	player.extinguishFire();
 	clearEntityEffects(player);
 	player.addEffect(MinecraftEffectTypes.Saturation, MAX_EFFECT_DURATION, {
 		amplifier: 255,
