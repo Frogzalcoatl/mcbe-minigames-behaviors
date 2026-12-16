@@ -11,8 +11,8 @@ import {
 import { MinecraftEffectTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
-import { itemLeaveGame } from "../../items/other/leaveGame";
-import { itemSettings } from "../../items/other/settings";
+import { itemLeaveGame } from "../../items/misc/leaveGame";
+import { itemSettings } from "../../items/misc/settings";
 import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/game";
 import type { Kit } from "../../tools/kits/manager";
 import {

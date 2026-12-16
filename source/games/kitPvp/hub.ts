@@ -8,8 +8,8 @@ import {
 } from "@minecraft/server";
 import { minigames } from "../../config";
 import { itemKitPvpSelect } from "../../items/kitPvp/kitPvpSelect";
-import { itemSettings } from "../../items/other/settings";
-import { itemTeleporter } from "../../items/other/teleporter";
+import { itemSettings } from "../../items/misc/settings";
+import { itemTeleporter } from "../../items/misc/teleporter";
 import { Game, GameJoinResult } from "../../tools/game";
 import type { Kit } from "../../tools/kits/manager";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";

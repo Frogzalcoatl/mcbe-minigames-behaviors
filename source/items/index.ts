@@ -1,1 +1,1 @@
-import "./other/teleporter";
+import "./kitPvp/iceBomb";
