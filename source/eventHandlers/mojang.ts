@@ -1,4 +1,10 @@
-import { GameMode, type PlayerDimensionChangeAfterEvent, world } from "@minecraft/server";
+import {
+	GameMode,
+	Player,
+	type PlayerDimensionChangeAfterEvent,
+	type ProjectileHitEntityAfterEvent,
+	world,
+} from "@minecraft/server";
 import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
 
 // Currently no games that need block interaction enabled.
@@ -19,3 +25,9 @@ world.afterEvents.playerDimensionChange.subscribe(
 		event.player.stopSound("portal.travel");
 	},
 );
+
+world.afterEvents.projectileHitEntity.subscribe((event: ProjectileHitEntityAfterEvent): void => {
+	if (event.source instanceof Player) {
+		event.source.playSound("random.orb");
+	}
+});
