@@ -6,17 +6,17 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { uiTeleporter } from "../../gui/teleporter";
+import { uiTeleporter } from "../../gui/ui/teleporter";
 
 const typeId: string = MinecraftItemTypes.Compass;
 const nameTag: string = "§r§dTeleporter §7(Use)";
 
 minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
-	uiTeleporter.open(event.source);
+	uiTeleporter(event.source);
 });
 
 minigames.items.registerItemSwing(typeId, nameTag, (event: PlayerSwingStartAfterEvent): void => {
-	uiTeleporter.open(event.player);
+	uiTeleporter(event.player);
 });
 
 export function itemTeleporter(): ItemStack {

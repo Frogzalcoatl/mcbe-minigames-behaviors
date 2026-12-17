@@ -19,26 +19,20 @@ export interface ContainerUiItemSelectEvent {
 }
 
 export interface ContainerUiOpenEvent {
+	container: Container;
 	player: Player;
-	virtualContainer: VirtualContainer;
 }
 
 export class ContainerUi {
-	public readonly items: { item: ItemStack; slot: number }[];
-	public title: string | null;
-	public size: number; // Within range 1-54
 	public onItemSelection: ((event: ContainerUiItemSelectEvent) => void) | null;
-	public onOpen: ((event: ContainerUiOpenEvent) => void) | null;
+	public beforeOpen: ((event: ContainerUiOpenEvent) => void) | null;
 	public onClose: ((event: VirtualContainerCloseAfterEvent) => void) | null;
 	private _players: Map<string, VirtualContainer>;
 	private _isInitialized: boolean;
 
-	public constructor(size: number, title?: string) {
-		this.items = [];
-		this.title = title ?? null;
-		this.size = size;
+	public constructor() {
 		this.onItemSelection = null;
-		this.onOpen = null;
+		this.beforeOpen = null;
 		this.onClose = null;
 		this._players = new Map();
 		this._isInitialized = false;
@@ -123,35 +117,27 @@ export class ContainerUi {
 		return true;
 	}
 
-	private addVirtualContainer(player: Player, titleOverride?: string): VirtualContainer {
-		const options: VirtualContainerOptions = {
-			size: this.size,
-		};
-		if (this.title !== null) {
-			options.title = titleOverride ?? this.title;
-		}
-		const virtualContainer = world.virtualContainerManager.create(options);
-		this.populateContainer(virtualContainer);
-		this._players.set(player.id, virtualContainer);
-		ContainerUi._playerUiMap.set(player.id, this);
-		this.unsubscribe();
-		this.subscribe();
-		return virtualContainer;
-	}
-
-	public open(player: Player, titleOverride?: string): void {
-		if (this._players.has(player.id)) {
-			return;
-		}
+	public open(player: Player, size: number, title?: string): VirtualContainer {
 		const oldContainerUi = ContainerUi._playerUiMap.get(player.id);
 		if (oldContainerUi !== undefined) {
 			oldContainerUi.close(player);
 		}
-		const virtualContainer = this.addVirtualContainer(player, titleOverride);
-		virtualContainer.open(player);
-		if (this.onOpen !== null) {
-			this.onOpen({ player: player, virtualContainer: virtualContainer });
+		const options: VirtualContainerOptions = {
+			size: size,
+		};
+		if (title !== undefined) {
+			options.title = title;
 		}
+		const virtualContainer = world.virtualContainerManager.create(options);
+		this._players.set(player.id, virtualContainer);
+		ContainerUi._playerUiMap.set(player.id, this);
+		this.unsubscribe();
+		this.subscribe();
+		if (this.beforeOpen !== null) {
+			this.beforeOpen({ container: virtualContainer, player: player });
+		}
+		virtualContainer.open(player);
+		return virtualContainer;
 	}
 
 	public close(player: Player): boolean {
@@ -160,7 +146,6 @@ export class ContainerUi {
 			return false;
 		}
 		const result = virtualContainer.close(player);
-		// this._players cleaned up in close event handler above
 		return result === 1;
 	}
 
@@ -171,15 +156,6 @@ export class ContainerUi {
 			ContainerUi._playerUiMap.delete(playerId);
 		}
 		this._players.clear();
-	}
-
-	public populateContainer(container: Container): void {
-		container.clearAll();
-		for (const value of this.items) {
-			if (value.slot < container.size) {
-				container.setItem(value.slot, value.item);
-			}
-		}
 	}
 
 	private static _playerUiMap = new Map<string, ContainerUi>();

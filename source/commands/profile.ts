@@ -9,8 +9,9 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
+import { uiAllProfiles } from "../gui/ui/allProfiles";
+import { uiPlayerProfile } from "../gui/ui/playerProfile";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
-import { uiAllProfiles } from "../gui/allProfiles";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(
@@ -30,7 +31,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 			}
 			if (players === undefined) {
 				system.run(() => {
-					uiAllProfiles.open(viewer);
+					uiAllProfiles(viewer);
 				});
 				return {
 					status: CustomCommandStatus.Success,
@@ -49,7 +50,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 				};
 			} else {
 				system.run(() => {
-					showFormPlayerProfile(viewer, player, false);
+					uiPlayerProfile(viewer, player, false);
 				});
 				return {
 					status: CustomCommandStatus.Success,

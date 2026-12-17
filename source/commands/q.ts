@@ -10,8 +10,8 @@ import {
 } from "@minecraft/server";
 import { minigames } from "../config";
 import { type GameType, gameTypesArrFilterPublicity, queueGame } from "../games/gameTypes";
+import { uiTeleporter } from "../gui/ui/teleporter";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
-import { uiTeleporter } from "../gui/teleporter";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	const enumName = `${minigames.namespace}:game_types`;
@@ -33,7 +33,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 			}
 			if (gameType === undefined) {
 				system.run(() => {
-					uiTeleporter.open(player);
+					uiTeleporter(player);
 				});
 				return {
 					status: CustomCommandStatus.Success,

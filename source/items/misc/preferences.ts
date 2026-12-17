@@ -6,17 +6,17 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { uiPreferences } from "../../gui/preferences";
+import { uiPreferences } from "../../gui/ui/preferences";
 
 const typeId: string = MinecraftItemTypes.PlayerHead;
 const nameTag: string = "§r§ePreferences §7(Use)";
 
 minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
-	uiPreferences.open(event.source);
+	uiPreferences(event.source);
 });
 
 minigames.items.registerItemSwing(typeId, nameTag, (event: PlayerSwingStartAfterEvent): void => {
-	uiPreferences.open(event.player);
+	uiPreferences(event.player);
 });
 
 export function itemPreferences(): ItemStack {

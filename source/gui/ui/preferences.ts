@@ -1,4 +1,4 @@
-import { ItemStack, type Player, type VirtualContainer, world } from "@minecraft/server";
+import { type Container, ItemStack, type Player, world } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import {
@@ -31,7 +31,7 @@ async function form(player: Player): Promise<void> {
 
 const guiPreferenceSlot = 13;
 
-function updateContainer(player: Player, container: VirtualContainer): void {
+function updateContainer(player: Player, container: Container): void {
 	const preference = getGuiPreference(player);
 	const guiPreferenceItem = new ItemStack(
 		preference === GuiPreference.Container ? MinecraftItemTypes.Chest : MinecraftItemTypes.Paper,
@@ -40,11 +40,11 @@ function updateContainer(player: Player, container: VirtualContainer): void {
 	container.setItem(guiPreferenceSlot, guiPreferenceItem);
 }
 
-const containerUi = new ContainerUi(27, "Preferences");
+const containerUi = new ContainerUi();
 world.afterEvents.worldLoad.subscribe(() => {
-	containerUi.onOpen = (event: ContainerUiOpenEvent): void => {
+	containerUi.beforeOpen = (event: ContainerUiOpenEvent): void => {
 		event.player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
-		updateContainer(event.player, event.virtualContainer);
+		updateContainer(event.player, event.container);
 	};
 
 	containerUi.onItemSelection = (event: ContainerUiItemSelectEvent): void => {
@@ -66,7 +66,7 @@ world.afterEvents.worldLoad.subscribe(() => {
 export function uiPreferences(player: Player): void {
 	const preference = getGuiPreference(player);
 	if (preference === GuiPreference.Container) {
-		containerUi.open(player);
+		containerUi.open(player, 27, "Preferences");
 	} else {
 		form(player);
 	}
