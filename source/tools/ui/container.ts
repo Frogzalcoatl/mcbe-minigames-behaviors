@@ -11,21 +11,24 @@ import {
 } from "@minecraft/server";
 import { removeItem } from "../shared/componentUtils";
 
-//
-
-export interface ContainerUiEvent {
+export interface ContainerUiItemSelectEvent {
+	container: VirtualContainer;
 	readonly item: ItemStack;
 	readonly player: Player;
-	shouldClose: boolean; // Set to true to close ui after callback
 	readonly slot: number;
+}
+
+export interface ContainerUiOpenEvent {
+	player: Player;
+	virtualContainer: VirtualContainer;
 }
 
 export class ContainerUi {
 	public readonly items: { item: ItemStack; slot: number }[];
 	public title: string | null;
 	public size: number; // Within range 1-54
-	public onItemSelection: ((event: ContainerUiEvent) => void) | null;
-	public onOpen: ((player: Player) => void) | null;
+	public onItemSelection: ((event: ContainerUiItemSelectEvent) => void) | null;
+	public onOpen: ((event: ContainerUiOpenEvent) => void) | null;
 	public onClose: ((event: VirtualContainerCloseAfterEvent) => void) | null;
 	private _players: Map<string, VirtualContainer>;
 	private _isInitialized: boolean;
@@ -77,16 +80,12 @@ export class ContainerUi {
 				event.container.setItem(event.slot, event.beforeItemStack);
 			}
 			if (this.onItemSelection !== null) {
-				const myEvent: ContainerUiEvent = {
+				this.onItemSelection({
+					container: event.container,
 					item: event.beforeItemStack,
 					player: event.player,
-					shouldClose: false,
 					slot: event.slot,
-				};
-				this.onItemSelection(myEvent);
-				if (myEvent.shouldClose) {
-					this.close(event.player);
-				}
+				});
 			}
 		}
 	};
@@ -151,7 +150,7 @@ export class ContainerUi {
 		const virtualContainer = this.addVirtualContainer(player);
 		virtualContainer.open(player);
 		if (this.onOpen !== null) {
-			this.onOpen(player);
+			this.onOpen({ player: player, virtualContainer: virtualContainer });
 		}
 	}
 

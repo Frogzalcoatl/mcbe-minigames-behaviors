@@ -2,17 +2,17 @@
 /** biome-ignore-all lint/style/useExportsLast: Exported type declared at top and used below */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
-export const UiPreferenceType = {
+export const DualUiPreference = {
 	Form: 0,
 	Container: 1,
 } as const;
-export type UiPreferenceType = (typeof UiPreferenceType)[keyof typeof UiPreferenceType];
+export type DualUiPreference = (typeof DualUiPreference)[keyof typeof DualUiPreference];
 
-export function uiPreferenceToString(preference: UiPreferenceType): string {
+export function dualUiPreferenceToString(preference: DualUiPreference): string {
 	switch (preference) {
-		case UiPreferenceType.Form:
+		case DualUiPreference.Form:
 			return "Form";
-		case UiPreferenceType.Container:
+		case DualUiPreference.Container:
 			return "Container";
 		default:
 			return "Unknown";

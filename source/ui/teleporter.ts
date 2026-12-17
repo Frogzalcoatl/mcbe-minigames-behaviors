@@ -11,7 +11,11 @@ import {
 } from "../games/gameTypes";
 import { Game } from "../tools/game";
 import { showFormSafeAction } from "../tools/shared/showFormSafe";
-import { ContainerUi, type ContainerUiEvent } from "../tools/ui/container";
+import {
+	ContainerUi,
+	type ContainerUiItemSelectEvent,
+	type ContainerUiOpenEvent,
+} from "../tools/ui/container";
 import { DualUi } from "../tools/ui/dualUi";
 
 async function form(player: Player): Promise<void> {
@@ -40,17 +44,20 @@ async function form(player: Player): Promise<void> {
 }
 
 system.runTimeout(() => {
-	uiTeleporter.containerUi = new ContainerUi(27, "Teleporter");
 	const ui = uiTeleporter.containerUi;
+
 	const gameTypeSlots = new Map<number, GameType>([
 		[11, GameType.MainHub],
 		[13, GameType.KitPvpHub],
 		[15, GameType.Duels],
 	]);
+
 	const defaultItem = new ItemStack(MinecraftItemTypes.IronSword);
 	defaultItem.lockMode = ItemLockMode.inventory;
+
 	for (const [slot, gameType] of gameTypeSlots) {
 		const info = gameTypeGetInfo(gameType);
+
 		if (info !== undefined && info.itemIcon !== undefined) {
 			info.itemIcon.lockMode = ItemLockMode.inventory;
 			ui.items.push({ item: info.itemIcon, slot: slot });
@@ -59,18 +66,20 @@ system.runTimeout(() => {
 			ui.items.push({ item: defaultItem, slot: slot });
 		}
 	}
-	uiTeleporter.containerUi.onOpen = (player: Player): void => {
-		player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
+
+	ui.onOpen = (event: ContainerUiOpenEvent): void => {
+		event.player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
 	};
-	uiTeleporter.containerUi.onItemSelection = (event: ContainerUiEvent): void => {
-		event.shouldClose = true;
+
+	ui.onItemSelection = (event: ContainerUiItemSelectEvent): void => {
 		const selectedType = gameTypeSlots.get(event.slot);
 		if (selectedType === undefined) {
 			event.player.sendMessage(`§cUnable to queue game`);
 		} else {
 			queueGame(selectedType, event.player);
 		}
+		event.container.close();
 	};
 }, 1);
 
-export const uiTeleporter = new DualUi(form);
+export const uiTeleporter = new DualUi(form, new ContainerUi(27, "Teleporter"));
