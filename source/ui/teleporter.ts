@@ -2,7 +2,7 @@ import { ItemLockMode, ItemStack, type Player, system } from "@minecraft/server"
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import {
-	type GameType,
+	GameType,
 	type GameTypeInfo,
 	gameTypeDummyInfo,
 	gameTypeGetInfo,
@@ -42,30 +42,29 @@ async function form(player: Player): Promise<void> {
 system.runTimeout(() => {
 	uiTeleporter.containerUi = new ContainerUi(27, "Teleporter");
 	const ui = uiTeleporter.containerUi;
-	const gameTypes = gameTypesArrFilterPublicity(true);
+	const gameTypeSlots = new Map<number, GameType>([
+		[11, GameType.MainHub],
+		[13, GameType.KitPvpHub],
+		[15, GameType.Duels],
+	]);
 	const defaultItem = new ItemStack(MinecraftItemTypes.IronSword);
 	defaultItem.lockMode = ItemLockMode.inventory;
-	const startingIndex = Math.floor(ui.size / 2) - Math.floor(gameTypes.length / 2);
-	for (let i = 0; i < gameTypes.length; i++) {
-		const type = gameTypes[i];
-		if (type === undefined) {
-			continue;
+	for (const [slot, gameType] of gameTypeSlots) {
+		const info = gameTypeGetInfo(gameType);
+		if (info !== undefined && info.itemIcon !== undefined) {
+			info.itemIcon.lockMode = ItemLockMode.inventory;
+			ui.items.push({ item: info.itemIcon, slot: slot });
+		} else {
+			defaultItem.nameTag = `§r${info?.displayName ?? gameType}`;
+			ui.items.push({ item: defaultItem, slot: slot });
 		}
-		const info = gameTypeGetInfo(type);
-		if (info === undefined || info.itemIcon === undefined) {
-			defaultItem.nameTag = `§r${info?.displayName ?? type}`;
-			ui.items.push({ item: defaultItem, slot: i + startingIndex });
-			continue;
-		}
-		info.itemIcon.lockMode = ItemLockMode.inventory;
-		ui.items.push({ item: info.itemIcon, slot: i + startingIndex });
 	}
 	uiTeleporter.containerUi.onOpen = (player: Player): void => {
 		player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
 	};
 	uiTeleporter.containerUi.onItemSelection = (event: ContainerUiEvent): void => {
 		event.shouldClose = true;
-		const selectedType = gameTypes[event.slot - startingIndex];
+		const selectedType = gameTypeSlots.get(event.slot);
 		if (selectedType === undefined) {
 			event.player.sendMessage(`§cUnable to queue game`);
 		} else {
