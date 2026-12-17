@@ -10,6 +10,7 @@ import {
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { itemKitPvpSelect } from "../../items/kitPvp/kitPvpSelect";
+import { itemPreferences } from "../../items/misc/preferences";
 import { itemSettings } from "../../items/misc/settings";
 import { itemTeleporter } from "../../items/misc/teleporter";
 import { Game, GameJoinResult } from "../../tools/game";
@@ -62,8 +63,9 @@ export class KitPvpHub extends Game {
 		const inventory = player.getComponent(EntityComponentTypes.Inventory);
 		if (inventory !== undefined) {
 			inventory.container.clearAll();
-			inventory.container.setItem(5, itemTeleporter());
-			inventory.container.setItem(3, itemKitPvpSelect());
+			inventory.container.setItem(2, itemPreferences());
+			inventory.container.setItem(4, itemTeleporter());
+			inventory.container.setItem(6, itemKitPvpSelect());
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
 				inventory.container.setItem(0, itemSettings());
 			}
