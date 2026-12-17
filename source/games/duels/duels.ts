@@ -3,12 +3,13 @@ import {
 	EntityComponentTypes,
 	type EntityDieAfterEvent,
 	GameMode,
+	ItemStack,
 	type Player,
 	PlayerPermissionLevel,
 	system,
 	world,
 } from "@minecraft/server";
-import { MinecraftEffectTypes } from "@minecraft/vanilla-data";
+import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
 import { itemLeaveGame } from "../../items/misc/leaveGame";
@@ -36,14 +37,19 @@ import { settingsFormResetButtons } from "../settingsPresets";
 import type { DuelsMap, DuelsMapInfo } from "./maps";
 import { DuelsMode } from "./modes";
 
-gameTypeRegisterInfo(GameType.Duels, {
-	displayName: "Duels",
-	icon: "textures/items/iron_sword.png",
-	isPublic: true,
-	queue: queueWithPlayersWaiting,
-	async settingsForm(viewer: Player): Promise<void> {
-		settingsFormResetButtons(viewer, GameType.Duels);
-	},
+world.afterEvents.worldLoad.subscribe(() => {
+	const itemIcon = new ItemStack(MinecraftItemTypes.IronSword);
+	itemIcon.nameTag = "§rDuels";
+	gameTypeRegisterInfo(GameType.Duels, {
+		displayName: "Duels",
+		icon: "textures/items/iron_sword.png",
+		isPublic: true,
+		itemIcon: itemIcon,
+		queue: queueWithPlayersWaiting,
+		async settingsForm(viewer: Player): Promise<void> {
+			settingsFormResetButtons(viewer, GameType.Duels);
+		},
+	});
 });
 
 export class Duels extends Game {

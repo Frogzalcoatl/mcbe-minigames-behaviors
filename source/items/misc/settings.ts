@@ -6,7 +6,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { showFormSettings } from "../../forms/settings";
+import { showFormSettings } from "../../ui/settings";
 
 const typeId: string = MinecraftItemTypes.Comparator;
 const nameTag: string = "§r§bWorld Settings §7(Use)";

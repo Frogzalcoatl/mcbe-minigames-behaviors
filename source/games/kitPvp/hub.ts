@@ -2,10 +2,12 @@ import {
 	type DimensionLocation,
 	EntityComponentTypes,
 	GameMode,
+	ItemStack,
 	type Player,
 	PlayerPermissionLevel,
 	world,
 } from "@minecraft/server";
+import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { itemKitPvpSelect } from "../../items/kitPvp/kitPvpSelect";
 import { itemSettings } from "../../items/misc/settings";
@@ -18,14 +20,19 @@ import { GameType, gameTypeRegisterInfo } from "../gameTypes";
 import { queueRandomFromDiffGameType } from "../queuePresets";
 import { settingsFormResetButtons } from "../settingsPresets";
 
-gameTypeRegisterInfo(GameType.KitPvpHub, {
-	displayName: "KitPvp",
-	icon: "textures/items/blaze_powder.png",
-	isPublic: true,
-	queue: queueRandomFromDiffGameType,
-	async settingsForm(viewer: Player): Promise<void> {
-		settingsFormResetButtons(viewer, GameType.KitPvpHub);
-	},
+world.afterEvents.worldLoad.subscribe(() => {
+	const itemIcon = new ItemStack(MinecraftItemTypes.BlazePowder);
+	itemIcon.nameTag = "§rKit PvP";
+	gameTypeRegisterInfo(GameType.KitPvpHub, {
+		displayName: "Kit Pvp",
+		icon: "textures/items/blaze_powder.png",
+		isPublic: true,
+		itemIcon: itemIcon,
+		queue: queueRandomFromDiffGameType,
+		async settingsForm(viewer: Player): Promise<void> {
+			settingsFormResetButtons(viewer, GameType.KitPvpHub);
+		},
+	});
 });
 
 export class KitPvpHub extends Game {

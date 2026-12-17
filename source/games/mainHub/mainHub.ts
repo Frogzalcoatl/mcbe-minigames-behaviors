@@ -2,12 +2,15 @@ import {
 	EntityComponentTypes,
 	type EntityInventoryComponent,
 	GameMode,
+	ItemStack,
 	type Player,
 	PlayerPermissionLevel,
 	type Vector3,
 	world,
 } from "@minecraft/server";
+import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
+import { itemPreferences } from "../../items/misc/preferences";
 import { itemSettings } from "../../items/misc/settings";
 import { itemTeleporter } from "../../items/misc/teleporter";
 import { Game, GameJoinResult } from "../../tools/game";
@@ -18,14 +21,19 @@ import { GameType, gameTypeRegisterInfo } from "../gameTypes";
 import { queueRandomFromDiffGameType } from "../queuePresets";
 import { settingsFormResetButtons } from "../settingsPresets";
 
-gameTypeRegisterInfo(GameType.MainHub, {
-	displayName: "Main Hub",
-	icon: "textures/items/ender_eye.png",
-	isPublic: true,
-	queue: queueRandomFromDiffGameType,
-	async settingsForm(viewer: Player): Promise<void> {
-		settingsFormResetButtons(viewer, GameType.MainHub);
-	},
+world.afterEvents.worldLoad.subscribe(() => {
+	const itemIcon = new ItemStack(MinecraftItemTypes.EnderEye);
+	itemIcon.nameTag = "§rMain Hub";
+	gameTypeRegisterInfo(GameType.MainHub, {
+		displayName: "Main Hub",
+		icon: "textures/items/ender_eye.png",
+		isPublic: true,
+		itemIcon: itemIcon,
+		queue: queueRandomFromDiffGameType,
+		async settingsForm(viewer: Player): Promise<void> {
+			settingsFormResetButtons(viewer, GameType.MainHub);
+		},
+	});
 });
 
 export class MainHub extends Game {
@@ -59,6 +67,7 @@ export class MainHub extends Game {
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
 				inventory.container.setItem(0, itemSettings());
 			}
+			inventory.container.setItem(2, itemPreferences());
 		}
 		player.setSpawnPoint({
 			dimension: dimension,

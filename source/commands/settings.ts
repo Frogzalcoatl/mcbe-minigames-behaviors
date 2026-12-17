@@ -8,8 +8,8 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
-import { showFormSettings } from "../forms/settings";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
+import { showFormSettings } from "../ui/settings";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(

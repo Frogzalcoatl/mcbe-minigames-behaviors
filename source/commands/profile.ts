@@ -9,8 +9,8 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
-import { showFormAllProfiles, showFormPlayerProfile } from "../forms/profiles";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
+import { showFormAllProfiles, showFormPlayerProfile } from "../ui/profiles";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(
