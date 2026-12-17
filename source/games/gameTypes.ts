@@ -18,6 +18,8 @@ export interface GameTypeInfo {
 	readonly displayName: string;
 	readonly icon: string;
 	readonly isPublic: boolean; // if false, should only be displayed to operators
+	readonly mapVote?: (player: Player, game: Game) => void;
+	readonly modeVote?: (player: Player, game: Game) => void;
 	readonly onHub?: (player: Player, displayIndex?: number) => GameJoinResult;
 	readonly queue: (player: Player, games: readonly Game[]) => GameJoinResult;
 	readonly settingsForm?: (viewer: Player) => Promise<void>;
@@ -35,11 +37,11 @@ export function gameTypeRegisterInfo(type: GameType, info: GameTypeInfo): void {
 	gameTypeInfo.set(type, info);
 }
 
-export function gameTypeGetInfo(type: GameType): GameTypeInfo | undefined {
+export function gameTypeGetInfo(type: GameType | string): GameTypeInfo | undefined {
 	return gameTypeInfo.get(type);
 }
 
-export function queueGame(type: GameType, player: Player): GameJoinResult {
+export function queueGame(type: GameType | string, player: Player): GameJoinResult {
 	return gameTypeInfo.get(type)?.queue(player, Game.getByType(type)) ?? GameJoinResult.Failure;
 }
 

@@ -28,6 +28,7 @@ import type {
 	ReadonlyPlayerManager,
 } from "../../tools/shared/playerManager";
 import { SpectatorManager } from "../../tools/spectatorManager";
+import { VotingManager } from "../../tools/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/waitingRoom";
 import { GameType, gameTypeRegisterInfo, sendToHub } from "../gameTypes";
 import { queueWithPlayersWaiting } from "../queuePresets";
@@ -48,6 +49,8 @@ gameTypeRegisterInfo(GameType.Duels, {
 export class Duels extends Game {
 	public map: DuelsMapInfo;
 	public mode: DuelsMode;
+	public readonly mapVote: VotingManager<DuelsMap>;
+	public readonly modeVote: VotingManager<DuelsMode>;
 	private readonly _waitingRoom: WaitingRoom;
 	private readonly _spectators: SpectatorManager;
 
@@ -55,6 +58,8 @@ export class Duels extends Game {
 		super(id, GameType.Duels, minigames.dimensions.register(id));
 		this.map = Duels.maps[map];
 		this.mode = DuelsMode.Normal;
+		this.mapVote = new VotingManager();
+		this.modeVote = new VotingManager();
 		this._waitingRoom = new WaitingRoom({
 			countdownDurationSeconds: 15,
 			maxPlayers: 2,
