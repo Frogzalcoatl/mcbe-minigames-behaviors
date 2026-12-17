@@ -19,12 +19,14 @@ Below is a list of games I'm interested in adding.
 This project includes a folder of modular, reusable features in ``source/tools/``.
 These include:
 
+- Vector3 Bounds Tracker 
 - Kit Manager
 - Simulated Player Manager
 - Structure Manager
 - Teams
 - Elimination Manager for Teams (respawns etc.)
 - Chat Cooldown / Styling Manager
+- Container UI
 - Custom Dimension Manager
 - Death Location Tracker
 - Death Time Tracker
@@ -33,7 +35,9 @@ These include:
 - Java Golden Apple Behavior
 - Kill Tracker
 - Projectile Tracker
+- Spectator Manager
 - Temporary Mount Manager
+- Voting UI Manager
 - Waiting Rooms
 
 Documentation will be written for these features in the future, but for now, they are simply listed here.
