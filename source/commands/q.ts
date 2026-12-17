@@ -11,6 +11,7 @@ import {
 import { minigames } from "../config";
 import { type GameType, gameTypesArrFilterPublicity, queueGame } from "../games/gameTypes";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
+import { uiTeleporter } from "../ui/teleporter";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	const enumName = `${minigames.namespace}:game_types`;
@@ -18,16 +19,24 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(
 		{
 			description: "Join a game queue.",
-			mandatoryParameters: [{ name: enumName, type: CustomCommandParamType.Enum }],
 			name: `${minigames.namespace}:q`,
+			optionalParameters: [{ name: enumName, type: CustomCommandParamType.Enum }],
 			permissionLevel: CommandPermissionLevel.Any,
 		},
-		(origin: CustomCommandOrigin, gameType: GameType): CustomCommandResult | undefined => {
+		(origin: CustomCommandOrigin, gameType?: GameType): CustomCommandResult | undefined => {
 			const player: Player | null = getPlayerFromOrigin(origin);
 			if (player === null) {
 				return {
 					message: "No valid player to queue",
 					status: CustomCommandStatus.Failure,
+				};
+			}
+			if (gameType === undefined) {
+				system.run(() => {
+					uiTeleporter.open(player);
+				});
+				return {
+					status: CustomCommandStatus.Success,
 				};
 			}
 			if (!gameTypesArrFilterPublicity(true).includes(gameType)) {
