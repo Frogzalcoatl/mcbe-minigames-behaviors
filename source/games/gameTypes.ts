@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/style/useNamingConvention: GameJoinResult enum style */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
-import type { ItemStack, Player } from "@minecraft/server";
+import type { Player } from "@minecraft/server";
 import { Game, GameJoinResult } from "../tools/game";
 
 const gameTypeInfo = new Map<string, GameTypeInfo>();
@@ -15,21 +15,21 @@ export const GameType = {
 export type GameType = (typeof GameType)[keyof typeof GameType];
 
 export interface GameTypeInfo {
-	readonly displayName: string;
-	readonly icon: string;
-	readonly isPublic: boolean; // if false, should only be displayed to operators
-	readonly itemIcon?: ItemStack;
-	readonly mapVote?: (player: Player, game: Game) => void;
-	readonly modeVote?: (player: Player, game: Game) => void;
-	readonly onHub?: (player: Player, displayIndex?: number) => GameJoinResult;
-	readonly queue: (player: Player, games: readonly Game[]) => GameJoinResult;
-	readonly settingsForm?: (viewer: Player) => Promise<void>;
+	displayName: string;
+	icon: string;
+	iconItemType?: string;
+	isPublic: boolean; // if false, should only be displayed to operators
+	mapVote?: (player: Player, game: Game) => void;
+	modeVote?: (player: Player, game: Game) => void;
+	onHub?: (player: Player, displayIndex?: number) => GameJoinResult;
+	queue: (player: Player, games: readonly Game[]) => GameJoinResult;
+	settingsForm?: (viewer: Player) => Promise<void>;
 }
 export const gameTypeInfoKeys: (keyof GameTypeInfo)[] = [
 	"displayName",
 	"icon",
+	"iconItemType",
 	"isPublic",
-	"itemIcon",
 	"mapVote",
 	"modeVote",
 	"onHub",

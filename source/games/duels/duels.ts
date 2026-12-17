@@ -3,7 +3,6 @@ import {
 	EntityComponentTypes,
 	type EntityDieAfterEvent,
 	GameMode,
-	ItemStack,
 	type Player,
 	PlayerPermissionLevel,
 	system,
@@ -37,19 +36,15 @@ import { settingsFormResetButtons } from "../settingsPresets";
 import type { DuelsMap, DuelsMapInfo } from "./maps";
 import { DuelsMode } from "./modes";
 
-world.afterEvents.worldLoad.subscribe(() => {
-	const itemIcon = new ItemStack(MinecraftItemTypes.IronSword);
-	itemIcon.nameTag = "§rDuels";
-	gameTypeRegisterInfo(GameType.Duels, {
-		displayName: "Duels",
-		icon: "textures/items/iron_sword.png",
-		isPublic: true,
-		itemIcon: itemIcon,
-		queue: queueWithPlayersWaiting,
-		async settingsForm(viewer: Player): Promise<void> {
-			settingsFormResetButtons(viewer, GameType.Duels);
-		},
-	});
+gameTypeRegisterInfo(GameType.Duels, {
+	displayName: "Duels",
+	icon: "textures/items/iron_sword.png",
+	iconItemType: MinecraftItemTypes.IronSword,
+	isPublic: true,
+	queue: queueWithPlayersWaiting,
+	async settingsForm(viewer: Player): Promise<void> {
+		settingsFormResetButtons(viewer, GameType.Duels);
+	},
 });
 
 export class Duels extends Game {

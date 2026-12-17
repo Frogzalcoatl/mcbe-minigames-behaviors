@@ -56,8 +56,11 @@ system.runTimeout(() => {
 					? DualUiPreference.Container
 					: DualUiPreference.Form;
 			DualUi.setPreference(event.player, swappedPreference);
+			event.player.sendMessage(
+				`§aGUI Preference set to: §e${dualUiPreferenceToString(swappedPreference)}`,
+			);
 		}
-		updateContainer(event.player, event.container);
+		updateContainer(event.player, event.virtualContainer);
 	};
 }, 1);
 

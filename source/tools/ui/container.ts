@@ -12,10 +12,10 @@ import {
 import { removeItem } from "../shared/componentUtils";
 
 export interface ContainerUiItemSelectEvent {
-	container: VirtualContainer;
 	readonly item: ItemStack;
 	readonly player: Player;
 	readonly slot: number;
+	readonly virtualContainer: VirtualContainer;
 }
 
 export interface ContainerUiOpenEvent {
@@ -81,10 +81,10 @@ export class ContainerUi {
 			}
 			if (this.onItemSelection !== null) {
 				this.onItemSelection({
-					container: event.container,
 					item: event.beforeItemStack,
 					player: event.player,
 					slot: event.slot,
+					virtualContainer: event.container,
 				});
 			}
 		}

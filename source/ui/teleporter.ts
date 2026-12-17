@@ -58,9 +58,11 @@ system.runTimeout(() => {
 	for (const [slot, gameType] of gameTypeSlots) {
 		const info = gameTypeGetInfo(gameType);
 
-		if (info !== undefined && info.itemIcon !== undefined) {
-			info.itemIcon.lockMode = ItemLockMode.inventory;
-			ui.items.push({ item: info.itemIcon, slot: slot });
+		if (info !== undefined && info.iconItemType !== undefined) {
+			const item = new ItemStack(info.iconItemType);
+			item.nameTag = `§r${info.displayName}`;
+			item.lockMode = ItemLockMode.inventory;
+			ui.items.push({ item: item, slot: slot });
 		} else {
 			defaultItem.nameTag = `§r${info?.displayName ?? gameType}`;
 			ui.items.push({ item: defaultItem, slot: slot });
@@ -78,7 +80,7 @@ system.runTimeout(() => {
 		} else {
 			queueGame(selectedType, event.player);
 		}
-		event.container.close();
+		event.virtualContainer.close();
 	};
 }, 1);
 

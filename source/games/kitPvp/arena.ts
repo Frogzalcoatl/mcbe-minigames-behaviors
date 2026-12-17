@@ -1,11 +1,4 @@
-import {
-	type Entity,
-	EntityComponentTypes,
-	GameMode,
-	ItemStack,
-	Player,
-	world,
-} from "@minecraft/server";
+import { type Entity, EntityComponentTypes, GameMode, Player, world } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { Game, GameJoinResult } from "../../tools/game";
@@ -25,37 +18,33 @@ import { deathMessageFormat } from "../../tools/shared/textFormatting";
 import { GameType, gameTypeRegisterInfo, queueGame } from "../gameTypes";
 import { settingsFormResetButtons } from "../settingsPresets";
 
-world.afterEvents.worldLoad.subscribe(() => {
-	const itemIcon = new ItemStack(MinecraftItemTypes.BlazePowder);
-	itemIcon.nameTag = "§rKit PvP";
-	gameTypeRegisterInfo(GameType.KitPvpArena, {
-		displayName: "KitPvp Arena",
-		icon: "textures/items/blaze_powder.png",
-		isPublic: false,
-		itemIcon: itemIcon,
-		onHub(player: Player, _displayIndex?: number): GameJoinResult {
-			const arena = Game.findPlayer(player.id);
-			if (arena === undefined || arena instanceof KitPvpArena === false) {
-				return queueGame(GameType.KitPvpHub, player);
-			}
-			const hub = Game.getId(arena.hubId);
-			if (hub === undefined) {
-				return queueGame(GameType.KitPvpHub, player);
-			}
-			if (hub.join(player) === GameJoinResult.Success) {
-				return GameJoinResult.Success;
-			}
+gameTypeRegisterInfo(GameType.KitPvpArena, {
+	displayName: "Kit Pvp Arena",
+	icon: "textures/items/blaze_powder.png",
+	iconItemType: MinecraftItemTypes.BlazePowder,
+	isPublic: false,
+	onHub(player: Player, _displayIndex?: number): GameJoinResult {
+		const arena = Game.findPlayer(player.id);
+		if (arena === undefined || arena instanceof KitPvpArena === false) {
 			return queueGame(GameType.KitPvpHub, player);
-		},
-		queue(player: Player, _games: readonly Game[]): GameJoinResult {
-			// Players should not be able to directly queue into an arena
-			// Simply queue into kit pvp hub instead
+		}
+		const hub = Game.getId(arena.hubId);
+		if (hub === undefined) {
 			return queueGame(GameType.KitPvpHub, player);
-		},
-		async settingsForm(viewer: Player): Promise<void> {
-			settingsFormResetButtons(viewer, GameType.KitPvpArena);
-		},
-	});
+		}
+		if (hub.join(player) === GameJoinResult.Success) {
+			return GameJoinResult.Success;
+		}
+		return queueGame(GameType.KitPvpHub, player);
+	},
+	queue(player: Player, _games: readonly Game[]): GameJoinResult {
+		// Players should not be able to directly queue into an arena
+		// Simply queue into kit pvp hub instead
+		return queueGame(GameType.KitPvpHub, player);
+	},
+	async settingsForm(viewer: Player): Promise<void> {
+		settingsFormResetButtons(viewer, GameType.KitPvpArena);
+	},
 });
 
 export class KitPvpArena extends Game {

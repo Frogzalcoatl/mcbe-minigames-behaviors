@@ -2,7 +2,6 @@ import {
 	type DimensionLocation,
 	EntityComponentTypes,
 	GameMode,
-	ItemStack,
 	type Player,
 	PlayerPermissionLevel,
 	world,
@@ -21,19 +20,15 @@ import { GameType, gameTypeRegisterInfo } from "../gameTypes";
 import { queueRandomFromDiffGameType } from "../queuePresets";
 import { settingsFormResetButtons } from "../settingsPresets";
 
-world.afterEvents.worldLoad.subscribe(() => {
-	const itemIcon = new ItemStack(MinecraftItemTypes.BlazePowder);
-	itemIcon.nameTag = "§rKit PvP";
-	gameTypeRegisterInfo(GameType.KitPvpHub, {
-		displayName: "Kit Pvp",
-		icon: "textures/items/blaze_powder.png",
-		isPublic: true,
-		itemIcon: itemIcon,
-		queue: queueRandomFromDiffGameType,
-		async settingsForm(viewer: Player): Promise<void> {
-			settingsFormResetButtons(viewer, GameType.KitPvpHub);
-		},
-	});
+gameTypeRegisterInfo(GameType.KitPvpHub, {
+	displayName: "Kit Pvp",
+	icon: "textures/items/blaze_powder.png",
+	iconItemType: MinecraftItemTypes.BlazePowder,
+	isPublic: true,
+	queue: queueRandomFromDiffGameType,
+	async settingsForm(viewer: Player): Promise<void> {
+		settingsFormResetButtons(viewer, GameType.KitPvpHub);
+	},
 });
 
 export class KitPvpHub extends Game {

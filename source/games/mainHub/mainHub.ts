@@ -2,7 +2,6 @@ import {
 	EntityComponentTypes,
 	type EntityInventoryComponent,
 	GameMode,
-	ItemStack,
 	type Player,
 	PlayerPermissionLevel,
 	type Vector3,
@@ -21,19 +20,15 @@ import { GameType, gameTypeRegisterInfo } from "../gameTypes";
 import { queueRandomFromDiffGameType } from "../queuePresets";
 import { settingsFormResetButtons } from "../settingsPresets";
 
-world.afterEvents.worldLoad.subscribe(() => {
-	const itemIcon = new ItemStack(MinecraftItemTypes.EnderEye);
-	itemIcon.nameTag = "§rMain Hub";
-	gameTypeRegisterInfo(GameType.MainHub, {
-		displayName: "Main Hub",
-		icon: "textures/items/ender_eye.png",
-		isPublic: true,
-		itemIcon: itemIcon,
-		queue: queueRandomFromDiffGameType,
-		async settingsForm(viewer: Player): Promise<void> {
-			settingsFormResetButtons(viewer, GameType.MainHub);
-		},
-	});
+gameTypeRegisterInfo(GameType.MainHub, {
+	displayName: "Main Hub",
+	icon: "textures/items/ender_eye.png",
+	iconItemType: MinecraftItemTypes.EnderEye,
+	isPublic: true,
+	queue: queueRandomFromDiffGameType,
+	async settingsForm(viewer: Player): Promise<void> {
+		settingsFormResetButtons(viewer, GameType.MainHub);
+	},
 });
 
 export class MainHub extends Game {
