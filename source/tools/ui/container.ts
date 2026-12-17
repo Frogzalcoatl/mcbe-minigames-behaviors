@@ -42,7 +42,8 @@ export class ContainerUi {
 	}
 
 	private virtualContainerClose = (event: VirtualContainerCloseAfterEvent): void => {
-		if (this.removeVirtualContainer(event.player) && this.onClose !== null) {
+		this.removeVirtualContainer(event.player);
+		if (this.onClose !== null) {
 			this.onClose(event);
 		}
 	};
@@ -160,14 +161,15 @@ export class ContainerUi {
 			return false;
 		}
 		const result = virtualContainer.close(player);
-		this.removeVirtualContainer(player);
+		// this._players cleaned up in close event handler above
 		return result === 1;
 	}
 
 	public shutdown(): void {
 		this.unsubscribe();
-		for (const p of this._players.keys()) {
-			ContainerUi._playerUiMap.delete(p);
+		for (const [playerId, virtualContainer] of this._players) {
+			virtualContainer.close();
+			ContainerUi._playerUiMap.delete(playerId);
 		}
 		this._players.clear();
 	}
