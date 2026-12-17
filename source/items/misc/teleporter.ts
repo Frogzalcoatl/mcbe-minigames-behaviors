@@ -6,7 +6,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { uiTeleporter } from "../../ui/teleporter";
+import { uiTeleporter } from "../../gui/teleporter";
 
 const typeId: string = MinecraftItemTypes.Compass;
 const nameTag: string = "§r§dTeleporter §7(Use)";

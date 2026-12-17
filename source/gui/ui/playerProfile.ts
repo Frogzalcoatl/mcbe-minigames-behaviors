@@ -1,9 +1,10 @@
-import { type Player, system, world } from "@minecraft/server";
+import { type Player, system } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
-import { Game } from "../tools/game";
-import { showFormSafeAction } from "../tools/shared/showFormSafe";
+import { Game } from "../../tools/game";
+import { showFormSafeAction } from "../../tools/shared/showFormSafe";
+import { uiAllProfiles } from "./allProfiles";
 
-export async function showFormPlayerProfile(
+async function form(
 	viewer: Player,
 	playerToView: Player,
 	allProfilesOnCancel: boolean,
@@ -25,7 +26,7 @@ export async function showFormPlayerProfile(
 	if (resp.selection === undefined) {
 		if (allProfilesOnCancel) {
 			system.run(() => {
-				showFormAllProfiles(viewer);
+				uiAllProfiles(viewer);
 			});
 		}
 	} else if (resp.selection === joinButtonIndex) {
@@ -36,24 +37,8 @@ export async function showFormPlayerProfile(
 	}
 }
 
-export async function showFormAllProfiles(player: Player): Promise<void> {
-	const form = new ActionFormData();
-	form.title(`§0Players`);
-	const worldPlayers: Player[] = world.getAllPlayers();
-	for (const p of worldPlayers) {
-		form.button(p.name);
-	}
-	const resp: ActionFormResponse = await showFormSafeAction(form, player);
-	if (!player.isValid || resp.selection === undefined) {
-		return;
-	}
-	const selectedPlayer: Player | undefined = worldPlayers[resp.selection];
-	if (selectedPlayer === undefined || !selectedPlayer.isValid) {
-		player.sendMessage("§cPlayer not found");
-		return;
-	} else {
-		system.run(() => {
-			showFormPlayerProfile(player, selectedPlayer, true);
-		});
-	}
-}
+export function uiPlayerProfile(
+	viewer: Player,
+	playerToView: Player,
+	allProfilesOnCancel: boolean,
+): void {}

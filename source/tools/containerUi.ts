@@ -9,7 +9,7 @@ import {
 	type VirtualContainerOptions,
 	world,
 } from "@minecraft/server";
-import { removeItem } from "../shared/componentUtils";
+import { removeItem } from "./shared/componentUtils";
 
 export interface ContainerUiItemSelectEvent {
 	readonly item: ItemStack;
@@ -123,12 +123,12 @@ export class ContainerUi {
 		return true;
 	}
 
-	private addVirtualContainer(player: Player): VirtualContainer {
+	private addVirtualContainer(player: Player, titleOverride?: string): VirtualContainer {
 		const options: VirtualContainerOptions = {
 			size: this.size,
 		};
 		if (this.title !== null) {
-			options.title = this.title;
+			options.title = titleOverride ?? this.title;
 		}
 		const virtualContainer = world.virtualContainerManager.create(options);
 		this.populateContainer(virtualContainer);
@@ -139,7 +139,7 @@ export class ContainerUi {
 		return virtualContainer;
 	}
 
-	public open(player: Player): void {
+	public open(player: Player, titleOverride?: string): void {
 		if (this._players.has(player.id)) {
 			return;
 		}
@@ -147,7 +147,7 @@ export class ContainerUi {
 		if (oldContainerUi !== undefined) {
 			oldContainerUi.close(player);
 		}
-		const virtualContainer = this.addVirtualContainer(player);
+		const virtualContainer = this.addVirtualContainer(player, titleOverride);
 		virtualContainer.open(player);
 		if (this.onOpen !== null) {
 			this.onOpen({ player: player, virtualContainer: virtualContainer });

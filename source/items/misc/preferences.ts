@@ -6,7 +6,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { uiPreferences } from "../../ui/preferences";
+import { uiPreferences } from "../../gui/preferences";
 
 const typeId: string = MinecraftItemTypes.PlayerHead;
 const nameTag: string = "§r§ePreferences §7(Use)";

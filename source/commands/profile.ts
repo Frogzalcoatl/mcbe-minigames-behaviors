@@ -10,7 +10,7 @@ import {
 } from "@minecraft/server";
 import { minigames } from "../config";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
-import { showFormAllProfiles, showFormPlayerProfile } from "../ui/profiles";
+import { uiAllProfiles } from "../gui/allProfiles";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(
@@ -30,7 +30,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 			}
 			if (players === undefined) {
 				system.run(() => {
-					showFormAllProfiles(viewer);
+					uiAllProfiles.open(viewer);
 				});
 				return {
 					status: CustomCommandStatus.Success,

@@ -5,9 +5,9 @@ import {
 	type GameTypeInfo,
 	gameTypeDummyInfo,
 	gameTypeGetInfo,
-} from "../games/gameTypes";
-import { Game } from "../tools/game";
-import { showFormSafeAction } from "../tools/shared/showFormSafe";
+} from "../../games/gameTypes";
+import { Game } from "../../tools/game";
+import { showFormSafeAction } from "../../tools/shared/showFormSafe";
 import { showFormGameType } from "./gameType";
 
 async function showGeneral(player: Player): Promise<void> {

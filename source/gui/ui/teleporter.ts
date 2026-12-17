@@ -1,4 +1,4 @@
-import { ItemLockMode, ItemStack, type Player, system } from "@minecraft/server";
+import { ItemLockMode, ItemStack, type Player, world } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import {
@@ -8,15 +8,15 @@ import {
 	gameTypeGetInfo,
 	gameTypesArrFilterPublicity,
 	queueGame,
-} from "../games/gameTypes";
-import { Game } from "../tools/game";
-import { showFormSafeAction } from "../tools/shared/showFormSafe";
+} from "../../games/gameTypes";
 import {
 	ContainerUi,
 	type ContainerUiItemSelectEvent,
 	type ContainerUiOpenEvent,
-} from "../tools/ui/container";
-import { DualUi } from "../tools/ui/dualUi";
+} from "../../tools/containerUi";
+import { Game } from "../../tools/game";
+import { showFormSafeAction } from "../../tools/shared/showFormSafe";
+import { GuiPreference, getGuiPreference } from "../guiPreference";
 
 async function form(player: Player): Promise<void> {
 	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
@@ -43,9 +43,8 @@ async function form(player: Player): Promise<void> {
 	queueGame(selectedType, player);
 }
 
-system.runTimeout(() => {
-	const ui = uiTeleporter.containerUi;
-
+const containerUi = new ContainerUi(27, "Teleporter");
+world.afterEvents.worldLoad.subscribe(() => {
 	const gameTypeSlots = new Map<number, GameType>([
 		[11, GameType.MainHub],
 		[13, GameType.KitPvpHub],
@@ -62,18 +61,18 @@ system.runTimeout(() => {
 			const item = new ItemStack(info.iconItemType);
 			item.nameTag = `§r${info.displayName}`;
 			item.lockMode = ItemLockMode.inventory;
-			ui.items.push({ item: item, slot: slot });
+			containerUi.items.push({ item: item, slot: slot });
 		} else {
 			defaultItem.nameTag = `§r${info?.displayName ?? gameType}`;
-			ui.items.push({ item: defaultItem, slot: slot });
+			containerUi.items.push({ item: defaultItem, slot: slot });
 		}
 	}
 
-	ui.onOpen = (event: ContainerUiOpenEvent): void => {
+	containerUi.onOpen = (event: ContainerUiOpenEvent): void => {
 		event.player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
 	};
 
-	ui.onItemSelection = (event: ContainerUiItemSelectEvent): void => {
+	containerUi.onItemSelection = (event: ContainerUiItemSelectEvent): void => {
 		const selectedType = gameTypeSlots.get(event.slot);
 		if (selectedType === undefined) {
 			event.player.sendMessage(`§cUnable to queue game`);
@@ -82,6 +81,13 @@ system.runTimeout(() => {
 		}
 		event.virtualContainer.close();
 	};
-}, 1);
+});
 
-export const uiTeleporter = new DualUi(form, new ContainerUi(27, "Teleporter"));
+export function uiTeleporter(player: Player): void {
+	const preference = getGuiPreference(player);
+	if (preference === GuiPreference.Container) {
+		containerUi.open(player);
+	} else {
+		form(player);
+	}
+}

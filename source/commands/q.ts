@@ -11,7 +11,7 @@ import {
 import { minigames } from "../config";
 import { type GameType, gameTypesArrFilterPublicity, queueGame } from "../games/gameTypes";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
-import { uiTeleporter } from "../ui/teleporter";
+import { uiTeleporter } from "../gui/teleporter";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	const enumName = `${minigames.namespace}:game_types`;
