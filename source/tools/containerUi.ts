@@ -8,6 +8,7 @@ import {
 	Player,
 	type VirtualContainer,
 	type VirtualContainerCloseAfterEvent,
+	VirtualContainerCloseReason,
 	type VirtualContainerItemChangeAfterEvent,
 	type VirtualContainerOptions,
 	world,
@@ -34,7 +35,6 @@ export interface ContainerUiItemSelectEvent {
 
 export interface ContainerUiBeforeOpenEvent {
 	readonly container: Container;
-	readonly fromUiTransfer: boolean;
 	readonly player: Player;
 }
 
@@ -90,11 +90,15 @@ export class ContainerUi {
 		}
 		const virtualContainer = world.virtualContainerManager.create(options);
 		if (this.beforeOpen !== null) {
-			this.beforeOpen({ container: virtualContainer, fromUiTransfer: false, player: player });
+			this.beforeOpen({ container: virtualContainer, player: player });
+		}
+		try {
+			virtualContainer.open(player);
+		} catch (_error) {
+			return;
 		}
 		ContainerUi._currentPlayerUi.set(player.id, { ui: this, virtualContainer: virtualContainer });
 		this._viewerIds.add(player.id);
-		virtualContainer.open(player);
 	}
 
 	public close(player: Player): boolean {
@@ -139,16 +143,18 @@ export class ContainerUi {
 		const currentUiInfo = ContainerUi._currentPlayerUi.get(event.player.id);
 		if (currentUiInfo !== undefined) {
 			currentUiInfo.ui._viewerIds.delete(event.player.id);
+			ContainerUi._currentPlayerUi.delete(event.player.id);
+			currentUiInfo.ui._viewerIds.delete(event.player.id);
 			if (currentUiInfo.ui.onClose !== null) {
 				currentUiInfo.ui.onClose(event);
 			}
-			ContainerUi._currentPlayerUi.delete(event.player.id);
-			currentUiInfo.ui._viewerIds.delete(event.player.id);
 		}
 		const nextUiInfo = ContainerUi._nextPlayerUi.get(event.player.id);
 		if (nextUiInfo !== undefined) {
 			ContainerUi._nextPlayerUi.delete(event.player.id);
-			nextUiInfo.ui.open(event.player, nextUiInfo.size, nextUiInfo.title);
+			if (event.player.isValid && event.reason !== VirtualContainerCloseReason.PlayerLeft) {
+				nextUiInfo.ui.open(event.player, nextUiInfo.size, nextUiInfo.title);
+			}
 		}
 	};
 
@@ -183,7 +189,7 @@ export class ContainerUi {
 			} else if (inventory !== undefined) {
 				// Player shift clicked item from virtual container to their inventory
 				// Remove and reset item in virtual container
-				removeItem(inventory.container, event.beforeItemStack, 1);
+				removeItem(inventory.container, event.beforeItemStack, event.beforeItemStack.amount);
 				event.container.setItem(event.slot, event.beforeItemStack);
 			}
 			if (currentUiInfo !== undefined && currentUiInfo.ui.onItemSelection !== null) {
