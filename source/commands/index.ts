@@ -1,4 +1,5 @@
 import "./hub";
+import "./preferences";
 import "./profile";
 import "./profiles";
 import "./q";
