@@ -1,6 +1,6 @@
 import { type PlayerSpawnAfterEvent, world } from "@minecraft/server";
 import { teleportLocationDefault } from "../../tools/shared/locations";
-import { GameType, queueGame } from "../gameTypes";
+import { GameType, queueGameType } from "../gameTypes";
 import { MainHub } from "./mainHub";
 
 let hubCount = 5;
@@ -17,11 +17,11 @@ world.afterEvents.playerSpawn.subscribe((event: PlayerSpawnAfterEvent) => {
 	if (!event.initialSpawn) {
 		return;
 	}
-	queueGame(GameType.MainHub, event.player);
+	queueGameType(GameType.MainHub, event.player);
 });
 
 world.afterEvents.worldLoad.subscribe(() => {
 	for (const p of world.getAllPlayers()) {
-		queueGame(GameType.MainHub, p);
+		queueGameType(GameType.MainHub, p);
 	}
 });

@@ -1,7 +1,8 @@
 /** biome-ignore-all lint/style/useNamingConvention: GameJoinResult enum style */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
-import type { Player } from "@minecraft/server";
+import { ItemLockMode, ItemStack, type Player } from "@minecraft/server";
+import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { Game, GameJoinResult } from "../tools/game";
 
 const gameTypeInfo = new Map<string, GameTypeInfo>();
@@ -37,27 +38,23 @@ export const gameTypeInfoKeys: (keyof GameTypeInfo)[] = [
 	"settingsForm",
 ];
 
-export function gameTypeRegisterInfo(type: GameType, info: GameTypeInfo): void {
+export function registerGameTypeInfo(type: GameType, info: GameTypeInfo): void {
 	gameTypeInfo.set(type, info);
 }
 
-export function gameTypeGetInfo(type: GameType | string): GameTypeInfo | undefined {
+export function getGameTypeInfo(type: GameType | string): GameTypeInfo | undefined {
 	return gameTypeInfo.get(type);
 }
 
-export function queueGame(type: GameType | string, player: Player): GameJoinResult {
+export function queueGameType(type: GameType | string, player: Player): GameJoinResult {
 	return gameTypeInfo.get(type)?.queue(player, Game.getByType(type)) ?? GameJoinResult.Failure;
 }
 
-export function gameTypesArrFilterPublicity(isPublic: boolean): GameType[] {
-	const result: GameType[] = [];
-	for (const type of Object.values(GameType)) {
+export function gameTypesArrByPublicity(isPublic: boolean): GameType[] {
+	return Object.values(GameType).filter((type) => {
 		const info = gameTypeInfo.get(type);
-		if (info !== undefined && info.isPublic === isPublic) {
-			result.push(type);
-		}
-	}
-	return result;
+		return info !== undefined && info.isPublic === isPublic;
+	});
 }
 
 export function sendToHub(player: Player, displayIndex?: number): GameJoinResult {
@@ -81,10 +78,10 @@ export function sendToHub(player: Player, displayIndex?: number): GameJoinResult
 			return GameJoinResult.Success;
 		}
 	}
-	return queueGame(GameType.MainHub, player);
+	return queueGameType(GameType.MainHub, player);
 }
 
-export function gameTypeDummyInfo(type: string): GameTypeInfo {
+export function dummyGameTypeInfo(type: string): GameTypeInfo {
 	return {
 		displayName: type,
 		icon: "unknown",
@@ -94,4 +91,12 @@ export function gameTypeDummyInfo(type: string): GameTypeInfo {
 			return GameJoinResult.Failure;
 		},
 	};
+}
+
+export function gameTypeItemIcon(type: GameType | string, colorCode = ""): ItemStack {
+	const info = gameTypeInfo.get(type);
+	const item = new ItemStack(info?.iconItemType ?? MinecraftItemTypes.IronSword);
+	item.nameTag = `§r${colorCode}${info?.displayName ?? type}`;
+	item.lockMode = ItemLockMode.inventory;
+	return item;
 }

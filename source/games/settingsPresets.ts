@@ -3,10 +3,10 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { showFormGameType } from "../gui/ui/gameType";
 import { Game } from "../tools/game";
 import { showFormSafeAction } from "../tools/shared/showFormSafe";
-import { type GameType, gameTypeGetInfo } from "./gameTypes";
+import { type GameType, getGameTypeInfo } from "./gameTypes";
 
 export async function settingsFormResetButtons(viewer: Player, type: GameType): Promise<void> {
-	const info = gameTypeGetInfo(type);
+	const info = getGameTypeInfo(type);
 	if (info === undefined) {
 		viewer.sendMessage(`§cUnable to get ${type} info`);
 		return;

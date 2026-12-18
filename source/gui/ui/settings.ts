@@ -1,10 +1,10 @@
 import { type Player, PlayerPermissionLevel, system } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import {
+	dummyGameTypeInfo,
 	GameType,
 	type GameTypeInfo,
-	gameTypeDummyInfo,
-	gameTypeGetInfo,
+	getGameTypeInfo,
 } from "../../games/gameTypes";
 import { Game } from "../../tools/game";
 import { showFormSafeAction } from "../../tools/shared/showFormSafe";
@@ -39,7 +39,7 @@ export async function showFormSettings(player: Player): Promise<void> {
 	const gameTypesStartingIndex: number = 1;
 	const gameTypes = Object.values(GameType);
 	for (const type of gameTypes) {
-		const info: GameTypeInfo = gameTypeGetInfo(type) ?? gameTypeDummyInfo(type);
+		const info: GameTypeInfo = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
 		const playerCount: number = Game.playerCountByType(type);
 		form.button(
 			`${info.displayName}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,

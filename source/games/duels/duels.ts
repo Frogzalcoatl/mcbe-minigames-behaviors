@@ -30,13 +30,13 @@ import type {
 import { SpectatorManager } from "../../tools/spectatorManager";
 import { VotingManager } from "../../tools/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/waitingRoom";
-import { GameType, gameTypeRegisterInfo, sendToHub } from "../gameTypes";
+import { GameType, registerGameTypeInfo, sendToHub } from "../gameTypes";
 import { queueWithPlayersWaiting } from "../queuePresets";
 import { settingsFormResetButtons } from "../settingsPresets";
 import type { DuelsMap, DuelsMapInfo } from "./maps";
 import { DuelsMode } from "./modes";
 
-gameTypeRegisterInfo(GameType.Duels, {
+registerGameTypeInfo(GameType.Duels, {
 	displayName: "Duels",
 	icon: "textures/items/iron_sword.png",
 	iconItemType: MinecraftItemTypes.IronSword,

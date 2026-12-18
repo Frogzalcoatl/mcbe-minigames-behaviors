@@ -15,10 +15,10 @@ import {
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
 import { deathMessageFormat } from "../../tools/shared/textFormatting";
-import { GameType, gameTypeRegisterInfo, queueGame } from "../gameTypes";
+import { GameType, queueGameType, registerGameTypeInfo } from "../gameTypes";
 import { settingsFormResetButtons } from "../settingsPresets";
 
-gameTypeRegisterInfo(GameType.KitPvpArena, {
+registerGameTypeInfo(GameType.KitPvpArena, {
 	displayName: "Kit Pvp Arena",
 	icon: "textures/items/blaze_powder.png",
 	iconItemType: MinecraftItemTypes.BlazePowder,
@@ -26,21 +26,21 @@ gameTypeRegisterInfo(GameType.KitPvpArena, {
 	onHub(player: Player, _displayIndex?: number): GameJoinResult {
 		const arena = Game.findPlayer(player.id);
 		if (arena === undefined || arena instanceof KitPvpArena === false) {
-			return queueGame(GameType.KitPvpHub, player);
+			return queueGameType(GameType.KitPvpHub, player);
 		}
 		const hub = Game.getId(arena.hubId);
 		if (hub === undefined) {
-			return queueGame(GameType.KitPvpHub, player);
+			return queueGameType(GameType.KitPvpHub, player);
 		}
 		if (hub.join(player) === GameJoinResult.Success) {
 			return GameJoinResult.Success;
 		}
-		return queueGame(GameType.KitPvpHub, player);
+		return queueGameType(GameType.KitPvpHub, player);
 	},
 	queue(player: Player, _games: readonly Game[]): GameJoinResult {
 		// Players should not be able to directly queue into an arena
 		// Simply queue into kit pvp hub instead
-		return queueGame(GameType.KitPvpHub, player);
+		return queueGameType(GameType.KitPvpHub, player);
 	},
 	async settingsForm(viewer: Player): Promise<void> {
 		settingsFormResetButtons(viewer, GameType.KitPvpArena);
@@ -76,7 +76,7 @@ export class KitPvpArena extends Game {
 		const currentGame = Game.findPlayer(player.id);
 		if (currentGame === undefined || currentGame.type !== GameType.KitPvpHub) {
 			// Should only be able to join arena from the kit pvp hub
-			return queueGame(GameType.KitPvpHub, player);
+			return queueGameType(GameType.KitPvpHub, player);
 		}
 		const randomIndex = Math.floor(Math.random() * this.spawnPoints.length);
 		let spawnPoint: TeleportLocation | undefined;
@@ -89,7 +89,7 @@ export class KitPvpArena extends Game {
 		}
 		if (spawnPoint === undefined) {
 			player.sendMessage("§cNo valid spawn points in arena");
-			queueGame(GameType.KitPvpHub, player);
+			queueGameType(GameType.KitPvpHub, player);
 			return GameJoinResult.Failure;
 		}
 		this.addPlayer(player);

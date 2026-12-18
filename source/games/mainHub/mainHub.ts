@@ -10,17 +10,18 @@ import {
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { itemPreferences } from "../../items/misc/preferences";
+import { itemProfiles } from "../../items/misc/profiles";
 import { itemTeleporter } from "../../items/misc/teleporter";
 import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult } from "../../tools/game";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
-import { GameType, gameTypeRegisterInfo } from "../gameTypes";
+import { GameType, registerGameTypeInfo } from "../gameTypes";
 import { queueRandomFromDiffGameType } from "../queuePresets";
 import { settingsFormResetButtons } from "../settingsPresets";
 
-gameTypeRegisterInfo(GameType.MainHub, {
+registerGameTypeInfo(GameType.MainHub, {
 	displayName: "Main Hub",
 	icon: "textures/items/ender_eye.png",
 	iconItemType: MinecraftItemTypes.EnderEye,
@@ -58,11 +59,12 @@ export class MainHub extends Game {
 		);
 		if (inventory !== undefined) {
 			inventory.container.clearAll();
+			inventory.container.setItem(2, itemPreferences());
 			inventory.container.setItem(4, itemTeleporter());
+			inventory.container.setItem(6, itemProfiles());
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
 				inventory.container.setItem(0, itemSettings());
 			}
-			inventory.container.setItem(2, itemPreferences());
 		}
 		player.setSpawnPoint({
 			dimension: dimension,

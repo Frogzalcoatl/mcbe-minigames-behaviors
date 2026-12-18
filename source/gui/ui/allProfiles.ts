@@ -1,6 +1,7 @@
 import {
+	ItemLockMode,
 	ItemStack,
-	type Player,
+	Player,
 	type PlayerJoinAfterEvent,
 	type PlayerLeaveAfterEvent,
 	system,
@@ -8,7 +9,11 @@ import {
 } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { ContainerUi, type ContainerUiBeforeOpenEvent } from "../../tools/containerUi";
+import {
+	ContainerUi,
+	type ContainerUiBeforeOpenEvent,
+	type ContainerUiItemSelectEvent,
+} from "../../tools/containerUi";
 import { showFormSafeAction } from "../../tools/shared/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 import { uiPlayerProfile } from "./playerProfile";
@@ -37,16 +42,20 @@ async function form(player: Player): Promise<void> {
 
 const containerUi = new ContainerUi();
 const playerHeads: ItemStack[] = [];
+const playerIds: string[] = [];
 let containerSize = 9;
 const title = "All Profiles";
 
 function updatePlayerHeads(): void {
 	playerHeads.length = 0;
+	playerIds.length = 0;
 	for (const p of world.getAllPlayers()) {
 		const item = new ItemStack(MinecraftItemTypes.PlayerHead);
 		item.nameTag = `§r§3${p.name}`;
-		item.setLore(["", "§r§8Click to view Profile!"]);
+		item.setLore(["", "§r§7Click to view Profile!"]);
+		item.lockMode = ItemLockMode.inventory;
 		playerHeads.push(item);
+		playerIds.push(p.id);
 	}
 	containerSize = Math.min(54, Math.max(9, Math.ceil(playerHeads.length / 9) * 9));
 }
@@ -56,8 +65,20 @@ function openContainerUi(player: Player): void {
 }
 
 containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
-	for (const head of playerHeads) {
-		event.container.addItem(head);
+	event.container.clearAll();
+	for (let i = 0; i < playerHeads.length; i++) {
+		event.container.setItem(i, playerHeads[i]);
+	}
+};
+
+containerUi.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
+	const playerId = playerIds[event.slot];
+	if (playerId === undefined) {
+		return;
+	}
+	const player = world.getEntity(playerId);
+	if (player instanceof Player) {
+		uiPlayerProfile(event.player, player, true);
 	}
 };
 
@@ -85,8 +106,10 @@ world.afterEvents.worldLoad.subscribe(() => {
 	updatePlayerHeads();
 });
 
-export function uiAllProfiles(player: Player): void {
-	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
+export function uiAllProfiles(player: Player, playSound = true): void {
+	if (playSound) {
+		player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
+	}
 	const preference = getGuiPreference(player);
 	if (preference === GuiPreference.Container) {
 		openContainerUi(player);

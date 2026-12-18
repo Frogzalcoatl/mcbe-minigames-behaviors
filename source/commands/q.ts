@@ -9,13 +9,13 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
-import { type GameType, gameTypesArrFilterPublicity, queueGame } from "../games/gameTypes";
+import { type GameType, gameTypesArrByPublicity, queueGameType } from "../games/gameTypes";
 import { uiTeleporter } from "../gui/ui/teleporter";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	const enumName = `${minigames.namespace}:game_types`;
-	event.customCommandRegistry.registerEnum(enumName, gameTypesArrFilterPublicity(true));
+	event.customCommandRegistry.registerEnum(enumName, gameTypesArrByPublicity(true));
 	event.customCommandRegistry.registerCommand(
 		{
 			description: "Join a game queue.",
@@ -39,14 +39,14 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 					status: CustomCommandStatus.Success,
 				};
 			}
-			if (!gameTypesArrFilterPublicity(true).includes(gameType)) {
+			if (!gameTypesArrByPublicity(true).includes(gameType)) {
 				return {
 					message: `Invalid game type "${gameType}"`,
 					status: CustomCommandStatus.Failure,
 				};
 			}
 			system.run(() => {
-				queueGame(gameType, player);
+				queueGameType(gameType, player);
 			});
 			return {
 				status: CustomCommandStatus.Success,

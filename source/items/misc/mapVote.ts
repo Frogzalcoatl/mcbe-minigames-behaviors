@@ -7,7 +7,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { gameTypeGetInfo } from "../../games/gameTypes";
+import { getGameTypeInfo } from "../../games/gameTypes";
 import { Game } from "../../tools/game";
 
 const typeId: string = MinecraftItemTypes.Diamond;
@@ -19,7 +19,7 @@ function form(player: Player): void {
 		player.sendMessage("§cNo maps to vote for");
 		return;
 	}
-	const info = gameTypeGetInfo(currentGame.type);
+	const info = getGameTypeInfo(currentGame.type);
 	if (info === undefined || info.mapVote === undefined) {
 		player.sendMessage("§cNo maps to vote for");
 		return;

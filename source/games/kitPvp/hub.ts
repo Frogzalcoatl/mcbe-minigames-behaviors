@@ -16,11 +16,11 @@ import { Game, GameJoinResult } from "../../tools/game";
 import type { Kit } from "../../tools/kits/manager";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
-import { GameType, gameTypeRegisterInfo } from "../gameTypes";
+import { GameType, registerGameTypeInfo } from "../gameTypes";
 import { queueRandomFromDiffGameType } from "../queuePresets";
 import { settingsFormResetButtons } from "../settingsPresets";
 
-gameTypeRegisterInfo(GameType.KitPvpHub, {
+registerGameTypeInfo(GameType.KitPvpHub, {
 	displayName: "Kit Pvp",
 	icon: "textures/items/blaze_powder.png",
 	iconItemType: MinecraftItemTypes.BlazePowder,

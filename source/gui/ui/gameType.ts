@@ -1,13 +1,13 @@
 import { type Player, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { type GameType, gameTypeGetInfo, gameTypeInfoKeys } from "../../games/gameTypes";
+import { type GameType, gameTypeInfoKeys, getGameTypeInfo } from "../../games/gameTypes";
 import { Game, gameStateToString } from "../../tools/game";
 import { showFormSafeAction } from "../../tools/shared/showFormSafe";
 import { showFormSettings } from "./settings";
 
 export async function showFormGameTypeInstances(player: Player, type: GameType): Promise<void> {
 	const form = new ActionFormData();
-	const info = gameTypeGetInfo(type);
+	const info = getGameTypeInfo(type);
 	if (info === undefined) {
 		player.sendMessage(`§cUnable to get info for type ${type}`);
 		return;
@@ -43,7 +43,7 @@ export async function showFormGameTypeInstances(player: Player, type: GameType):
 
 export async function showFormGameType(player: Player, type: GameType): Promise<void> {
 	const form = new ActionFormData();
-	const info = gameTypeGetInfo(type);
+	const info = getGameTypeInfo(type);
 	if (info === undefined) {
 		form.title(`§0${type}`);
 		form.body("No available info");
