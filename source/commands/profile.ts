@@ -15,7 +15,7 @@ import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(
 		{
-			description: "View a player profile",
+			description: "View a player profile.",
 			name: `${minigames.namespace}:profile`,
 			optionalParameters: [{ name: "player", type: CustomCommandParamType.PlayerSelector }],
 			permissionLevel: CommandPermissionLevel.Any,
