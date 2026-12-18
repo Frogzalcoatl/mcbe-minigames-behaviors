@@ -14,7 +14,7 @@ import { getPlayerFromOrigin } from "../tools/utils/commandOrigin";
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(
 		{
-			description: "Manage active rooms.",
+			description: "Manage world settings.",
 			name: `${minigames.namespace}:settings`,
 			permissionLevel: CommandPermissionLevel.Admin,
 		},
