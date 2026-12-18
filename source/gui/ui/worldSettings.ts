@@ -50,14 +50,18 @@ function container(player: Player): void {
 	const ui = new ContainerUi();
 	const gameTypes = Object.values(GameType);
 	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
-		for (const type of gameTypes) {
+		for (let i = 0; i < Math.min(54, gameTypes.length); i++) {
+			const type = gameTypes[i];
+			if (type === undefined) {
+				continue;
+			}
 			const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
 			const playerCount = Game.playerCountByType(type);
 			const item = new ItemStack(info.iconItemType ?? MinecraftItemTypes.Barrier);
 			item.nameTag = `§r§3${info.displayName}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
 			item.setLore(["", "§r§7Click to view Settings!"]);
 			item.lockMode = ItemLockMode.inventory;
-			event.container.addItem(item);
+			event.container.setItem(i, item);
 		}
 	};
 	ui.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
@@ -66,7 +70,11 @@ function container(player: Player): void {
 			showFormGameType(player, selectedType);
 		}
 	};
-	ui.open(player, 9, "World Settings");
+	ui.open(
+		player,
+		Math.min(54, Math.max(9, Math.ceil(gameTypes.length / 9) * 9)),
+		"World Settings",
+	);
 }
 
 export function uiWorldSettings(player: Player): void {
