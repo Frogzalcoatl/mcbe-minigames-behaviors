@@ -10,8 +10,8 @@ import {
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { itemPreferences } from "../../items/misc/preferences";
-import { itemSettings } from "../../items/misc/settings";
 import { itemTeleporter } from "../../items/misc/teleporter";
+import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult } from "../../tools/game";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";

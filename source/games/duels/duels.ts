@@ -12,7 +12,7 @@ import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-dat
 import { minigames } from "../../config";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
 import { itemLeaveGame } from "../../items/misc/leaveGame";
-import { itemSettings } from "../../items/misc/settings";
+import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/game";
 import type { Kit } from "../../tools/kits/manager";
 import {

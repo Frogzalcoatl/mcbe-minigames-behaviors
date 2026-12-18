@@ -8,7 +8,7 @@ import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { showFormSettings } from "../../gui/ui/settings";
 
-const typeId: string = MinecraftItemTypes.Comparator;
+const typeId: string = MinecraftItemTypes.NetherStar;
 const nameTag: string = "§r§bWorld Settings §7(Use)";
 
 minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {

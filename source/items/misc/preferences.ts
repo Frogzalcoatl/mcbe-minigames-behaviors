@@ -8,7 +8,7 @@ import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { uiPreferences } from "../../gui/ui/preferences";
 
-const typeId: string = MinecraftItemTypes.PlayerHead;
+const typeId: string = MinecraftItemTypes.Comparator;
 const nameTag: string = "§r§ePreferences §7(Use)";
 
 minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
