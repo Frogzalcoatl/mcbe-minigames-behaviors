@@ -27,7 +27,7 @@ registerGameTypeInfo(GameType.MainHub, {
 	iconItemType: MinecraftItemTypes.EnderEye,
 	isPublic: true,
 	queue: queueRandomFromDiffGameType,
-	async settingsForm(viewer: Player): Promise<void> {
+	async settingsUi(viewer: Player): Promise<void> {
 		settingsFormResetButtons(viewer, GameType.MainHub);
 	},
 });

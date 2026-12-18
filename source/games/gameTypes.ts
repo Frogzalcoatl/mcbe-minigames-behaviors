@@ -24,7 +24,7 @@ export interface GameTypeInfo {
 	modeVote?: (player: Player, game: Game) => void;
 	onHub?: (player: Player, displayIndex?: number) => GameJoinResult;
 	queue: (player: Player, games: readonly Game[]) => GameJoinResult;
-	settingsForm?: (viewer: Player) => Promise<void>;
+	settingsUi?: (viewer: Player) => Promise<void>;
 }
 export const gameTypeInfoKeys: (keyof GameTypeInfo)[] = [
 	"displayName",
@@ -35,7 +35,7 @@ export const gameTypeInfoKeys: (keyof GameTypeInfo)[] = [
 	"modeVote",
 	"onHub",
 	"queue",
-	"settingsForm",
+	"settingsUi",
 ];
 
 export function registerGameTypeInfo(type: GameType, info: GameTypeInfo): void {

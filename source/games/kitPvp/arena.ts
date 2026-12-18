@@ -42,7 +42,7 @@ registerGameTypeInfo(GameType.KitPvpArena, {
 		// Simply queue into kit pvp hub instead
 		return queueGameType(GameType.KitPvpHub, player);
 	},
-	async settingsForm(viewer: Player): Promise<void> {
+	async settingsUi(viewer: Player): Promise<void> {
 		settingsFormResetButtons(viewer, GameType.KitPvpArena);
 	},
 });

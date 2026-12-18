@@ -42,7 +42,7 @@ registerGameTypeInfo(GameType.Duels, {
 	iconItemType: MinecraftItemTypes.IronSword,
 	isPublic: true,
 	queue: queueWithPlayersWaiting,
-	async settingsForm(viewer: Player): Promise<void> {
+	async settingsUi(viewer: Player): Promise<void> {
 		settingsFormResetButtons(viewer, GameType.Duels);
 	},
 });
