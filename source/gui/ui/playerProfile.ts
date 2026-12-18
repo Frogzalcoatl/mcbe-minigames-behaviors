@@ -57,7 +57,7 @@ function container(viewer: Player, playerToView: Player, allProfilesOnCancel: bo
 		const game = Game.findPlayer(playerToView.id);
 		if (viewer.id !== playerToView.id && game !== undefined) {
 			const joinItem = gameTypeItemIcon(game.type);
-			joinItem.nameTag = `§r§ePlaying: §3${game.id} §7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
+			joinItem.nameTag = `§r§dPlaying: §3${game.id} §7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
 			joinItem.setLore(["", "§r§aClick to join!"]);
 			joinItem.lockMode = ItemLockMode.inventory;
 			joinSlot = Math.floor(containerSize / 2);
