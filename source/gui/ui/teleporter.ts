@@ -67,7 +67,7 @@ containerUi.onItemSelection = function onItemSelection(event: ContainerUiItemSel
 	} else {
 		queueGame(selectedType, event.player);
 	}
-	event.virtualContainer.close();
+	event.virtualContainer.close(event.player);
 };
 
 export function uiTeleporter(player: Player): void {

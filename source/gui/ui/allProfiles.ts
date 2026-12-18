@@ -38,6 +38,7 @@ async function form(player: Player): Promise<void> {
 const containerUi = new ContainerUi();
 const playerHeads: ItemStack[] = [];
 let containerSize = 9;
+const title = "All Profiles";
 
 function updatePlayerHeads(): void {
 	playerHeads.length = 0;
@@ -47,14 +48,11 @@ function updatePlayerHeads(): void {
 		item.setLore(["", "§r§8Click to view Profile!"]);
 		playerHeads.push(item);
 	}
-	containerSize =
-		playerHeads.length % 9 === 0
-			? playerHeads.length
-			: playerHeads.length + (9 - (playerHeads.length % 9));
+	containerSize = Math.min(54, Math.max(9, Math.ceil(playerHeads.length / 9) * 9));
 }
 
 function openContainerUi(player: Player): void {
-	containerUi.open(player, containerSize, "All Profiles");
+	containerUi.open(player, containerSize, title);
 }
 
 containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
@@ -65,15 +63,11 @@ containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent):
 
 function updateAllViewers(): void {
 	const viewers = containerUi.getViewers();
-	world.sendMessage(`viewers: ${viewers.length}`);
 	if (viewers.length === 0) {
 		return;
 	}
 	for (const viewer of viewers) {
-		viewer.container.clearAll();
-		for (const head of playerHeads) {
-			viewer.container.addItem(head);
-		}
+		containerUi.open(viewer.player, containerSize, title);
 	}
 }
 
