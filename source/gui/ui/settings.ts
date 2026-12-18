@@ -1,46 +1,34 @@
-import { type Player, PlayerPermissionLevel, system } from "@minecraft/server";
-import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import {
-	dummyGameTypeInfo,
-	GameType,
-	type GameTypeInfo,
-	getGameTypeInfo,
-} from "../../games/gameTypes";
+	ItemLockMode,
+	ItemStack,
+	type Player,
+	PlayerPermissionLevel,
+	system,
+} from "@minecraft/server";
+import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
+import { MinecraftItemTypes } from "@minecraft/vanilla-data";
+import { dummyGameTypeInfo, GameType, getGameTypeInfo } from "../../games/gameTypes";
+import {
+	ContainerUi,
+	type ContainerUiBeforeOpenEvent,
+	type ContainerUiItemSelectEvent,
+} from "../../tools/containerUi";
 import { Game } from "../../tools/game";
 import { showFormSafeAction } from "../../tools/shared/showFormSafe";
+import { GuiPreference, getGuiPreference } from "../guiPreference";
 import { showFormGameType } from "./gameType";
 
-async function showGeneral(player: Player): Promise<void> {
-	const form = new ActionFormData();
-	form.title("§0Settings");
-	form.button("Back");
-	const backButtonIndex: number = 0;
-	const resp: ActionFormResponse = await showFormSafeAction(form, player);
-	if (!player.isValid) {
-		return;
-	}
-	if (resp.selection === undefined || resp.selection === backButtonIndex) {
-		system.run(() => {
-			showFormSettings(player);
-		});
-		return;
-	}
-}
-
-export async function showFormSettings(player: Player): Promise<void> {
+async function form(player: Player): Promise<void> {
 	if (player.playerPermissionLevel !== PlayerPermissionLevel.Operator) {
 		player.sendMessage(`§cOnly operators can view this menu`);
 		return;
 	}
 	const form = new ActionFormData();
 	form.title("§0Settings");
-	form.button("General", "textures/ui/settings_glyph_color_2x.png");
-	const generalButtonIndex: number = 0;
-	const gameTypesStartingIndex: number = 1;
 	const gameTypes = Object.values(GameType);
 	for (const type of gameTypes) {
-		const info: GameTypeInfo = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
-		const playerCount: number = Game.playerCountByType(type);
+		const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
+		const playerCount = Game.playerCountByType(type);
 		form.button(
 			`${info.displayName}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,
 			info.icon,
@@ -50,16 +38,46 @@ export async function showFormSettings(player: Player): Promise<void> {
 	if (!player.isValid || resp.selection === undefined) {
 		return;
 	}
-	if (resp.selection === generalButtonIndex) {
-		system.run(() => {
-			showGeneral(player);
-		});
-		return;
-	}
-	const selectedType: GameType | undefined = gameTypes[resp.selection - gameTypesStartingIndex];
+	const selectedType: GameType | undefined = gameTypes[resp.selection];
 	if (selectedType !== undefined) {
 		system.run(() => {
 			showFormGameType(player, selectedType);
 		});
+	}
+}
+
+function container(player: Player): void {
+	const ui = new ContainerUi();
+	const gameTypes = Object.values(GameType);
+	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
+		for (const type of gameTypes) {
+			const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
+			const playerCount = Game.playerCountByType(type);
+			const item = new ItemStack(info.iconItemType ?? MinecraftItemTypes.Barrier);
+			item.nameTag = `§r§3${info.displayName}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
+			item.setLore(["", "§7Click to view Settings!"]);
+			item.lockMode = ItemLockMode.inventory;
+			event.container.addItem(item);
+		}
+	};
+	ui.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
+		const selectedType = gameTypes[event.slot];
+		if (selectedType !== undefined) {
+			showFormGameType(player, selectedType);
+		}
+	};
+	ui.open(player, 9, "World Settings");
+}
+
+export function uiWorldSettings(player: Player): void {
+	if (player.playerPermissionLevel !== PlayerPermissionLevel.Operator) {
+		player.sendMessage("§cOnly operators can view the world settings ui");
+		return;
+	}
+	const preference = getGuiPreference(player);
+	if (preference === GuiPreference.Container) {
+		container(player);
+	} else {
+		form(player);
 	}
 }

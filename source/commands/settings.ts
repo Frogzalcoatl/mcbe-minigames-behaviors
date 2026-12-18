@@ -8,7 +8,7 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
-import { showFormSettings } from "../gui/ui/settings";
+import { uiWorldSettings } from "../gui/ui/settings";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
@@ -27,7 +27,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 				};
 			}
 			system.run(() => {
-				showFormSettings(player);
+				uiWorldSettings(player);
 			});
 			return { status: CustomCommandStatus.Success };
 		},

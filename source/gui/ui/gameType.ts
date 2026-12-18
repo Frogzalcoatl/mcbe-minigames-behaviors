@@ -3,7 +3,7 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { type GameType, gameTypeInfoKeys, getGameTypeInfo } from "../../games/gameTypes";
 import { Game, gameStateToString } from "../../tools/game";
 import { showFormSafeAction } from "../../tools/shared/showFormSafe";
-import { showFormSettings } from "./settings";
+import { uiWorldSettings } from "./settings";
 
 export async function showFormGameTypeInstances(player: Player, type: GameType): Promise<void> {
 	const form = new ActionFormData();
@@ -54,7 +54,7 @@ export async function showFormGameType(player: Player, type: GameType): Promise<
 			return;
 		}
 		system.run(() => {
-			showFormSettings(player);
+			uiWorldSettings(player);
 		});
 		return;
 	}
@@ -98,7 +98,7 @@ export async function showFormGameType(player: Player, type: GameType): Promise<
 				}
 				break;
 			default:
-				showFormSettings(player);
+				uiWorldSettings(player);
 		}
 	});
 }
