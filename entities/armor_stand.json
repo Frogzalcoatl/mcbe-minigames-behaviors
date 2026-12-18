@@ -1,0 +1,98 @@
+{
+	"format_version": "1.26.50",
+	"minecraft:entity": {
+		"component_groups": {
+			"mg:floating_text": {
+				"minecraft:breathable": {
+					"breathes_air": true,
+					"breathes_water": true,
+					"suffocate_time": 0
+				},
+				"minecraft:collision_box": {
+					"height": 0,
+					"width": 0
+				},
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"cause": "all",
+							"deals_damage": "no"
+						}
+					]
+				},
+				"minecraft:nameable": {
+					"allow_name_tag_renaming": false,
+					"always_show": true
+				},
+				"minecraft:physics": {
+					"has_collision": false,
+					"has_gravity": false
+				},
+				"minecraft:scale": {
+					"value": 0.0
+				}
+			},
+			"minecraft:vanilla_armor_stand": {
+				"minecraft:collision_box": {
+					"height": 1.975,
+					"width": 0.5
+				},
+				"minecraft:health": {
+					"max": 6,
+					"value": 6
+				},
+				"minecraft:hurt_on_condition": {
+					"damage_conditions": [
+						{
+							"cause": "lava",
+							"damage_per_tick": 4,
+							"filters": {
+								"operator": "==",
+								"subject": "self",
+								"test": "in_lava",
+								"value": true
+							}
+						}
+					]
+				},
+				"minecraft:loot": {
+					"table": "loot_tables/entities/armor_stand.json"
+				},
+				"minecraft:nameable": {},
+				"minecraft:physics": {},
+				"minecraft:pushable_by_block": {}
+			}
+		},
+		"components": {
+			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:knockback_resistance": {
+				"value": 1.0
+			},
+			"minecraft:persistent": {},
+			"minecraft:type_family": {
+				"family": ["armor_stand", "inanimate", "mob"]
+			}
+		},
+		"description": {
+			"identifier": "minecraft:armor_stand",
+			"is_experimental": false,
+			"is_spawnable": false,
+			"is_summonable": true
+		},
+		"events": {
+			"mg:as_floating_text": {
+				"add": {
+					"component_groups": ["mg:floating_text"]
+				},
+				"remove": {
+					"component_groups": ["minecraft:vanilla_armor_stand"]
+				}
+			},
+			"minecraft:entity_spawned": {
+				"add": {
+					"component_groups": ["minecraft:vanilla_armor_stand"]
+				}
+			}
+		}
+	}
+}

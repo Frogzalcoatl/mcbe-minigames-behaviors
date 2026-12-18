@@ -11,10 +11,6 @@
 		{
 			"module_name": "@minecraft/server-gametest",
 			"version": "beta"
-		},
-		{
-			"uuid": "725d5bd5-39bb-41b6-b143-648988372776",
-			"version": [1, 0, 0]
 		}
 	],
 	"format_version": 2,
