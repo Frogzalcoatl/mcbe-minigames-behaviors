@@ -43,7 +43,7 @@ async function form(player: Player): Promise<void> {
 const containerUi = new ContainerUi();
 const playerHeads: ItemStack[] = [];
 const playerIds: string[] = [];
-let containerSize = 9;
+const containerSize = 54;
 const title = "All Profiles";
 
 function updatePlayerHeads(): void {
@@ -62,7 +62,7 @@ function updatePlayerHeads(): void {
 		playerHeads.push(item);
 		playerIds.push(player.id);
 	}
-	containerSize = Math.min(54, Math.max(9, Math.ceil(playerHeads.length / 9) * 9));
+	// containerSize = Math.min(54, Math.max(9, Math.ceil(playerHeads.length / 9) * 9));
 }
 
 containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
@@ -89,7 +89,10 @@ function updateAllViewers(): void {
 		return;
 	}
 	for (const viewer of viewers) {
-		containerUi.open(viewer.player, containerSize, title);
+		viewer.container.clearAll();
+		for (let i = 0; i < playerHeads.length; i++) {
+			viewer.container.setItem(i, playerHeads[i]);
+		}
 	}
 }
 
@@ -99,7 +102,7 @@ world.afterEvents.playerLeave.subscribe((_event: PlayerLeaveAfterEvent) => {
 });
 
 /*
-Switching to playerSpawn because world.getAllPlayers() is not reliable on world startup
+Switching to playerSpawn because playerJoin is not reliable on world startup
 
 world.afterEvents.playerJoin.subscribe((_event: PlayerJoinAfterEvent) => {
 	updatePlayerHeads();
