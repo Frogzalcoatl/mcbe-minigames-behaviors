@@ -2,8 +2,8 @@ import {
 	ItemLockMode,
 	ItemStack,
 	Player,
-	type PlayerJoinAfterEvent,
 	type PlayerLeaveAfterEvent,
+	type PlayerSpawnAfterEvent,
 	system,
 	world,
 } from "@minecraft/server";
@@ -65,10 +65,6 @@ function updatePlayerHeads(): void {
 	containerSize = Math.min(54, Math.max(9, Math.ceil(playerHeads.length / 9) * 9));
 }
 
-function openContainerUi(player: Player): void {
-	containerUi.open(player, containerSize, title);
-}
-
 containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
 	event.container.clearAll();
 	for (let i = 0; i < playerHeads.length; i++) {
@@ -102,9 +98,20 @@ world.afterEvents.playerLeave.subscribe((_event: PlayerLeaveAfterEvent) => {
 	updateAllViewers();
 });
 
+/*
+Switching to playerSpawn because world.getAllPlayers() is not reliable on world startup
+
 world.afterEvents.playerJoin.subscribe((_event: PlayerJoinAfterEvent) => {
 	updatePlayerHeads();
 	updateAllViewers();
+});
+*/
+
+world.afterEvents.playerSpawn.subscribe((event: PlayerSpawnAfterEvent) => {
+	if (event.initialSpawn) {
+		updatePlayerHeads();
+		updateAllViewers();
+	}
 });
 
 world.afterEvents.worldLoad.subscribe(() => {
@@ -117,7 +124,7 @@ export function uiAllProfiles(player: Player, playSound = true): void {
 	}
 	const preference = getGuiPreference(player);
 	if (preference === GuiPreference.Container) {
-		openContainerUi(player);
+		containerUi.open(player, containerSize, title);
 	} else {
 		form(player);
 	}
