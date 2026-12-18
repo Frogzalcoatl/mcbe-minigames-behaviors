@@ -1,10 +1,10 @@
-import { type Container, ItemStack, type Player, world } from "@minecraft/server";
+import { type Container, ItemStack, type Player } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import {
 	ContainerUi,
+	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-	type ContainerUiOpenEvent,
 } from "../../tools/containerUi";
 import { showFormSafeModal } from "../../tools/shared/showFormSafe";
 import {
@@ -15,7 +15,6 @@ import {
 } from "../guiPreference";
 
 async function form(player: Player): Promise<void> {
-	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
 	const form = new ModalFormData();
 	form.title("§0Preferences");
 	form.submitButton("Submit");
@@ -29,6 +28,7 @@ async function form(player: Player): Promise<void> {
 	setGuiPreference(player, resp.formValues[0]);
 }
 
+const containerUi = new ContainerUi();
 const guiPreferenceSlot = 13;
 
 function updateContainer(player: Player, container: Container): void {
@@ -40,30 +40,27 @@ function updateContainer(player: Player, container: Container): void {
 	container.setItem(guiPreferenceSlot, guiPreferenceItem);
 }
 
-const containerUi = new ContainerUi();
-world.afterEvents.worldLoad.subscribe(() => {
-	containerUi.beforeOpen = (event: ContainerUiOpenEvent): void => {
-		event.player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
-		updateContainer(event.player, event.container);
-	};
+containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
+	updateContainer(event.player, event.container);
+};
 
-	containerUi.onItemSelection = (event: ContainerUiItemSelectEvent): void => {
-		event.player.playSound("note.pling", { pitch: 2, volume: 0.5 });
-		if (event.slot === guiPreferenceSlot) {
-			const swappedPreference =
-				getGuiPreference(event.player) === GuiPreference.Form
-					? GuiPreference.Container
-					: GuiPreference.Form;
-			setGuiPreference(event.player, swappedPreference);
-			event.player.sendMessage(
-				`§aGUI Preference set to: §e${guiPreferenceToString(swappedPreference)}`,
-			);
-		}
-		updateContainer(event.player, event.virtualContainer);
-	};
-});
+containerUi.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
+	event.player.playSound("note.pling", { pitch: 2, volume: 0.5 });
+	if (event.slot === guiPreferenceSlot) {
+		const swappedPreference =
+			getGuiPreference(event.player) === GuiPreference.Form
+				? GuiPreference.Container
+				: GuiPreference.Form;
+		setGuiPreference(event.player, swappedPreference);
+		event.player.sendMessage(
+			`§aGUI Preference set to: §e${guiPreferenceToString(swappedPreference)}`,
+		);
+	}
+	updateContainer(event.player, event.virtualContainer);
+};
 
 export function uiPreferences(player: Player): void {
+	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
 	const preference = getGuiPreference(player);
 	if (preference === GuiPreference.Container) {
 		containerUi.open(player, 27, "Preferences");

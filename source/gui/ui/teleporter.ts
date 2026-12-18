@@ -11,15 +11,14 @@ import {
 } from "../../games/gameTypes";
 import {
 	ContainerUi,
+	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-	type ContainerUiOpenEvent,
 } from "../../tools/containerUi";
 import { Game } from "../../tools/game";
 import { showFormSafeAction } from "../../tools/shared/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 
 async function form(player: Player): Promise<void> {
-	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
 	const form = new ActionFormData();
 	form.title("§0Teleporter");
 	const gameTypes = gameTypesArrFilterPublicity(true);
@@ -51,8 +50,7 @@ const gameTypeSlots = new Map<number, GameType>([
 	[15, GameType.Duels],
 ]);
 
-containerUi.beforeOpen = function beforeOpen(event: ContainerUiOpenEvent): void {
-	event.player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
+containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
 	for (const [slot, gameType] of gameTypeSlots) {
 		const info = gameTypeGetInfo(gameType);
 		const item = new ItemStack(info?.iconItemType ?? MinecraftItemTypes.IronSword);
@@ -73,6 +71,7 @@ containerUi.onItemSelection = function onItemSelection(event: ContainerUiItemSel
 };
 
 export function uiTeleporter(player: Player): void {
+	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
 	const preference = getGuiPreference(player);
 	if (preference === GuiPreference.Container) {
 		containerUi.open(player, 27, "Teleporter");
