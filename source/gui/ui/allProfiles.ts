@@ -49,13 +49,18 @@ const title = "All Profiles";
 function updatePlayerHeads(): void {
 	playerHeads.length = 0;
 	playerIds.length = 0;
-	for (const p of world.getAllPlayers()) {
+	const players = world.getAllPlayers();
+	for (let i = 0; i < Math.min(54, players.length); i++) {
+		const player = players[i];
+		if (player === undefined) {
+			continue;
+		}
 		const item = new ItemStack(MinecraftItemTypes.PlayerHead);
-		item.nameTag = `§r§3${p.name}`;
+		item.nameTag = `§r§3${player.name}`;
 		item.setLore(["", "§r§7Click to view Profile!"]);
 		item.lockMode = ItemLockMode.inventory;
 		playerHeads.push(item);
-		playerIds.push(p.id);
+		playerIds.push(player.id);
 	}
 	containerSize = Math.min(54, Math.max(9, Math.ceil(playerHeads.length / 9) * 9));
 }
