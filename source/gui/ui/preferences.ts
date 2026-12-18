@@ -37,6 +37,7 @@ function updateContainer(player: Player, container: Container): void {
 		preference === GuiPreference.Container ? MinecraftItemTypes.Chest : MinecraftItemTypes.Paper,
 	);
 	guiPreferenceItem.nameTag = `§rGUI Preference (${guiPreferenceToString(preference)})`;
+	guiPreferenceItem.setLore(["", "§r§7Click to toggle!"]);
 	container.setItem(guiPreferenceSlot, guiPreferenceItem);
 }
 
