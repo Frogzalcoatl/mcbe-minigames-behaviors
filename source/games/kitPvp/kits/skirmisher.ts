@@ -13,7 +13,7 @@ import {
 	setDurability,
 } from "../../../tools/shared/componentUtils";
 
-function onKill(kitUser: Entity, _dead: Entity): void {
+function onKill(kitUser: Entity, _dead?: Entity): void {
 	const arrows = new ItemStack(MinecraftItemTypes.Arrow, 4);
 	arrows.lockMode = ItemLockMode.inventory;
 	giveItemToEntity(kitUser, arrows);

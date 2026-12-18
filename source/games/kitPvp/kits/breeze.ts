@@ -14,7 +14,7 @@ import {
 	setDurability,
 } from "../../../tools/shared/componentUtils";
 
-function onKill(kitUser: Entity, _dead: Entity): void {
+function onKill(kitUser: Entity, _dead?: Entity): void {
 	const windCharges = new ItemStack(MinecraftItemTypes.WindCharge, 1);
 	windCharges.lockMode = ItemLockMode.inventory;
 	giveItemToEntity(kitUser, windCharges);

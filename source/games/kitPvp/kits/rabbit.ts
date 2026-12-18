@@ -15,7 +15,7 @@ import {
 	setDurability,
 } from "../../../tools/shared/componentUtils";
 
-function onKill(kitUser: Entity, _dead: Entity): void {
+function onKill(kitUser: Entity, _dead?: Entity): void {
 	const rabbitBuff: ItemStack = itemRabbitGoldenCarrot();
 	rabbitBuff.lockMode = ItemLockMode.inventory;
 	giveItemToEntity(kitUser, rabbitBuff);
