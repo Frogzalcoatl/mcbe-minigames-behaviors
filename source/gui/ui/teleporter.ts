@@ -81,7 +81,7 @@ containerUi.onItemSelection = function onItemSelection(event: ContainerUiItemSel
 			event.player,
 			selectedInstancesType,
 			function onClose(player: Player): void {
-				uiTeleporter(player);
+				uiTeleporter(player, false);
 			},
 		);
 	} else {
@@ -89,8 +89,10 @@ containerUi.onItemSelection = function onItemSelection(event: ContainerUiItemSel
 	}
 };
 
-export function uiTeleporter(player: Player): void {
-	player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
+export function uiTeleporter(player: Player, playSound = true): void {
+	if (playSound) {
+		player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
+	}
 	const preference = getGuiPreference(player);
 	if (preference === GuiPreference.Container) {
 		containerUi.open(player, 27, "Teleporter");
