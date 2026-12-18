@@ -55,7 +55,7 @@ function container(player: Player): void {
 			const playerCount = Game.playerCountByType(type);
 			const item = new ItemStack(info.iconItemType ?? MinecraftItemTypes.Barrier);
 			item.nameTag = `§r§3${info.displayName}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
-			item.setLore(["", "§7Click to view Settings!"]);
+			item.setLore(["", "§7§rClick to view Settings!"]);
 			item.lockMode = ItemLockMode.inventory;
 			event.container.addItem(item);
 		}

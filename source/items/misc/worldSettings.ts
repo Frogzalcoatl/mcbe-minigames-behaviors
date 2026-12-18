@@ -6,7 +6,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { uiWorldSettings } from "../../gui/ui/settings";
+import { uiWorldSettings } from "../../gui/ui/worldSettings";
 
 const typeId: string = MinecraftItemTypes.NetherStar;
 const nameTag: string = "§r§bWorld Settings §7(Use)";

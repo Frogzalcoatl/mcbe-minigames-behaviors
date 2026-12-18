@@ -8,7 +8,7 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
-import { uiWorldSettings } from "../gui/ui/settings";
+import { uiWorldSettings } from "../gui/ui/worldSettings";
 import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
