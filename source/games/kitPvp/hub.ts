@@ -13,7 +13,7 @@ import { itemPreferences } from "../../items/misc/preferences";
 import { itemTeleporter } from "../../items/misc/teleporter";
 import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult } from "../../tools/game";
-import type { Kit } from "../../tools/kits/manager";
+import type { Kit } from "../../tools/kitManager";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/shared/componentUtils";
 import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
 import { GameType, registerGameTypeInfo } from "../gameTypes";

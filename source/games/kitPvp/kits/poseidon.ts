@@ -15,7 +15,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kits/manager";
+} from "../../../tools/kitManager";
 import { applyEnchant, giveItem, setDurability } from "../../../tools/shared/componentUtils";
 
 function onKill(kitUser: Entity, _dead?: Entity): void {
@@ -43,6 +43,7 @@ export function getKitPoseidon(): Kit {
 		chestplate: new ItemStack(MinecraftItemTypes.ChainmailChestplate),
 		helmet: new ItemStack(MinecraftItemTypes.TurtleHelmet),
 		icon: "textures/items/trident.png",
+		iconItemType: MinecraftItemTypes.Trident,
 		inventory: [],
 		leggings: new ItemStack(MinecraftItemTypes.LeatherLeggings),
 		name: "Poseidon",

@@ -8,7 +8,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kits/manager";
+} from "../../../tools/kitManager";
 import { applyEnchant, setDurability } from "../../../tools/shared/componentUtils";
 
 export function getKitLancer(): Kit {
@@ -17,6 +17,7 @@ export function getKitLancer(): Kit {
 		chestplate: new ItemStack(MinecraftItemTypes.ChainmailChestplate),
 		helmet: new ItemStack(MinecraftItemTypes.ChainmailHelmet),
 		icon: "textures/items/spear/iron_spear.png",
+		iconItemType: MinecraftItemTypes.IronSpear,
 		inventory: [],
 		leggings: new ItemStack(MinecraftItemTypes.LeatherLeggings),
 		name: "Lancer",

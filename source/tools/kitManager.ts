@@ -11,8 +11,8 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
-import { applyEnchant, setDurability } from "../shared/componentUtils";
-import { setEquipmentSafe, setItemSafe } from "../shared/setItemSafe";
+import { applyEnchant, setDurability } from "./shared/componentUtils";
+import { setEquipmentSafe, setItemSafe } from "./shared/setItemSafe";
 
 export type KitInventory = { item: ItemStack; slot: number }[];
 
@@ -21,6 +21,7 @@ export interface Kit {
 	chestplate?: ItemStack;
 	helmet?: ItemStack;
 	icon?: string;
+	iconItemType?: string;
 	inventory: KitInventory;
 	leggings?: ItemStack;
 	name: string;

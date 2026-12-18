@@ -7,7 +7,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kits/manager";
+} from "../../../tools/kitManager";
 import {
 	applyEnchant,
 	giveItemToEntity,
@@ -29,6 +29,7 @@ export function getKitBreeze(): Kit {
 		chestplate: new ItemStack(MinecraftItemTypes.ChainmailChestplate),
 		helmet: new ItemStack(MinecraftItemTypes.LeatherHelmet),
 		icon: "textures/items/wind_charge.png",
+		iconItemType: MinecraftItemTypes.WindCharge,
 		inventory: [],
 		leggings: new ItemStack(MinecraftItemTypes.ChainmailLeggings),
 		name: "Breeze",

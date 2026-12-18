@@ -5,7 +5,7 @@ import { DeathLocationTracker } from "./tools/deathLocationTracker";
 import { DeathTimeTracker } from "./tools/deathTimeTracker";
 import { ItemEventManager } from "./tools/itemEventManager";
 import { JavaGoldenApple } from "./tools/javaGoldenApple";
-import { KitManager } from "./tools/kits/manager";
+import { KitManager } from "./tools/kitManager";
 import { ProjectileTracker } from "./tools/projectileTracker";
 import { registerSimulatedPlayerCommands } from "./tools/simulatedPlayers/commands";
 import { SimulatedPlayerManager } from "./tools/simulatedPlayers/manager";

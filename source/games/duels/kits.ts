@@ -11,7 +11,7 @@ import {
 	kitArmorDurability,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../tools/kits/manager";
+} from "../../tools/kitManager";
 import { setDurability } from "../../tools/shared/componentUtils";
 import { Duels } from "./duels";
 import { DuelsMode } from "./modes";

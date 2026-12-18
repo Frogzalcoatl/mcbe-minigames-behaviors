@@ -8,7 +8,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kits/manager";
+} from "../../../tools/kitManager";
 import {
 	applyEnchant,
 	giveItemToEntity,
@@ -30,6 +30,7 @@ export function getKitRabbit(): Kit {
 		chestplate: new ItemStack(MinecraftItemTypes.IronChestplate),
 		helmet: new ItemStack(MinecraftItemTypes.LeatherHelmet),
 		icon: "textures/items/rabbit_foot.png",
+		iconItemType: MinecraftItemTypes.RabbitFoot,
 		inventory: [],
 		leggings: new ItemStack(MinecraftItemTypes.ChainmailLeggings),
 		name: "Rabbit",

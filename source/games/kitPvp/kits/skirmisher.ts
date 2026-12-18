@@ -6,7 +6,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kits/manager";
+} from "../../../tools/kitManager";
 import {
 	applyEnchant,
 	giveItemToEntity,
@@ -28,6 +28,7 @@ export function getKitSkirmisher(): Kit {
 		chestplate: new ItemStack(MinecraftItemTypes.CopperChestplate),
 		helmet: new ItemStack(MinecraftItemTypes.LeatherHelmet),
 		icon: "textures/items/bow_standby.png",
+		iconItemType: MinecraftItemTypes.Bow,
 		inventory: [],
 		leggings: new ItemStack(MinecraftItemTypes.ChainmailLeggings),
 		name: "Skirmisher",

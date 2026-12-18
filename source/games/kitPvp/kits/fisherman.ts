@@ -7,7 +7,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kits/manager";
+} from "../../../tools/kitManager";
 import {
 	applyEnchant,
 	giveItemToEntity,
@@ -29,6 +29,7 @@ export function getKitFisherman(): Kit {
 		chestplate: new ItemStack(MinecraftItemTypes.CopperChestplate),
 		helmet: new ItemStack(MinecraftItemTypes.CopperHelmet),
 		icon: "textures/items/fishing_rod_uncast.png",
+		iconItemType: MinecraftItemTypes.FishingRod,
 		inventory: [],
 		leggings: new ItemStack(MinecraftItemTypes.CopperLeggings),
 		name: "Fisherman",

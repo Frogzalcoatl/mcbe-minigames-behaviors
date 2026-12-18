@@ -8,7 +8,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kits/manager";
+} from "../../../tools/kitManager";
 import {
 	applyEnchant,
 	giveItemToEntity,
@@ -31,6 +31,7 @@ export function getKitBlaze(): Kit {
 		chestplate: new ItemStack(MinecraftItemTypes.GoldenChestplate),
 		helmet: new ItemStack(MinecraftItemTypes.LeatherHelmet),
 		icon: "textures/items/blaze_rod.png",
+		iconItemType: MinecraftItemTypes.BlazeRod,
 		inventory: [],
 		leggings: new ItemStack(MinecraftItemTypes.GoldenLeggings),
 		name: "Blaze",

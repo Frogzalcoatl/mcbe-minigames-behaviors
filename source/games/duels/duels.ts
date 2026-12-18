@@ -14,7 +14,7 @@ import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
 import { itemLeaveGame } from "../../items/misc/leaveGame";
 import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/game";
-import type { Kit } from "../../tools/kits/manager";
+import type { Kit } from "../../tools/kitManager";
 import {
 	clearEntityEffects,
 	clearEntityEquippable,

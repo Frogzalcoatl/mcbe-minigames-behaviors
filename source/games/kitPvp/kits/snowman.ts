@@ -13,7 +13,7 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kits/manager";
+} from "../../../tools/kitManager";
 import { applyEnchant, giveItem, setDurability } from "../../../tools/shared/componentUtils";
 
 function onKill(kitUser: Entity, _dead?: Entity): void {
@@ -41,6 +41,7 @@ export function getKitSnowman(): Kit {
 		chestplate: new ItemStack(MinecraftItemTypes.ChainmailChestplate),
 		helmet: new ItemStack(MinecraftItemTypes.ChainmailHelmet),
 		icon: "textures/items/snowball.png",
+		iconItemType: MinecraftItemTypes.Snowball,
 		inventory: [],
 		leggings: new ItemStack(MinecraftItemTypes.ChainmailLeggings),
 		name: "Snowman",
