@@ -32,7 +32,7 @@ import { VotingManager } from "../../tools/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/waitingRoom";
 import { GameType, registerGameTypeInfo, sendToHub } from "../gameTypes";
 import { queueWithPlayersWaiting } from "../queuePresets";
-import { settingsFormResetButtons } from "../settingsPresets";
+import { settingsTemplateReset } from "../settingsPresets";
 import type { DuelsMap, DuelsMapInfo } from "./maps";
 import { DuelsMode } from "./modes";
 
@@ -43,7 +43,7 @@ registerGameTypeInfo(GameType.Duels, {
 	isPublic: true,
 	queue: queueWithPlayersWaiting,
 	async settingsUi(viewer: Player): Promise<void> {
-		settingsFormResetButtons(viewer, GameType.Duels);
+		settingsTemplateReset(viewer, GameType.Duels);
 	},
 });
 

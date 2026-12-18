@@ -19,7 +19,7 @@ import { type TeleportLocation, teleportLocation } from "../../tools/utils/locat
 import type { PlayerManagerDisconnectEvent } from "../../tools/utils/playerManager";
 import { GameType, registerGameTypeInfo } from "../gameTypes";
 import { queueRandomFromDiffGameType } from "../queuePresets";
-import { settingsFormResetButtons } from "../settingsPresets";
+import { settingsTemplateReset } from "../settingsPresets";
 
 registerGameTypeInfo(GameType.MainHub, {
 	displayName: "Main Hub",
@@ -28,7 +28,7 @@ registerGameTypeInfo(GameType.MainHub, {
 	isPublic: true,
 	queue: queueRandomFromDiffGameType,
 	async settingsUi(viewer: Player): Promise<void> {
-		settingsFormResetButtons(viewer, GameType.MainHub);
+		settingsTemplateReset(viewer, GameType.MainHub);
 	},
 });
 

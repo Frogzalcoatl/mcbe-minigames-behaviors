@@ -1,16 +1,48 @@
-import { type Player, system, world } from "@minecraft/server";
+import {
+	ItemLockMode,
+	ItemStack,
+	type Player,
+	system,
+	type VirtualContainerCloseAfterEvent,
+	world,
+} from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { showFormGameType } from "../gui/ui/gameType";
+import { MinecraftItemTypes } from "@minecraft/vanilla-data";
+import { GuiPreference, getGuiPreference } from "../gui/guiPreference";
+import { uiGameType } from "../gui/ui/gameType";
+import {
+	ContainerUi,
+	type ContainerUiBeforeOpenEvent,
+	type ContainerUiItemSelectEvent,
+} from "../tools/containerUi";
 import { Game } from "../tools/game";
 import { showFormSafeAction } from "../tools/utils/showFormSafe";
-import { type GameType, getGameTypeInfo } from "./gameTypes";
+import { type GameType, type GameTypeInfo, getGameTypeInfo } from "./gameTypes";
 
-export async function settingsFormResetButtons(viewer: Player, type: GameType): Promise<void> {
-	const info = getGameTypeInfo(type);
-	if (info === undefined) {
-		viewer.sendMessage(`§cUnable to get ${type} info`);
-		return;
+function resetAll(instances: readonly Game[], info: GameTypeInfo): void {
+	world.sendMessage(`§6 Resetting all ${info.displayName} instances!`);
+	for (const game of instances) {
+		game.reset();
 	}
+	world.sendMessage(`§aFinished resetting all ${info.displayName} instances!`);
+	return;
+}
+
+function resetInstance(viewer: Player, instance: Game | undefined, info: GameTypeInfo): void {
+	if (instance === undefined) {
+		viewer.sendMessage("§cNo valid instance selected");
+	} else {
+		world.sendMessage(`§6Resetting ${info.displayName} instance: §e${instance.id}`);
+		instance.reset();
+		world.sendMessage(`§aFinished resetting: §e${instance.id}`);
+	}
+}
+
+async function settingsTemplateResetForm(
+	viewer: Player,
+	type: GameType,
+	info: GameTypeInfo,
+): Promise<void> {
 	const instances = Game.getByType(type);
 	const form = new ActionFormData();
 	form.title(`§0${info.displayName}`);
@@ -27,24 +59,67 @@ export async function settingsFormResetButtons(viewer: Player, type: GameType): 
 	const result = await showFormSafeAction(form, viewer);
 	if (result.selection === undefined || result.selection === backButtonIndex) {
 		system.run(() => {
-			showFormGameType(viewer, type);
+			uiGameType(viewer, type);
 		});
 		return;
 	}
 	if (result.selection === allIndex) {
-		world.sendMessage(`§6 Resetting all ${info.displayName} instances!`);
-		for (const game of instances) {
-			game.reset();
-		}
-		world.sendMessage(`§aFinished resetting all ${info.displayName} instances!`);
+		resetAll(instances, info);
 		return;
 	}
-	const selectedGame = instances[result.selection - gamesStartingIndex];
-	if (selectedGame === undefined) {
-		viewer.sendMessage("§cNo valid instance selected");
+	resetInstance(viewer, instances[result.selection - gamesStartingIndex], info);
+}
+
+function settingsTemplateResetContainer(viewer: Player, type: GameType, info: GameTypeInfo): void {
+	const instances = Game.getByType(type);
+	const ui = new ContainerUi();
+	const selectAllSlot = 0;
+	const gamesStartingSlot = 1;
+	const containerSize = Math.min(54, Math.max(9, Math.ceil((instances.length + 1) / 9) * 9));
+	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
+		const selectAll = new ItemStack(MinecraftItemTypes.Hopper);
+		selectAll.lockMode = ItemLockMode.inventory;
+		selectAll.nameTag = "§r§6Select All";
+		selectAll.setLore(["", "§r§eClick to reset all instances!"]);
+		event.container.setItem(selectAllSlot, selectAll);
+
+		const item = new ItemStack(info.iconItemType);
+		item.lockMode = ItemLockMode.inventory;
+		item.setLore(["", "§r§eClick to reset!"]);
+		for (let i = gamesStartingSlot; i < Math.min(54, event.container.size); i++) {
+			const game = instances[i - gamesStartingSlot];
+			if (game === undefined) {
+				continue;
+			}
+			item.nameTag = `§r§3${game.id}`;
+			event.container.setItem(i, item);
+		}
+	};
+	ui.onClose = function onClose(event: VirtualContainerCloseAfterEvent): void {
+		uiGameType(event.player, type);
+	};
+	ui.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
+		ui.onClose = null;
+		event.virtualContainer.close(event.player);
+		if (event.slot === selectAllSlot) {
+			resetAll(instances, info);
+			return;
+		}
+		resetInstance(viewer, instances[event.slot - gamesStartingSlot], info);
+	};
+	ui.open(viewer, containerSize, "Select an Instance to Reset!");
+}
+
+export function settingsTemplateReset(viewer: Player, type: GameType): void {
+	const info = getGameTypeInfo(type);
+	if (info === undefined) {
+		viewer.sendMessage(`§cUnable to get ${type} info`);
+		return;
+	}
+	const preference = getGuiPreference(viewer);
+	if (preference === GuiPreference.Container) {
+		settingsTemplateResetContainer(viewer, type, info);
 	} else {
-		world.sendMessage(`§6Resetting ${info.displayName} instance: §f"${selectedGame.id}"`);
-		selectedGame.reset();
-		world.sendMessage(`§aFinished resetting ${selectedGame.id}`);
+		settingsTemplateResetForm(viewer, type, info);
 	}
 }

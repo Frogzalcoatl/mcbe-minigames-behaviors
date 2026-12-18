@@ -16,7 +16,7 @@ import { type TeleportLocation, teleportLocation } from "../../tools/utils/locat
 import type { PlayerManagerDisconnectEvent } from "../../tools/utils/playerManager";
 import { deathMessageFormat } from "../../tools/utils/textFormatting";
 import { GameType, queueGameType, registerGameTypeInfo } from "../gameTypes";
-import { settingsFormResetButtons } from "../settingsPresets";
+import { settingsTemplateReset } from "../settingsPresets";
 
 registerGameTypeInfo(GameType.KitPvpArena, {
 	displayName: "Kit Pvp Arena",
@@ -43,7 +43,7 @@ registerGameTypeInfo(GameType.KitPvpArena, {
 		return queueGameType(GameType.KitPvpHub, player);
 	},
 	async settingsUi(viewer: Player): Promise<void> {
-		settingsFormResetButtons(viewer, GameType.KitPvpArena);
+		settingsTemplateReset(viewer, GameType.KitPvpArena);
 	},
 });
 

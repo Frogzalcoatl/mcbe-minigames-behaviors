@@ -15,7 +15,7 @@ import {
 import { Game } from "../../tools/game";
 import { showFormSafeAction } from "../../tools/utils/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
-import { showFormGameType } from "./gameType";
+import { uiGameType } from "./gameType";
 
 async function form(player: Player): Promise<void> {
 	if (player.playerPermissionLevel !== PlayerPermissionLevel.Operator) {
@@ -40,7 +40,7 @@ async function form(player: Player): Promise<void> {
 	const selectedType: GameType | undefined = gameTypes[resp.selection];
 	if (selectedType !== undefined) {
 		system.run(() => {
-			showFormGameType(player, selectedType);
+			uiGameType(player, selectedType);
 		});
 	}
 }
@@ -66,7 +66,7 @@ function container(player: Player): void {
 	ui.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
 		const selectedType = gameTypes[event.slot];
 		if (selectedType !== undefined) {
-			showFormGameType(player, selectedType);
+			uiGameType(player, selectedType);
 		}
 	};
 	ui.open(
