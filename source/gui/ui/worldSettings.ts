@@ -6,7 +6,6 @@ import {
 	system,
 } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
-import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { dummyGameTypeInfo, GameType, getGameTypeInfo } from "../../games/gameTypes";
 import {
 	ContainerUi,
@@ -57,7 +56,7 @@ function container(player: Player): void {
 			}
 			const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
 			const playerCount = Game.playerCountByType(type);
-			const item = new ItemStack(info.iconItemType ?? MinecraftItemTypes.Barrier);
+			const item = new ItemStack(info.iconItemType);
 			item.nameTag = `§r§3${info.displayName}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
 			item.setLore(["", "§r§7Click to view Settings!"]);
 			item.lockMode = ItemLockMode.inventory;

@@ -18,7 +18,7 @@ export type GameType = (typeof GameType)[keyof typeof GameType];
 export interface GameTypeInfo {
 	displayName: string;
 	icon: string;
-	iconItemType?: string;
+	iconItemType: string;
 	isPublic: boolean; // if false, should only be displayed to operators
 	mapVote?: (player: Player, game: Game) => void;
 	modeVote?: (player: Player, game: Game) => void;
@@ -85,6 +85,7 @@ export function dummyGameTypeInfo(type: string): GameTypeInfo {
 	return {
 		displayName: type,
 		icon: "unknown",
+		iconItemType: MinecraftItemTypes.Barrier,
 		isPublic: false,
 		queue(player: Player): GameJoinResult {
 			player.sendMessage(`§cUnable to join "${type}"`);

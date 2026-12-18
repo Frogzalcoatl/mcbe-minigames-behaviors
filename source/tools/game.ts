@@ -38,6 +38,25 @@ export function gameStateToString(state: GameState): string {
 	}
 }
 
+export function gameStateFormatted(state: GameState): string {
+	switch (state) {
+		case GameState.Inactive:
+			return "§cInactive";
+		case GameState.Open:
+			return "§aOpen";
+		case GameState.Full:
+			return "§cFull";
+		case GameState.Active:
+			return "§eActive";
+		case GameState.Ending:
+			return "§eEnding";
+		case GameState.Resetting:
+			return "§eResetting";
+		default:
+			return "§cUnknown";
+	}
+}
+
 export const GameJoinResult = {
 	Failure: 0,
 	Success: 1,

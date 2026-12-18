@@ -1,17 +1,18 @@
 import { type Player, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { type GameType, gameTypeInfoKeys, getGameTypeInfo } from "../../games/gameTypes";
+import {
+	dummyGameTypeInfo,
+	type GameType,
+	gameTypeInfoKeys,
+	getGameTypeInfo,
+} from "../../games/gameTypes";
 import { Game, gameStateToString } from "../../tools/game";
 import { showFormSafeAction } from "../../tools/utils/showFormSafe";
 import { uiWorldSettings } from "./worldSettings";
 
 export async function showFormGameTypeInstances(player: Player, type: GameType): Promise<void> {
 	const form = new ActionFormData();
-	const info = getGameTypeInfo(type);
-	if (info === undefined) {
-		player.sendMessage(`§cUnable to get info for type ${type}`);
-		return;
-	}
+	const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
 	form.title(`§0${info.displayName}`);
 	form.button("Back");
 	form.divider();
