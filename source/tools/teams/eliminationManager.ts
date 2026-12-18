@@ -1,12 +1,12 @@
 import { type Player, system } from "@minecraft/server";
-import { EventSignal } from "../shared/eventSignal";
-import { getDimensionSafe } from "../shared/getDimensionSafe";
-import { type TeleportLocation, teleportLocation } from "../shared/locations";
+import { EventSignal } from "../utils/eventSignal";
+import { getDimensionSafe } from "../utils/getDimensionSafe";
+import { type TeleportLocation, teleportLocation } from "../utils/locations";
 import {
 	PlayerManager,
 	type PlayerManagerDisconnectEvent,
 	type ReadonlyPlayerManager,
-} from "../shared/playerManager";
+} from "../utils/playerManager";
 import type { Team } from "./team";
 
 export interface PlayerRespawnTickEvent {

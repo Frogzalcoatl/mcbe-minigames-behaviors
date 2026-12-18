@@ -3,7 +3,7 @@
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
 import type { Vector3 } from "@minecraft/server";
-import type { TeleportLocation } from "../../tools/shared/locations";
+import type { TeleportLocation } from "../../tools/utils/locations";
 import { Duels } from "./duels";
 
 export const DuelsMap = {

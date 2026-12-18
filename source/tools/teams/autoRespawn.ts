@@ -5,7 +5,7 @@ import {
 	world,
 } from "@minecraft/server";
 import type { DeathTimeTracker } from "../deathTimeTracker";
-import { isEntityValid } from "../shared/entityState";
+import { isEntityValid } from "../utils/entityState";
 import { EliminationManager } from "./eliminationManager";
 
 export class EliminationManagerAutoRespawn {

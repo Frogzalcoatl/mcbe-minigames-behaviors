@@ -8,7 +8,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { isEntityValid } from "../../tools/shared/entityState";
+import { isEntityValid } from "../../tools/utils/entityState";
 
 const typeId: string = MinecraftItemTypes.ZombieHorseSpawnEgg;
 const nameTag: string = "§r§dZombie Horse §7(Use)";

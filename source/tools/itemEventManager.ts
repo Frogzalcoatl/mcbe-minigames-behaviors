@@ -8,7 +8,7 @@ import {
 	system,
 	world,
 } from "@minecraft/server";
-import { EventSignal } from "./shared/eventSignal";
+import { EventSignal } from "./utils/eventSignal";
 
 interface ItemUseEntry {
 	callback: (event: ItemUseAfterEvent) => void;

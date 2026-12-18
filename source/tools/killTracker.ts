@@ -8,13 +8,13 @@ import {
 	system,
 	world,
 } from "@minecraft/server";
-import { isEntityValid } from "./shared/entityState";
-import { EventSignal } from "./shared/eventSignal";
+import { isEntityValid } from "./utils/entityState";
+import { EventSignal } from "./utils/eventSignal";
 import {
 	PlayerManager,
 	type PlayerManagerDisconnectEvent,
 	type ReadonlyPlayerManager,
-} from "./shared/playerManager";
+} from "./utils/playerManager";
 
 interface KillTrackerValue {
 	expireTick: number;

@@ -9,7 +9,7 @@ import {
 	kitArmorLockMode,
 	kitInventoryLockMode,
 } from "../../../tools/kitManager";
-import { applyEnchant, setDurability } from "../../../tools/shared/componentUtils";
+import { applyEnchant, setDurability } from "../../../tools/utils/componentUtils";
 
 export function getKitLancer(): Kit {
 	const kit: Kit = {

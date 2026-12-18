@@ -1,13 +1,13 @@
 import { type Entity, Player, world } from "@minecraft/server";
-import { ColorCode } from "../shared/colorCodes";
-import { DyeColorId } from "../shared/dyeColorId";
-import { isEntityValid } from "../shared/entityState";
-import type { TeleportLocation } from "../shared/locations";
+import { ColorCode } from "../utils/colorCodes";
+import { DyeColorId } from "../utils/dyeColorId";
+import { isEntityValid } from "../utils/entityState";
+import type { TeleportLocation } from "../utils/locations";
 import {
 	PlayerManager,
 	type PlayerManagerDisconnectEvent,
 	type ReadonlyPlayerManager,
-} from "../shared/playerManager";
+} from "../utils/playerManager";
 import { type EliminationEvent, EliminationManager } from "./eliminationManager";
 
 export class Team {

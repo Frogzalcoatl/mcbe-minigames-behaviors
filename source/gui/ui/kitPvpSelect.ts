@@ -11,8 +11,8 @@ import {
 } from "../../tools/containerUi";
 import { Game, GameJoinResult } from "../../tools/game";
 import type { Kit } from "../../tools/kitManager";
-import { clearEntityEquippable, clearEntityInventory } from "../../tools/shared/componentUtils";
-import { showFormSafeAction } from "../../tools/shared/showFormSafe";
+import { clearEntityEquippable, clearEntityInventory } from "../../tools/utils/componentUtils";
+import { showFormSafeAction } from "../../tools/utils/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 
 function joinArena(player: Player, arena: KitPvpArena, selectedKit?: Kit): boolean {

@@ -5,7 +5,7 @@ import {
 	system,
 	world,
 } from "@minecraft/server";
-import { EventSignal } from "./shared/eventSignal";
+import { EventSignal } from "./utils/eventSignal";
 
 export interface ChatCooldownRejectEvent {
 	readonly message: string;

@@ -15,8 +15,8 @@ import {
 } from "@minecraft/server";
 import { SimulatedPlayer } from "@minecraft/server-gametest";
 import { MinecraftDimensionTypes } from "@minecraft/vanilla-data";
-import { parseCommandGameMode, registerCommandGameModeEnum } from "../shared/commandGameMode";
-import { getDimensionFromOrigin, getLocationFromOrigin } from "../shared/commandOrigin";
+import { parseCommandGameMode, registerCommandGameModeEnum } from "../utils/commandGameMode";
+import { getDimensionFromOrigin, getLocationFromOrigin } from "../utils/commandOrigin";
 import type { SimulatedPlayerManager } from "./manager";
 
 export function registerSimulatedPlayerCommands(

@@ -15,7 +15,7 @@ import {
 	getDimensionFromOrigin,
 	getLocationFromOrigin,
 	getPlayerFromOrigin,
-} from "../shared/commandOrigin";
+} from "../utils/commandOrigin";
 import type { StructureSchemaManager } from "./manager";
 
 export function registerStructureCommands(

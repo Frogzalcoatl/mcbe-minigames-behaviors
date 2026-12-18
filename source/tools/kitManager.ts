@@ -11,8 +11,8 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
-import { applyEnchant, setDurability } from "./shared/componentUtils";
-import { setEquipmentSafe, setItemSafe } from "./shared/setItemSafe";
+import { applyEnchant, setDurability } from "./utils/componentUtils";
+import { setEquipmentSafe, setItemSafe } from "./utils/setItemSafe";
 
 export type KitInventory = { item: ItemStack; slot: number }[];
 

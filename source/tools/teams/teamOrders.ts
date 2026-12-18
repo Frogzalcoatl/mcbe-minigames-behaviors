@@ -1,5 +1,5 @@
-import { ColorCode } from "../shared/colorCodes";
-import { DyeColorId } from "../shared/dyeColorId";
+import { ColorCode } from "../utils/colorCodes";
+import { DyeColorId } from "../utils/dyeColorId";
 import { Team } from "./team";
 
 interface TeamOrdersValue {

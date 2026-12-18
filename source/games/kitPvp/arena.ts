@@ -11,10 +11,10 @@ import {
 	changeEntityHealth,
 	clearEntityEffects,
 	MAX_EFFECT_DURATION,
-} from "../../tools/shared/componentUtils";
-import { type TeleportLocation, teleportLocation } from "../../tools/shared/locations";
-import type { PlayerManagerDisconnectEvent } from "../../tools/shared/playerManager";
-import { deathMessageFormat } from "../../tools/shared/textFormatting";
+} from "../../tools/utils/componentUtils";
+import { type TeleportLocation, teleportLocation } from "../../tools/utils/locations";
+import type { PlayerManagerDisconnectEvent } from "../../tools/utils/playerManager";
+import { deathMessageFormat } from "../../tools/utils/textFormatting";
 import { GameType, queueGameType, registerGameTypeInfo } from "../gameTypes";
 import { settingsFormResetButtons } from "../settingsPresets";
 

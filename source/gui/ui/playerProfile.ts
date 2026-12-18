@@ -12,7 +12,7 @@ import {
 	type ContainerUiItemSelectEvent,
 } from "../../tools/containerUi";
 import { Game } from "../../tools/game";
-import { showFormSafeAction } from "../../tools/shared/showFormSafe";
+import { showFormSafeAction } from "../../tools/utils/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 import { uiAllProfiles } from "./allProfiles";
 

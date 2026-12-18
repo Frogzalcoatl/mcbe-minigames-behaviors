@@ -15,19 +15,19 @@ import { itemLeaveGame } from "../../items/misc/leaveGame";
 import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/game";
 import type { Kit } from "../../tools/kitManager";
+import { SpectatorManager } from "../../tools/spectatorManager";
 import {
 	clearEntityEffects,
 	clearEntityEquippable,
 	clearEntityInventory,
 	hubEffectHelper,
 	MAX_EFFECT_DURATION,
-} from "../../tools/shared/componentUtils";
-import type { TeleportLocation } from "../../tools/shared/locations";
+} from "../../tools/utils/componentUtils";
+import type { TeleportLocation } from "../../tools/utils/locations";
 import type {
 	PlayerManagerDisconnectEvent,
 	ReadonlyPlayerManager,
-} from "../../tools/shared/playerManager";
-import { SpectatorManager } from "../../tools/spectatorManager";
+} from "../../tools/utils/playerManager";
 import { VotingManager } from "../../tools/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/waitingRoom";
 import { GameType, registerGameTypeInfo, sendToHub } from "../gameTypes";

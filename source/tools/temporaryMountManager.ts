@@ -9,7 +9,7 @@ import {
 	world,
 } from "@minecraft/server";
 import type { MinecraftEntityTypes } from "@minecraft/vanilla-data";
-import { EventSignal } from "./shared/eventSignal";
+import { EventSignal } from "./utils/eventSignal";
 
 /*
 Spawn mounts for a player to be removed after X ticks

@@ -2,7 +2,7 @@ import { type Player, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { type GameType, gameTypeInfoKeys, getGameTypeInfo } from "../../games/gameTypes";
 import { Game, gameStateToString } from "../../tools/game";
-import { showFormSafeAction } from "../../tools/shared/showFormSafe";
+import { showFormSafeAction } from "../../tools/utils/showFormSafe";
 import { uiWorldSettings } from "./worldSettings";
 
 export async function showFormGameTypeInstances(player: Player, type: GameType): Promise<void> {

@@ -9,7 +9,7 @@ import {
 	type PlayerLeaveAfterEvent,
 	world,
 } from "@minecraft/server";
-import { PlayerManager, type ReadonlyPlayerManager } from "./shared/playerManager";
+import { PlayerManager, type ReadonlyPlayerManager } from "./utils/playerManager";
 
 /*
 Maps projectile entities to player ids to remove them when the player disconnects, or at will by

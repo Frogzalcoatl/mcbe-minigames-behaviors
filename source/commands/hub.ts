@@ -10,7 +10,7 @@ import {
 } from "@minecraft/server";
 import { minigames } from "../config";
 import { sendToHub } from "../games/gameTypes";
-import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
+import { getPlayerFromOrigin } from "../tools/utils/commandOrigin";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(

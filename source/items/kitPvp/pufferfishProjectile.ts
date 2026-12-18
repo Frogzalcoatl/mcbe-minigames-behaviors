@@ -16,8 +16,8 @@ import {
 } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { KillTracker } from "../../tools/killTracker";
-import { decrementMainhandItem } from "../../tools/shared/componentUtils";
-import { spreadParticles } from "../../tools/shared/particles";
+import { decrementMainhandItem } from "../../tools/utils/componentUtils";
+import { spreadParticles } from "../../tools/utils/particles";
 
 const typeId: string = MinecraftItemTypes.Pufferfish;
 const nameTag: string = "§r§aPufferfish§7 (Use)";

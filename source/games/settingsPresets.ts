@@ -2,7 +2,7 @@ import { type Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { showFormGameType } from "../gui/ui/gameType";
 import { Game } from "../tools/game";
-import { showFormSafeAction } from "../tools/shared/showFormSafe";
+import { showFormSafeAction } from "../tools/utils/showFormSafe";
 import { type GameType, getGameTypeInfo } from "./gameTypes";
 
 export async function settingsFormResetButtons(viewer: Player, type: GameType): Promise<void> {

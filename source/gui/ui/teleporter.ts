@@ -15,8 +15,8 @@ import {
 	type ContainerUiItemSelectEvent,
 } from "../../tools/containerUi";
 import { Game } from "../../tools/game";
-import { ColorCode } from "../../tools/shared/colorCodes";
-import { showFormSafeAction } from "../../tools/shared/showFormSafe";
+import { ColorCode } from "../../tools/utils/colorCodes";
+import { showFormSafeAction } from "../../tools/utils/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 
 async function form(player: Player): Promise<void> {

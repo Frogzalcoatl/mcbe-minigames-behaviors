@@ -13,7 +13,7 @@ import {
 	type VirtualContainerOptions,
 	world,
 } from "@minecraft/server";
-import { removeItem } from "./shared/componentUtils";
+import { removeItem } from "./utils/componentUtils";
 
 interface NextContainerUiInfo {
 	readonly size: number;

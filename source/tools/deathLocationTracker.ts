@@ -7,7 +7,7 @@ import {
 	type Vector3,
 	world,
 } from "@minecraft/server";
-import { isEntityValid } from "./shared/entityState";
+import { isEntityValid } from "./utils/entityState";
 
 export interface DeathLocation {
 	dimension: Dimension;

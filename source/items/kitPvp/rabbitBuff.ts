@@ -1,7 +1,7 @@
 import { ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { decrementMainhandItem } from "../../tools/shared/componentUtils";
+import { decrementMainhandItem } from "../../tools/utils/componentUtils";
 
 const typeId: string = MinecraftItemTypes.GoldenCarrot;
 const nameTag: string = "§r§eGolden Carrot §7(Use)";

@@ -1,12 +1,12 @@
 /** biome-ignore-all lint/style/useNamingConvention: using enum title casing in an object */
 
 import { type Player, system } from "@minecraft/server";
-import { EventSignal } from "./shared/eventSignal";
+import { EventSignal } from "./utils/eventSignal";
 import {
 	PlayerManager,
 	type PlayerManagerDisconnectEvent,
 	type ReadonlyPlayerManager,
-} from "./shared/playerManager";
+} from "./utils/playerManager";
 
 // biome-ignore assist/source/useSortedKeys: Maintaining order since this is an enum
 export const WaitingRoomState = {

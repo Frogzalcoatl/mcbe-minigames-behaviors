@@ -8,7 +8,7 @@ import {
 } from "@minecraft/server";
 import { minigames } from "../config";
 import { uiAllProfiles } from "../gui/ui/allProfiles";
-import { getPlayerFromOrigin } from "../tools/shared/commandOrigin";
+import { getPlayerFromOrigin } from "../tools/utils/commandOrigin";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(

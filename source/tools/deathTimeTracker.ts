@@ -5,7 +5,7 @@ import {
 	system,
 	world,
 } from "@minecraft/server";
-import { isEntityValid } from "./shared/entityState";
+import { isEntityValid } from "./utils/entityState";
 
 export class DeathTimeTracker {
 	private readonly _deathTimes: Map<string, number>;

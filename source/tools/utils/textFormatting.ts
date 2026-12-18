@@ -1,5 +1,5 @@
 import { EntityDamageCause } from "@minecraft/server";
-import { ColorCode } from "../shared/colorCodes";
+import { ColorCode } from "./colorCodes";
 
 export function formatTimeSeconds(seconds: number): string {
 	seconds = Math.max(0, Math.floor(seconds));

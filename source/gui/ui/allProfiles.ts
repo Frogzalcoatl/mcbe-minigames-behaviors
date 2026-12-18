@@ -14,7 +14,7 @@ import {
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
 } from "../../tools/containerUi";
-import { showFormSafeAction } from "../../tools/shared/showFormSafe";
+import { showFormSafeAction } from "../../tools/utils/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 import { uiPlayerProfile } from "./playerProfile";
 

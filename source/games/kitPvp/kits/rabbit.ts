@@ -13,7 +13,7 @@ import {
 	applyEnchant,
 	giveItemToEntity,
 	setDurability,
-} from "../../../tools/shared/componentUtils";
+} from "../../../tools/utils/componentUtils";
 
 function onKill(kitUser: Entity, _dead?: Entity): void {
 	const rabbitBuff: ItemStack = itemRabbitGoldenCarrot();

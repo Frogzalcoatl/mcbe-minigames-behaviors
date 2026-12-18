@@ -1,7 +1,7 @@
 import { ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { entityLeap } from "../../tools/shared/leap";
+import { entityLeap } from "../../tools/utils/leap";
 
 const typeId: string = MinecraftItemTypes.BreezeRod;
 const nameTag: string = "§r§bBreeze Leap §7(Use)";

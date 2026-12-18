@@ -1,8 +1,8 @@
 import { GameMode, ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
 import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { decrementMainhandItem } from "../../tools/shared/componentUtils";
-import { throwFireballFromEntity } from "../../tools/shared/fireball";
+import { decrementMainhandItem } from "../../tools/utils/componentUtils";
+import { throwFireballFromEntity } from "../../tools/utils/fireball";
 
 const typeId: string = MinecraftItemTypes.FireCharge;
 const nameTag: string = "§rBlaze Fireball";

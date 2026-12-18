@@ -1,5 +1,5 @@
 import type { BlockRaycastHit, Entity, EntityRaycastHit, Vector3 } from "@minecraft/server";
-import { vector3Distance } from "../shared/locations";
+import { vector3Distance } from "./locations";
 
 export function beamFromEntity(
 	entity: Entity,
