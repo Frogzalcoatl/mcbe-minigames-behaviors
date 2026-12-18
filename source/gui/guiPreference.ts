@@ -2,7 +2,7 @@
 /** biome-ignore-all lint/style/useExportsLast: Exported type declared at top and used below */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
-import type { Player } from "@minecraft/server";
+import { InputMode, type Player } from "@minecraft/server";
 
 export const GuiPreference = {
 	Form: 0,
@@ -27,8 +27,14 @@ export function getGuiPreference(player: Player): GuiPreference {
 	const value = player.getDynamicProperty(propertyId);
 	if (value === GuiPreference.Container || value === GuiPreference.Form) {
 		return value;
-	} else {
-		return GuiPreference.Form;
+	}
+	// Set default based on platform
+	switch (player.inputInfo.lastInputModeUsed) {
+		case InputMode.KeyboardAndMouse:
+		case InputMode.GamepadAndMouse:
+			return GuiPreference.Container;
+		default:
+			return GuiPreference.Form;
 	}
 }
 
@@ -44,5 +50,5 @@ export function removeGuiPreference(player: Player): boolean {
 }
 
 export function setGuiPreference(player: Player, preference: GuiPreference | number): void {
-	player.setDynamicProperty(propertyId, preference)
+	player.setDynamicProperty(propertyId, preference);
 }
