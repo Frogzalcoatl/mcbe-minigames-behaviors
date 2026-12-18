@@ -1,7 +1,19 @@
-import { type Player, system } from "@minecraft/server";
+import {
+	ItemLockMode,
+	type Player,
+	system,
+	type VirtualContainerCloseAfterEvent,
+} from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
+import { gameTypeItemIcon } from "../../games/gameTypes";
+import {
+	ContainerUi,
+	type ContainerUiBeforeOpenEvent,
+	type ContainerUiItemSelectEvent,
+} from "../../tools/containerUi";
 import { Game } from "../../tools/game";
 import { showFormSafeAction } from "../../tools/shared/showFormSafe";
+import { GuiPreference, getGuiPreference } from "../guiPreference";
 import { uiAllProfiles } from "./allProfiles";
 
 async function form(
@@ -11,7 +23,7 @@ async function form(
 ): Promise<void> {
 	const form = new ActionFormData();
 	form.title(`§0${playerToView.name}`);
-	let game: Game | undefined = Game.findPlayer(playerToView.id);
+	let game = Game.findPlayer(playerToView.id);
 	let currentButtonIndex = 0;
 	let joinButtonIndex: number | undefined;
 	if (viewer.id !== playerToView.id && game !== undefined) {
@@ -26,7 +38,7 @@ async function form(
 	if (resp.selection === undefined) {
 		if (allProfilesOnCancel) {
 			system.run(() => {
-				uiAllProfiles(viewer);
+				uiAllProfiles(viewer, false);
 			});
 		}
 	} else if (resp.selection === joinButtonIndex) {
@@ -37,8 +49,51 @@ async function form(
 	}
 }
 
+function container(viewer: Player, playerToView: Player, allProfilesOnCancel: boolean): void {
+	const ui = new ContainerUi();
+	const containerSize = 27;
+	let joinSlot: number | undefined;
+	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
+		const game = Game.findPlayer(playerToView.id);
+		if (viewer.id !== playerToView.id && game !== undefined) {
+			const joinItem = gameTypeItemIcon(game.type);
+			joinItem.nameTag = `§r§ePlaying: §3${game.id} §7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
+			joinItem.setLore(["", "§r§aClick to join!"]);
+			joinItem.lockMode = ItemLockMode.inventory;
+			joinSlot = Math.floor(containerSize / 2);
+			event.container.setItem(joinSlot, joinItem);
+		}
+	};
+	ui.onClose = function onClose(event: VirtualContainerCloseAfterEvent): void {
+		if (allProfilesOnCancel && event.player.isValid) {
+			uiAllProfiles(viewer, false);
+		}
+	};
+	ui.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
+		if (joinSlot !== undefined && event.slot === joinSlot) {
+			ui.onClose = null;
+			event.virtualContainer.close(event.player);
+			const game = Game.findPlayer(playerToView.id);
+			if (game !== undefined) {
+				game.join(viewer);
+			}
+		}
+	};
+	ui.open(viewer, containerSize, playerToView.name);
+}
+
 export function uiPlayerProfile(
 	viewer: Player,
 	playerToView: Player,
 	allProfilesOnCancel: boolean,
-): void {}
+): void {
+	if (!allProfilesOnCancel) {
+		viewer.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
+	}
+	const preference = getGuiPreference(viewer);
+	if (preference === GuiPreference.Container) {
+		container(viewer, playerToView, allProfilesOnCancel);
+	} else {
+		form(viewer, playerToView, allProfilesOnCancel);
+	}
+}

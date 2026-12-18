@@ -1,0 +1,27 @@
+import {
+	ItemLockMode,
+	ItemStack,
+	type ItemUseAfterEvent,
+	type PlayerSwingStartAfterEvent,
+} from "@minecraft/server";
+import { MinecraftItemTypes } from "@minecraft/vanilla-data";
+import { minigames } from "../../config";
+import { uiAllProfiles } from "../../gui/ui/allProfiles";
+
+const typeId: string = MinecraftItemTypes.Book;
+const nameTag: string = "§r§3Profiles §7(Use)";
+
+minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
+	uiAllProfiles(event.source);
+});
+
+minigames.items.registerItemSwing(typeId, nameTag, (event: PlayerSwingStartAfterEvent): void => {
+	uiAllProfiles(event.player);
+});
+
+export function itemProfiles(): ItemStack {
+	const item = new ItemStack(typeId);
+	item.nameTag = nameTag;
+	item.lockMode = ItemLockMode.inventory;
+	return item;
+}
