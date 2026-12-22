@@ -119,6 +119,17 @@ export class ContainerUi {
 		}
 	}
 
+	public getViewer(player: Player): ContainerUiViewer | undefined {
+		if (!this._viewerIds.has(player.id)) {
+			return undefined;
+		}
+		const uiInfo = ContainerUi._currentPlayerUi.get(player.id);
+		if (uiInfo === undefined) {
+			return undefined;
+		}
+		return { player: player, container: uiInfo.virtualContainer };
+	}
+
 	public getViewers(): ContainerUiViewer[] {
 		const players: ContainerUiViewer[] = [];
 		for (const playerId of this._viewerIds) {
@@ -133,6 +144,20 @@ export class ContainerUi {
 			players.push({ player: player, container: uiInfo.virtualContainer });
 		}
 		return players;
+	}
+
+	public closeAll(): void {
+		for (const playerId of this._viewerIds) {
+			const player = world.getEntity(playerId);
+			if (player instanceof Player === false) {
+				continue;
+			}
+			const uiInfo = ContainerUi._currentPlayerUi.get(player.id);
+			if (uiInfo === undefined) {
+				continue;
+			}
+			uiInfo.virtualContainer.close(player);
+		}
 	}
 
 	private static _isInitialized = false;
