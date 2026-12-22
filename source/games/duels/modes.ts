@@ -1,8 +1,26 @@
 /** biome-ignore-all lint/style/useNamingConvention: enum style */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
+import { MinecraftItemTypes } from "@minecraft/vanilla-data";
+import type { VotingManagerValue } from "../../tools/votingManager";
+
 export const DuelsMode = {
 	Normal: 1,
 	Bow: 2,
 } as const;
 export type DuelsMode = (typeof DuelsMode)[keyof typeof DuelsMode];
+
+export const duelsModeVoteValues: VotingManagerValue<DuelsMode>[] = [
+	{
+		displayName: "Normal",
+		iconForm: "idk yet",
+		iconItemType: MinecraftItemTypes.IronChestplate,
+		value: DuelsMode.Normal,
+	},
+	{
+		displayName: "Bow",
+		iconForm: "idk yet",
+		iconItemType: MinecraftItemTypes.Bow,
+		value: DuelsMode.Normal,
+	},
+];

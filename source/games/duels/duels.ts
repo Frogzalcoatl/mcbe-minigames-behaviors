@@ -11,7 +11,10 @@ import {
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
+import { GuiPreference, getGuiPreference } from "../../gui/guiPreference";
 import { itemLeaveGame } from "../../items/misc/leaveGame";
+import { itemMapVote } from "../../items/misc/mapVote";
+import { itemModeVote } from "../../items/misc/modeVote";
 import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/game";
 import type { Kit } from "../../tools/kitManager";
@@ -28,19 +31,43 @@ import type {
 	PlayerManagerDisconnectEvent,
 	ReadonlyPlayerManager,
 } from "../../tools/utils/playerManager";
-import { VotingManager } from "../../tools/votingManager";
+import { VotingManager, type VotingManagerEvent } from "../../tools/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/waitingRoom";
 import { GameType, registerGameTypeInfo, sendToHub } from "../gameTypes";
 import { queueWithPlayersWaiting } from "../queuePresets";
 import { settingsTemplateReset } from "../settingsPresets";
 import type { DuelsMap, DuelsMapInfo } from "./maps";
-import { DuelsMode } from "./modes";
+import { DuelsMode, duelsModeVoteValues } from "./modes";
 
 registerGameTypeInfo(GameType.Duels, {
 	displayName: "Duels",
 	icon: "textures/items/iron_sword.png",
 	iconItemType: MinecraftItemTypes.IronSword,
 	isPublic: true,
+	mapVote(player: Player, game: Game): void {
+		if (game instanceof Duels === false) {
+			return;
+		}
+		player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
+		const preference = getGuiPreference(player);
+		if (preference === GuiPreference.Container) {
+			game.mapVote.openContainerUi(player);
+		} else {
+			game.mapVote.openForm(player);
+		}
+	},
+	modeVote(player: Player, game: Game): void {
+		if (game instanceof Duels === false) {
+			return;
+		}
+		player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
+		const preference = getGuiPreference(player);
+		if (preference === GuiPreference.Container) {
+			game.modeVote.openContainerUi(player);
+		} else {
+			game.modeVote.openForm(player);
+		}
+	},
 	queue: queueWithPlayersWaiting,
 	async settingsUi(viewer: Player): Promise<void> {
 		settingsTemplateReset(viewer, GameType.Duels);
@@ -59,8 +86,18 @@ export class Duels extends Game {
 		super(id, GameType.Duels, minigames.dimensions.register(id));
 		this.map = Duels.maps[map];
 		this.mode = DuelsMode.Normal;
-		this.mapVote = new VotingManager();
-		this.modeVote = new VotingManager();
+		this.mapVote = new VotingManager("Map Vote");
+		this.mapVote.onVote.subscribe(function onModeVote(event: VotingManagerEvent<DuelsMap>): void {
+			event.player.sendMessage(`§7Voted for map: §6${event.voteValue?.displayName}`);
+			event.player.playSound("note.pling", { pitch: 2, volume: 0.5 });
+		});
+		this.modeVote = new VotingManager("Mode Vote", duelsModeVoteValues);
+		this.modeVote.onVote.subscribe(function onModeVote(
+			event: VotingManagerEvent<DuelsMode>,
+		): void {
+			event.player.sendMessage(`§7Voted for mode: §6${event.voteValue?.displayName}`);
+			event.player.playSound("note.pling", { pitch: 2, volume: 0.5 });
+		});
 		this._waitingRoom = new WaitingRoom({
 			countdownDurationSeconds: 15,
 			maxPlayers: 2,
@@ -135,6 +172,8 @@ export class Duels extends Game {
 		if (inventory !== undefined) {
 			inventory.container.clearAll();
 			inventory.container.setItem(8, itemLeaveGame());
+			inventory.container.setItem(3, itemModeVote());
+			inventory.container.setItem(5, itemMapVote());
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
 				inventory.container.setItem(0, itemSettings());
 			}
@@ -152,15 +191,22 @@ export class Duels extends Game {
 		this.removePlayer(player);
 		this._spectators.remove(player);
 		this._waitingRoom.leave(player);
+		this.mapVote.removeVote(player);
+		this.modeVote.removeVote(player);
 		this.updateState();
 	}
 
-	protected handleDisconnect = (_event: PlayerManagerDisconnectEvent): void => {};
+	protected handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
+		this.mapVote.removeVote(event.playerId);
+		this.modeVote.removeVote(event.playerId);
+	};
 
 	public shutdown(): void {
 		this.shutdownPlayerManager();
 		this._spectators.shutdown();
 		this._waitingRoom.shutdown();
+		this.modeVote.clearVotes();
+		this.mapVote.clearVotes();
 	}
 
 	public reset(): void {
@@ -171,6 +217,8 @@ export class Duels extends Game {
 			);
 			return;
 		}
+		this._state = GameState.Resetting;
+		this.shutdown();
 		minigames.structures.load(this.map.structure.id, this.map.structure.location, dimension);
 	}
 
