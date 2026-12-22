@@ -10,7 +10,14 @@ const OUTPUT_DIRECTORY_NAME = "_temp_mcpack_directory";
 const PROJECT_ROOT = _resolve(import.meta.dirname, "..");
 const OUTPUT_DIRECTORY_PATH = join(PROJECT_ROOT, OUTPUT_DIRECTORY_NAME);
 
-const SKIP_DIRECTORIES = [".vscode", "node_modules", "source", "tools", OUTPUT_DIRECTORY_NAME];
+const SKIP_DIRECTORIES = [
+	".git",
+	".vscode",
+	"node_modules",
+	"source",
+	"tools",
+	OUTPUT_DIRECTORY_NAME,
+];
 const SKIP_FILES = [
 	".gitignore",
 	".npmrc",
