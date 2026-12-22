@@ -3,6 +3,7 @@ import type { Player } from "@minecraft/server";
 export interface VotingManagerValue<T> {
 	displayName: string;
 	icon?: string;
+	iconItem: string;
 	value: T;
 }
 

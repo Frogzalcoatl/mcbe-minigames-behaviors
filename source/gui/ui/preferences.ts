@@ -1,11 +1,11 @@
-import { type Container, ItemStack, type Player } from "@minecraft/server";
+import { type Container, ItemLockMode, ItemStack, type Player } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi";
+} from "../../tools/containerUi/containerUi";
 import { showFormSafeModal } from "../../tools/utils/showFormSafe";
 import {
 	GuiPreference,
@@ -33,12 +33,13 @@ const guiPreferenceSlot = 13;
 
 function updateContainer(player: Player, container: Container): void {
 	const preference = getGuiPreference(player);
-	const guiPreferenceItem = new ItemStack(
+	const item = new ItemStack(
 		preference === GuiPreference.Container ? MinecraftItemTypes.Chest : MinecraftItemTypes.Paper,
 	);
-	guiPreferenceItem.nameTag = `§rGUI Preference (${guiPreferenceToString(preference)})`;
-	guiPreferenceItem.setLore(["", "§r§7Click to toggle!"]);
-	container.setItem(guiPreferenceSlot, guiPreferenceItem);
+	item.lockMode = ItemLockMode.inventory;
+	item.nameTag = `§rGUI Preference (${guiPreferenceToString(preference)})`;
+	item.setLore(["", "§r§7Click to toggle!"]);
+	container.setItem(guiPreferenceSlot, item);
 }
 
 containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {

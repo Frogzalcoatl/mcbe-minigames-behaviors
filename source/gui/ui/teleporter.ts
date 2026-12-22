@@ -14,7 +14,7 @@ import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi";
+} from "../../tools/containerUi/containerUi";
 import { Game } from "../../tools/game";
 import { ColorCode } from "../../tools/utils/colorCodes";
 import { showFormSafeAction } from "../../tools/utils/showFormSafe";

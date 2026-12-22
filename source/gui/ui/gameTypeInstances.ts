@@ -11,7 +11,7 @@ import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi";
+} from "../../tools/containerUi/containerUi";
 import {
 	Game,
 	GameJoinResult,

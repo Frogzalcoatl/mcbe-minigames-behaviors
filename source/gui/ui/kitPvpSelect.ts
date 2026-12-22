@@ -8,7 +8,7 @@ import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi";
+} from "../../tools/containerUi/containerUi";
 import { Game, GameJoinResult } from "../../tools/game";
 import type { Kit } from "../../tools/kitManager";
 import { clearEntityEquippable, clearEntityInventory } from "../../tools/utils/componentUtils";
