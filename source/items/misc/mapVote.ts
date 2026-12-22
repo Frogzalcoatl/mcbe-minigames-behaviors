@@ -10,8 +10,8 @@ import { minigames } from "../../config";
 import { getGameTypeInfo } from "../../games/gameTypes";
 import { Game } from "../../tools/game";
 
-const typeId: string = MinecraftItemTypes.Diamond;
-const nameTag = "§r§bMap Vote";
+const typeId: string = MinecraftItemTypes.Emerald;
+const nameTag = "§r§aMap Vote";
 
 function form(player: Player): void {
 	const currentGame = Game.findPlayer(player.id);
@@ -35,7 +35,7 @@ minigames.items.registerItemSwing(typeId, nameTag, (event: PlayerSwingStartAfter
 	form(event.player);
 });
 
-export function itemModeVote(): ItemStack {
+export function itemMapVote(): ItemStack {
 	const item = new ItemStack(typeId);
 	item.nameTag = nameTag;
 	item.lockMode = ItemLockMode.inventory;
