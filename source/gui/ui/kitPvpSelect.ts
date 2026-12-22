@@ -48,9 +48,9 @@ function container(player: Player, arena: KitPvpArena, kits: readonly Kit[]): vo
 	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
 		for (let i = 0; i < kits.length; i++) {
 			const item = new ItemStack(kits[i]?.iconItemType ?? MinecraftItemTypes.DiamondSword);
+			item.lockMode = ItemLockMode.inventory;
 			item.nameTag = `§r${kits[i]?.name ?? "Unknown Kit"}`;
 			item.setLore(["", "§r§7Click to Select!"]);
-			item.lockMode = ItemLockMode.inventory;
 			event.container.setItem(i + startingSlot, item);
 		}
 	};

@@ -57,9 +57,9 @@ function container(player: Player): void {
 			const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
 			const playerCount = Game.playerCountByType(type);
 			const item = new ItemStack(info.iconItemType);
+			item.lockMode = ItemLockMode.inventory;
 			item.nameTag = `§r§3${info.displayName}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
 			item.setLore(["", "§r§7Click to view Settings!"]);
-			item.lockMode = ItemLockMode.inventory;
 			event.container.setItem(i, item);
 		}
 	};

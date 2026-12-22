@@ -55,14 +55,15 @@ function container(viewer: Player, playerToView: Player, allProfilesOnCancel: bo
 	let joinSlot: number | undefined;
 	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
 		const game = Game.findPlayer(playerToView.id);
-		if (viewer.id !== playerToView.id && game !== undefined) {
-			const joinItem = gameTypeItemIcon(game.type);
-			joinItem.nameTag = `§r§dPlaying: §3${game.id} §7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
-			joinItem.setLore(["", "§r§aClick to join!"]);
-			joinItem.lockMode = ItemLockMode.inventory;
-			joinSlot = Math.floor(containerSize / 2);
-			event.container.setItem(joinSlot, joinItem);
+		if (game === undefined || viewer.id === playerToView.id) {
+			return;
 		}
+		const joinItem = gameTypeItemIcon(game.type);
+		joinItem.lockMode = ItemLockMode.inventory;
+		joinItem.nameTag = `§r§dPlaying: §3${game.id} §7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
+		joinItem.setLore(["", "§r§aClick to join!"]);
+		joinSlot = Math.floor(containerSize / 2);
+		event.container.setItem(joinSlot, joinItem);
 	};
 	ui.onClose = function onClose(event: VirtualContainerCloseAfterEvent): void {
 		if (allProfilesOnCancel && event.player.isValid) {

@@ -55,9 +55,9 @@ const gameTypeSlots = new Map<number, GameType>([
 
 containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
 	const instancesItem = new ItemStack(MinecraftItemTypes.Paper);
+	instancesItem.lockMode = ItemLockMode.inventory;
 	instancesItem.nameTag = "§r§aView Instances";
 	instancesItem.setLore(["", "§r§7Click to View!"]);
-	instancesItem.lockMode = ItemLockMode.inventory;
 	for (const [slot, gameType] of gameTypeSlots) {
 		const item = gameTypeItemIcon(gameType, ColorCode.DarkAqua);
 		const playerCount = Game.playerCountByType(gameType);
