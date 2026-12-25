@@ -43,11 +43,11 @@ export interface WaitingRoomLeaveEvent {
 export interface WaitingRoomConfig {
 	countdownDurationSeconds: number;
 	maxPlayers: number;
-	playersToStartCountdown: number;
+	minPlayers: number;
 }
 
 export class WaitingRoom {
-	public playersToStartCountdown: number;
+	public minPlayers: number;
 
 	public maxPlayers: number;
 
@@ -76,7 +76,7 @@ export class WaitingRoom {
 	private _state: WaitingRoomState;
 
 	public constructor(config: WaitingRoomConfig) {
-		this.playersToStartCountdown = config.playersToStartCountdown;
+		this.minPlayers = config.minPlayers;
 		this.maxPlayers = config.maxPlayers;
 		this.countdownDurationSeconds = config.countdownDurationSeconds;
 		this.secondsRemaining = config.countdownDurationSeconds;
@@ -148,7 +148,7 @@ export class WaitingRoom {
 
 	private waitingTick = (): void => {
 		this.updateFullState();
-		if (this._players.size >= this.playersToStartCountdown) {
+		if (this._players.size >= this.minPlayers) {
 			this.stopWaitingTick();
 			this.startCountdownTick();
 		} else {
@@ -158,7 +158,7 @@ export class WaitingRoom {
 
 	private countdownTick = (): void => {
 		this.updateFullState();
-		if (this._players.size < this.playersToStartCountdown) {
+		if (this._players.size < this.minPlayers) {
 			this.secondsRemaining = this.countdownDurationSeconds;
 			this.stopCountdownTick();
 			this.onCountdownCancelled.triggerEvent(this);

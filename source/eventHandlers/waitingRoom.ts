@@ -7,7 +7,7 @@ import type {
 
 function onWaitingTick(room: WaitingRoom): void {
 	const players: Player[] = room.players.getAll();
-	const playersNeeded: number = room.playersToStartCountdown - players.length;
+	const playersNeeded: number = room.minPlayers - players.length;
 	const actionbar: string = `§cWaiting for ${playersNeeded} more player${playersNeeded !== 1 ? "s" : ""}...`;
 	for (const p of players) {
 		p.onScreenDisplay.setActionBar(actionbar);
@@ -47,7 +47,7 @@ function onPlayerLeave(event: WaitingRoomLeaveEvent): void {
 
 function onCountdownCancelled(room: WaitingRoom): void {
 	const players: Player[] = room.players.getAll();
-	const playersNeeded: number = room.playersToStartCountdown - players.length;
+	const playersNeeded: number = room.minPlayers - players.length;
 	const message: string = `§cCountdown canceled! Waiting for ${playersNeeded} more player${playersNeeded !== 1 ? "s" : ""}...`;
 	const actionbar: string = "§cCancelled!";
 	const sound: string = "note.bass";
