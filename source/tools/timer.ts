@@ -77,9 +77,12 @@ export class Timer {
 	}
 
 	public set intervalTicks(val: number) {
+		const shouldStart = this._intervalId !== null;
 		this.pause();
 		this._intervalTicks = val;
-		this.start();
+		if (shouldStart) {
+			this.start();
+		}
 	}
 
 	public get timestampTicks(): number {
