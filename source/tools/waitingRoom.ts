@@ -172,6 +172,7 @@ export class WaitingRoom {
 			this.stopCountdownTick();
 			this._state = WaitingRoomState.Closed;
 			this.onCountdownComplete.triggerEvent(this);
+			this.reset();
 			return;
 		}
 		this.onCountdownTick.triggerEvent(this);
