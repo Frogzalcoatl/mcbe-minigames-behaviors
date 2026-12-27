@@ -56,8 +56,9 @@ export class VotingManager<T> {
 
 	public set values(values: VotingManagerValue<T>[]) {
 		this._containerUi.closeAll();
-		this.clearVotes();
+		this._votes.clear();
 		this._values = values;
+		this.updateContainerUiItems();
 		this._containerUiSize = Math.min(54, Math.max(9, Math.ceil(this._values.length / 9) * 9));
 	}
 
