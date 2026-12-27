@@ -1,7 +1,6 @@
 import {
 	EntityComponentTypes,
 	type EntityInventoryComponent,
-	GameMode,
 	type Player,
 	PlayerPermissionLevel,
 	type Vector3,
@@ -14,7 +13,7 @@ import { itemProfiles } from "../../items/misc/profiles";
 import { itemTeleporter } from "../../items/misc/teleporter";
 import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult } from "../../tools/game";
-import { clearEntityEquippable, hubEffectHelper } from "../../tools/utils/componentUtils";
+import { spawnSetupForHub } from "../../tools/utils/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/utils/locations";
 import { GameType, registerGameTypeInfo } from "../misc/gameTypes";
 import { queueRandomFromDiffGameType } from "../misc/queuePresets";
@@ -46,14 +45,11 @@ export class MainHub extends Game {
 			return GameJoinResult.Failure;
 		}
 		this.addPlayer(player);
-		player.setGameMode(GameMode.Adventure);
-		hubEffectHelper(player);
-		clearEntityEquippable(player);
+		spawnSetupForHub(player);
 		const inventory: EntityInventoryComponent | undefined = player.getComponent(
 			EntityComponentTypes.Inventory,
 		);
 		if (inventory !== undefined) {
-			inventory.container.clearAll();
 			inventory.container.setItem(2, itemPreferences());
 			inventory.container.setItem(4, itemTeleporter());
 			inventory.container.setItem(6, itemProfiles());

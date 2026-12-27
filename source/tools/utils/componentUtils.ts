@@ -14,6 +14,7 @@ import {
 	type EntityRideableComponent,
 	type EntityRidingComponent,
 	EquipmentSlot,
+	GameMode,
 	ItemComponentTypes,
 	type ItemDurabilityComponent,
 	type ItemEnchantableComponent,
@@ -208,15 +209,22 @@ export function changeEntityHealth(entity: Entity, by: number): void {
 	}
 }
 
-// Resets health to max and applies saturation/weakness
-export function hubEffectHelper(player: Player): void {
-	player.extinguishFire();
-	clearEntityEffects(player);
-	player.addEffect(MinecraftEffectTypes.Saturation, MAX_EFFECT_DURATION, {
+// Sets up player to join hub (weakness, adventure mode, clear items, etc)
+export function spawnSetupForHub(player: Player): void {
+	spawnSetupForPvp(player);
+	clearEntityInventory(player);
+	clearEntityEquippable(player);
+	player.addEffect(MinecraftEffectTypes.Weakness, MAX_EFFECT_DURATION, {
 		amplifier: 255,
 		showParticles: false,
 	});
-	player.addEffect(MinecraftEffectTypes.Weakness, MAX_EFFECT_DURATION, {
+	player.setGameMode(GameMode.Adventure);
+}
+
+export function spawnSetupForPvp(player: Player): void {
+	player.extinguishFire();
+	clearEntityEffects(player);
+	player.addEffect(MinecraftEffectTypes.Saturation, MAX_EFFECT_DURATION, {
 		amplifier: 255,
 		showParticles: false,
 	});

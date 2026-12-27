@@ -1,7 +1,6 @@
 import {
 	type DimensionLocation,
 	EntityComponentTypes,
-	GameMode,
 	type Player,
 	PlayerPermissionLevel,
 	world,
@@ -14,7 +13,7 @@ import { itemTeleporter } from "../../items/misc/teleporter";
 import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult } from "../../tools/game";
 import type { Kit } from "../../tools/kitManager";
-import { clearEntityEquippable, hubEffectHelper } from "../../tools/utils/componentUtils";
+import { spawnSetupForHub } from "../../tools/utils/componentUtils";
 import { GameType, registerGameTypeInfo } from "../misc/gameTypes";
 import { queueRandomFromDiffGameType } from "../misc/queuePresets";
 import { settingsTemplateReset } from "../misc/settingsPresets";
@@ -47,12 +46,9 @@ export class KitPvpHub extends Game {
 			return GameJoinResult.Failure;
 		}
 		this.addPlayer(player);
-		player.setGameMode(GameMode.Adventure);
-		hubEffectHelper(player);
-		clearEntityEquippable(player);
+		spawnSetupForHub(player);
 		const inventory = player.getComponent(EntityComponentTypes.Inventory);
 		if (inventory !== undefined) {
-			inventory.container.clearAll();
 			inventory.container.setItem(2, itemPreferences());
 			inventory.container.setItem(4, itemTeleporter());
 			inventory.container.setItem(6, itemKitPvpSelect());
@@ -60,7 +56,7 @@ export class KitPvpHub extends Game {
 				inventory.container.setItem(0, itemSettings());
 			}
 		}
-		const spawn: DimensionLocation = { dimension: dimension, x: 0, y: 0, z: 0 };
+		const spawn: DimensionLocation = { dimension: dimension, x: 0.5, y: 0, z: 0.5 };
 		player.setSpawnPoint(spawn);
 		player.teleport(spawn, { dimension: dimension });
 		return GameJoinResult.Success;

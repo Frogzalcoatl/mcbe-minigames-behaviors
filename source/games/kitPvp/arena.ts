@@ -1,5 +1,5 @@
-import { EntityComponentTypes, GameMode, Player, world } from "@minecraft/server";
-import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
+import { GameMode, Player, world } from "@minecraft/server";
+import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { Game, GameJoinResult } from "../../tools/game";
 import {
@@ -7,14 +7,10 @@ import {
 	type KillTrackerDeathEvent,
 	type KillTrackerRespawnEvent,
 } from "../../tools/killTracker";
-import {
-	changeEntityHealth,
-	clearEntityEffects,
-	MAX_EFFECT_DURATION,
-} from "../../tools/utils/componentUtils";
+import { changeEntityHealth, spawnSetupForPvp } from "../../tools/utils/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/utils/locations";
 import { deathMessageFromEvent } from "../../tools/utils/textFormatting";
-import { GameType, queueGameType, registerGameTypeInfo } from "../misc/gameTypes";
+import { GameType, queueGameType, registerGameTypeInfo, sendToHub } from "../misc/gameTypes";
 import { settingsTemplateReset } from "../misc/settingsPresets";
 
 registerGameTypeInfo(GameType.KitPvpArena, {
@@ -68,15 +64,18 @@ export class KitPvpArena extends Game {
 			player.sendMessage(`§4Unable to join: §cInvalid dimension ID "${this.dimensionId}"`);
 			return GameJoinResult.Failure;
 		}
+
 		const currentGame = Game.findPlayer(player.id);
 		if (currentGame === undefined || currentGame.type !== GameType.KitPvpHub) {
 			// Should only be able to join arena from the kit pvp hub
-			return queueGameType(GameType.KitPvpHub, player);
+			sendToHub(player);
+			return GameJoinResult.Failure;
 		}
-		const randomIndex = Math.floor(Math.random() * this.spawnPoints.length);
+
+		const randomSpawnIndex = Math.floor(Math.random() * this.spawnPoints.length);
 		let spawnPoint: TeleportLocation | undefined;
 		for (let i = 0; i < this.spawnPoints.length; i++) {
-			const current = this.spawnPoints[(i + randomIndex) % this.spawnPoints.length];
+			const current = this.spawnPoints[(i + randomSpawnIndex) % this.spawnPoints.length];
 			if (current !== undefined) {
 				spawnPoint = current;
 				break;
@@ -84,26 +83,19 @@ export class KitPvpArena extends Game {
 		}
 		if (spawnPoint === undefined) {
 			player.sendMessage("§cNo valid spawn points in arena");
-			queueGameType(GameType.KitPvpHub, player);
+			sendToHub(player);
 			return GameJoinResult.Failure;
 		}
+
 		this.addPlayer(player);
 		this.killTracker.addPlayer(player);
+		spawnSetupForPvp(player);
 		player.setGameMode(GameMode.Adventure);
-		const health = player.getComponent(EntityComponentTypes.Health);
-		clearEntityEffects(player);
-		if (health !== undefined) {
-			health.resetToMaxValue();
-		}
-		player.addEffect(MinecraftEffectTypes.Saturation, MAX_EFFECT_DURATION, {
-			amplifier: 255,
-			showParticles: false,
-		});
 		player.setSpawnPoint({
 			dimension: dimension,
-			x: 0,
+			x: 0.5,
 			y: 0,
-			z: 0,
+			z: 0.5,
 		});
 		teleportLocation(player, spawnPoint, dimension);
 		return GameJoinResult.Success;
@@ -125,6 +117,9 @@ export class KitPvpArena extends Game {
 	}
 
 	public reset(): void {
+		for (const p of this.players.getAll()) {
+			sendToHub(p);
+		}
 		this.clearPlayers();
 		this.killTracker.clearPlayers();
 		const dimension = this.dimension;
