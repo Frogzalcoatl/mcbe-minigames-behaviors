@@ -285,7 +285,7 @@ export class Duels extends Game {
 		const dimension = this.dimension;
 		if (dimension === undefined) {
 			for (const p of players) {
-				p.sendMessage(`§cUnable to start game: Dimension ID $this.dimensionIdis invalid`);
+				p.sendMessage(`§cUnable to start game: Dimension ID ${this.dimensionId} is invalid`);
 				sendToHub(p);
 			}
 			return;
