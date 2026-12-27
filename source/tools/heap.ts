@@ -1,5 +1,5 @@
 export type HeapCompareFunc<T> = (a: T, b: T) => number;
-// Return negative number if a has higher priotiry than b
+// Return negative number if a has higher priority than b
 // Min-Heap: (a, b) => a - b
 // Max-Heap: (a, b) => b - a
 
