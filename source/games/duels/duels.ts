@@ -157,7 +157,7 @@ export class Duels extends Game {
 	public join(player: Player): GameJoinResult {
 		const canJoinResult = this.canJoin(player);
 		if (canJoinResult === GameJoinResult.Failure) {
-			player.sendMessage(`§cUnable to join (Game ${gameStateToString(canJoinResult)})`);
+			player.sendMessage(`§cUnable to join (Game ${gameStateToString(this._state)})`);
 			return GameJoinResult.Failure;
 		}
 
@@ -336,6 +336,8 @@ export class Duels extends Game {
 		}
 
 		this._timer.start();
+		this._state = GameState.Active;
+		this._spectators.init();
 
 		system.runTimeout(() => {
 			// Playing sound at spawnPoint.pos did not work
