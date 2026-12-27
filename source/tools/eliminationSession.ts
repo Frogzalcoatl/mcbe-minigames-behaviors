@@ -1,0 +1,93 @@
+import { type Player, system } from "@minecraft/server";
+import { KillTracker, type KillTrackerDeathEvent } from "./killTracker";
+import type { TaskGroup } from "./taskGroup";
+import { EventSignal } from "./utils/eventSignal";
+import type { ReadonlyPlayerManager } from "./utils/playerManager";
+
+export interface EliminationSessionPlacement {
+	eliminationTimestamp: number;
+	playerId: string;
+	playerName: string;
+}
+
+export interface EliminationSessionEndEvent {
+	placements: EliminationSessionPlacement[];
+	winners: Player[];
+}
+
+export class EliminationSession {
+	public taskGroup: TaskGroup;
+	public readonly onMatchEnd: EventSignal<EliminationSessionEndEvent>;
+	public readonly killTracker: KillTracker;
+	private readonly _placements: EliminationSessionPlacement[]; // index 0 = last place
+	private _endGameTriggered: boolean;
+
+	public constructor(taskGroup: TaskGroup) {
+		this.taskGroup = taskGroup;
+		this.onMatchEnd = new EventSignal();
+		this.killTracker = new KillTracker(140);
+		this.killTracker.onDeath.subscribe(this.onDeath);
+		this._placements = [];
+		this._endGameTriggered = false;
+	}
+
+	public get players(): ReadonlyPlayerManager {
+		return this.killTracker.players;
+	}
+
+	public init(): void {
+		this.killTracker.init();
+	}
+
+	public shutdown(): void {
+		this.killTracker.shutdown();
+		this._placements.length = 0;
+	}
+
+	public addPlayer(player: Player): void {
+		this.killTracker.addPlayer(player);
+	}
+
+	public removePlayer(playerId: string, playerName: string, shouldEliminate = false): boolean {
+		if (!this.killTracker.removePlayer(playerId)) {
+			return false;
+		}
+		if (shouldEliminate) {
+			this.eliminate(playerId, playerName);
+		}
+		return true;
+	}
+
+	private eliminate(playerId: string, playerName: string): void {
+		if (!this.killTracker.removePlayer(playerId)) {
+			return;
+		}
+		this._placements.push({
+			eliminationTimestamp: system.currentTick,
+			playerId: playerId,
+			playerName: playerName,
+		});
+		if (!this._endGameTriggered && this.killTracker.players.size <= 1) {
+			this._endGameTriggered = true;
+			this.taskGroup.timeout(this.endGame, 1); // Delay in case other players died on same tick
+		}
+	}
+
+	public endGame(): void {
+		this._endGameTriggered = false;
+		const alivePlayers = this.killTracker.players.getAll();
+		for (const player of alivePlayers) {
+			this._placements.push({
+				eliminationTimestamp: system.currentTick,
+				playerId: player.id,
+				playerName: player.name,
+			});
+		}
+		this.onMatchEnd.triggerEvent({ placements: this._placements, winners: alivePlayers });
+		this._placements.length = 0;
+	}
+
+	private onDeath = (event: KillTrackerDeathEvent): void => {
+		this.eliminate(event.deadPlayerId, event.deadPlayerName);
+	};
+}
