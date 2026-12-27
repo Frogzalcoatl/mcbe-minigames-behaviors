@@ -5,8 +5,8 @@ import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import type { VotingManagerValue } from "../../tools/votingManager";
 
 export const DuelsMode = {
-	Normal: 1,
-	Bow: 2,
+	Normal: 0,
+	Bow: 1,
 } as const;
 export type DuelsMode = (typeof DuelsMode)[keyof typeof DuelsMode];
 
