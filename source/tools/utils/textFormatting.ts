@@ -41,13 +41,11 @@ export interface DeathMessageFromEventValue {
 
 export function deathMessageFromEvent(event: KillTrackerDeathEvent): DeathMessageFromEventValue {
 	const deadPlayer = world.getEntity(event.deadPlayerId);
-	const deadPlayerName = deadPlayer?.nameTag ?? event.deadPlayerName;
+	const deadPlayerName =
+		deadPlayer !== undefined ? getEntityName(deadPlayer) : event.deadPlayerName;
 	const killer: Entity | null =
 		event.killerId !== undefined ? (world.getEntity(event.killerId) ?? null) : null;
-	let killerName: string | null = null;
-	if (killer !== null) {
-		killerName = getEntityName(killer);
-	}
+	const killerName = killer !== null ? getEntityName(killer) : null;
 	return {
 		deadPlayer: deadPlayer instanceof Player ? deadPlayer : undefined,
 		deadPlayerName: deadPlayerName,
