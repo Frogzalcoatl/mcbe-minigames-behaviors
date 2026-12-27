@@ -105,6 +105,7 @@ export class WaitingRoom {
 		if (this._players.size === 0) {
 			this.stopCountdownTick();
 			this.stopWaitingTick();
+			this.secondsRemaining = this.countdownDurationSeconds;
 		}
 		this.updateFullState();
 		this.onPlayerLeave.triggerEvent({
@@ -197,6 +198,7 @@ export class WaitingRoom {
 		if (this._players.size === 0) {
 			this.stopCountdownTick();
 			this.stopWaitingTick();
+			this.secondsRemaining = this.countdownDurationSeconds;
 		}
 		this.updateFullState();
 		this.onPlayerLeave.triggerEvent({
