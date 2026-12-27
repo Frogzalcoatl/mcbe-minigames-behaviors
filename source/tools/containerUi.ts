@@ -169,7 +169,6 @@ export class ContainerUi {
 		if (currentUiInfo !== undefined) {
 			currentUiInfo.ui._viewerIds.delete(event.player.id);
 			ContainerUi._currentPlayerUi.delete(event.player.id);
-			currentUiInfo.ui._viewerIds.delete(event.player.id);
 			if (currentUiInfo.ui.onClose !== null) {
 				currentUiInfo.ui.onClose(event);
 			}
@@ -217,7 +216,7 @@ export class ContainerUi {
 				removeItem(inventory.container, event.beforeItemStack, event.beforeItemStack.amount);
 				event.container.setItem(event.slot, event.beforeItemStack);
 			}
-			if (currentUiInfo !== undefined && currentUiInfo.ui.onItemSelection !== null) {
+			if (currentUiInfo.ui.onItemSelection !== null) {
 				currentUiInfo.ui.onItemSelection({
 					item: event.beforeItemStack,
 					player: event.player,
