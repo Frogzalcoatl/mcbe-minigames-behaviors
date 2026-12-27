@@ -53,11 +53,15 @@ export class BoundsTracker {
 
 	public addPlayer(player: Player): void {
 		this._players.add(player);
+		this.init();
 	}
 
 	public removePlayer(player: Player | string): void {
 		this._players.remove(player);
 		this._outsidePlayerIds.delete(typeof player === "string" ? player : player.id);
+		if (this._players.size === 0) {
+			this.shutdown();
+		}
 	}
 
 	public clearPlayers(): void {
@@ -67,9 +71,6 @@ export class BoundsTracker {
 	}
 
 	public init(): void {
-		if (!this._players.isEmpty) {
-			this._players.init();
-		}
 		this._intervalId ??= system.runInterval(this.tick, this._intervalTicks);
 	}
 
