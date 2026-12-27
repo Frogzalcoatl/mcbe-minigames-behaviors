@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: using enum title casing in an object */
 
-import { Player, system } from "@minecraft/server";
+import { type Player, system } from "@minecraft/server";
 import { EventSignal } from "./utils/eventSignal";
 import {
 	PlayerManager,
@@ -191,16 +191,7 @@ export class WaitingRoom {
 		return true;
 	}
 
-	public leave(player: Player | { playerId: string; playerName: string }): void {
-		let playerId: string;
-		let playerName: string;
-		if (player instanceof Player) {
-			playerId = player.id;
-			playerName = player.name;
-		} else {
-			playerId = player.playerId;
-			playerName = player.playerName;
-		}
+	public leave(playerId: string, playerName: string): void {
 		if (!this._players.remove(playerId)) {
 			return;
 		}
