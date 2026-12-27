@@ -43,8 +43,8 @@ export class BoundsTracker {
 		this._intervalTicks = val;
 		if (this._intervalId !== null) {
 			system.clearRun(this._intervalId);
+			this._intervalId = system.runInterval(this.tick, this._intervalTicks);
 		}
-		this._intervalId = system.runInterval(this.tick, this._intervalTicks);
 	}
 
 	public get players(): ReadonlyPlayerManager {
