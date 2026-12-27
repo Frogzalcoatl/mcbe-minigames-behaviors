@@ -1,5 +1,5 @@
 import type { Player } from "@minecraft/server";
-import { Game, GameJoinResult, GameState } from "../tools/game";
+import { Game, GameJoinResult, GameState } from "../../tools/game";
 
 // Queues a random game if player is currently in a different type.
 // If player is in the same game type they simply rejoin their current instance.

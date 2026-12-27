@@ -12,9 +12,7 @@ export function formatTimeSeconds(seconds: number): string {
 	if (hours > 0) {
 		output += `${hours < 10 ? "0" : ""}${hours}:`;
 	}
-	if (remainingMinutes > 0 || hours > 0) {
-		output += `${remainingMinutes < 10 ? "0" : ""}${remainingMinutes}:`;
-	}
+	output += `${remainingMinutes < 10 ? "0" : ""}${remainingMinutes}:`;
 	output += `${remainingSeconds < 10 ? "0" : ""}${remainingSeconds}`;
 	return output;
 }

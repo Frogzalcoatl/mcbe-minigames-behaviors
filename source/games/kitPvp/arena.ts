@@ -16,7 +16,7 @@ import { type TeleportLocation, teleportLocation } from "../../tools/utils/locat
 import type { PlayerManagerDisconnectEvent } from "../../tools/utils/playerManager";
 import { deathMessageFromEvent } from "../../tools/utils/textFormatting";
 import { GameType, queueGameType, registerGameTypeInfo } from "../gameTypes";
-import { settingsTemplateReset } from "../settingsPresets";
+import { settingsTemplateReset } from "../presets/settings";
 
 registerGameTypeInfo(GameType.KitPvpArena, {
 	displayName: "Kit Pvp Arena",

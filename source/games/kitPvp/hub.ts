@@ -17,8 +17,8 @@ import type { Kit } from "../../tools/kitManager";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/utils/componentUtils";
 import type { PlayerManagerDisconnectEvent } from "../../tools/utils/playerManager";
 import { GameType, registerGameTypeInfo } from "../gameTypes";
-import { queueRandomFromDiffGameType } from "../queuePresets";
-import { settingsTemplateReset } from "../settingsPresets";
+import { queueRandomFromDiffGameType } from "../presets/queue";
+import { settingsTemplateReset } from "../presets/settings";
 
 registerGameTypeInfo(GameType.KitPvpHub, {
 	displayName: "Kit Pvp",

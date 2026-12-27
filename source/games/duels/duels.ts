@@ -9,6 +9,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
+import { onVoteDefault } from "../../eventHandlers/votingManager";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
 import { GuiPreference, getGuiPreference } from "../../gui/guiPreference";
 import { itemLeaveGame } from "../../items/misc/leaveGame";
@@ -23,6 +24,7 @@ import {
 } from "../../tools/killTracker";
 import type { Kit } from "../../tools/kitManager";
 import { SpectatorManager } from "../../tools/spectatorManager";
+import { Timer } from "../../tools/timer";
 import {
 	clearEntityEffects,
 	clearEntityEquippable,
@@ -35,11 +37,12 @@ import type {
 	PlayerManagerDisconnectEvent,
 	ReadonlyPlayerManager,
 } from "../../tools/utils/playerManager";
-import { VotingManager, type VotingManagerEvent } from "../../tools/votingManager";
+import { deathMessageFromEvent, formatTimeSeconds } from "../../tools/utils/textFormatting";
+import { VotingManager } from "../../tools/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/waitingRoom";
 import { GameType, registerGameTypeInfo, sendToHub } from "../gameTypes";
-import { queueWithPlayersWaiting } from "../queuePresets";
-import { settingsTemplateReset } from "../settingsPresets";
+import { queueWithPlayersWaiting } from "../presets/queue";
+import { settingsTemplateReset } from "../presets/settings";
 import type { DuelsMap, DuelsMapInfo } from "./maps";
 import { DuelsMode, duelsModeVoteValues } from "./modes";
 
@@ -83,27 +86,23 @@ export class Duels extends Game {
 	public mode: DuelsMode;
 	public readonly mapVote: VotingManager<DuelsMap>;
 	public readonly modeVote: VotingManager<DuelsMode>;
+	private readonly _durationSeconds: number;
 	private readonly _waitingRoom: WaitingRoom;
+	private readonly _timer: Timer;
 	private readonly _spectators: SpectatorManager;
 	private readonly _killTracker: KillTracker;
-	private readonly _placements: { playerId: string; name: string }[];
+	private readonly _placements: { playerId: string; name: string; eliminationTimestamp: number }[];
+	private _endGameTriggered: boolean;
 
-	public constructor(id: string, map: DuelsMap) {
+	public constructor(id: string, map: DuelsMap, durationSeconds = 300) {
 		super(id, GameType.Duels, minigames.dimensions.register(id));
 		this.map = Duels.maps[map];
 		this.mode = DuelsMode.Normal;
 		this.mapVote = new VotingManager("Map Vote");
-		this.mapVote.onVote.subscribe(function onModeVote(event: VotingManagerEvent<DuelsMap>): void {
-			event.player.sendMessage(`§7Voted for map: §6${event.voteValue?.displayName}`);
-			event.player.playSound("note.pling", { pitch: 2, volume: 0.5 });
-		});
+		this.mapVote.onVote.subscribe(onVoteDefault);
 		this.modeVote = new VotingManager("Mode Vote", duelsModeVoteValues);
-		this.modeVote.onVote.subscribe(function onModeVote(
-			event: VotingManagerEvent<DuelsMode>,
-		): void {
-			event.player.sendMessage(`§7Voted for mode: §6${event.voteValue?.displayName}`);
-			event.player.playSound("note.pling", { pitch: 2, volume: 0.5 });
-		});
+		this.modeVote.onVote.subscribe(onVoteDefault);
+		this._durationSeconds = durationSeconds;
 		this._waitingRoom = new WaitingRoom({
 			countdownDurationSeconds: 15,
 			maxPlayers: 2,
@@ -111,6 +110,8 @@ export class Duels extends Game {
 		});
 		defaultWaitingRoomSubscribe(this._waitingRoom);
 		this._waitingRoom.onCountdownComplete.subscribe(this.onCountdownComplete);
+		this._timer = new Timer(20);
+		this._timer.onTick.subscribe(this.timerTick);
 		this._spectators = new SpectatorManager(
 			this.dimensionId,
 			this.map.area.from,
@@ -120,6 +121,7 @@ export class Duels extends Game {
 		this._killTracker.onDeath.subscribe(this.onDeath);
 		this._killTracker.onRespawn.subscribe(this.onRespawn);
 		this._placements = [];
+		this._endGameTriggered = false;
 		this._state = GameState.Open;
 	}
 
@@ -179,7 +181,6 @@ export class Duels extends Game {
 		hubEffectHelper(player);
 		const inventory = player.getComponent(EntityComponentTypes.Inventory);
 		if (inventory !== undefined) {
-			inventory.container.clearAll();
 			inventory.container.setItem(8, itemLeaveGame());
 			inventory.container.setItem(3, itemModeVote());
 			inventory.container.setItem(5, itemMapVote());
@@ -193,13 +194,19 @@ export class Duels extends Game {
 
 		const spawn: TeleportLocation = this.map.spawnPoints.waitingRoom;
 		player.teleport(spawn.pos, { dimension: dimension, facingLocation: spawn.facing });
+		player.setSpawnPoint({
+			dimension: dimension,
+			x: spawn.pos.x,
+			y: spawn.pos.y,
+			z: spawn.pos.z,
+		});
 		return GameJoinResult.Success;
 	}
 
 	public leave(player: Player): void {
 		this.removePlayer(player);
-		this._spectators.remove(player);
 		this._waitingRoom.leave(player);
+		this._spectators.remove(player);
 		this.mapVote.removeVote(player);
 		this.modeVote.removeVote(player);
 		this._killTracker.simulateDeath(player);
@@ -210,18 +217,31 @@ export class Duels extends Game {
 	protected handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
 		this.mapVote.removeVote(event.playerId);
 		this.modeVote.removeVote(event.playerId);
+
+		if (this._state === GameState.Active && !this._killTracker.hasValidHitter(event.playerId)) {
+			this.eliminate(event.playerId, event.playerName);
+			const message = `§7${event.playerName}§r§7 disconnected`;
+			for (const p of this.players.getAll()) {
+				p.sendMessage(message);
+			}
+		}
+
+		this.updateState();
 	};
 
 	public shutdown(): void {
 		this.shutdownPlayerManager();
-		this.modeVote.clearVotes();
-		this.mapVote.clearVotes();
-		this._spectators.shutdown();
 		this._waitingRoom.shutdown();
+		this._spectators.shutdown();
+		this.mapVote.clearVotes();
+		this.modeVote.clearVotes();
 		this._killTracker.shutdown();
+		this._timer.shutdown();
+		this._placements.length = 0;
 	}
 
 	public reset(): void {
+		this.shutdown();
 		const dimension = this.dimension;
 		if (dimension === undefined) {
 			world.sendMessage(
@@ -230,9 +250,32 @@ export class Duels extends Game {
 			return;
 		}
 		this._state = GameState.Resetting;
-		this.shutdown();
 		minigames.structures.load(this.map.structure.id, this.map.structure.location, dimension);
 	}
+
+	private outOfTime = (): void => {
+		const message = `§cGame has run out of time and ended`;
+		for (const p of this.players.getAll()) {
+			p.sendMessage(message);
+			if (!this._spectators.players.has(p)) {
+				this._spectators.add(p);
+			}
+		}
+		system.runTimeout(() => {
+			for (const p of this.players.getAll()) {
+				sendToHub(p);
+			}
+		}, 200);
+	};
+
+	private timerTick = (): void => {
+		const actionbar = `§7Time Remaining: §b${formatTimeSeconds(
+			this._durationSeconds - this._timer.timestampTicks / 20,
+		)}`;
+		for (const p of this.players.getAll()) {
+			p.onScreenDisplay.setActionBar(actionbar);
+		}
+	};
 
 	private onCountdownComplete = (waitingRoom: WaitingRoom): void => {
 		waitingRoom.shutdown();
@@ -242,7 +285,7 @@ export class Duels extends Game {
 		const dimension = this.dimension;
 		if (dimension === undefined) {
 			for (const p of players) {
-				p.sendMessage(`§cUnable to start game: Dimension ID ${this.dimensionId} is invalid`);
+				p.sendMessage(`§cUnable to start game: Dimension ID $this.dimensionIdis invalid`);
 				sendToHub(p);
 			}
 			return;
@@ -292,6 +335,8 @@ export class Duels extends Game {
 			});
 		}
 
+		this._timer.start();
+
 		system.runTimeout(() => {
 			// Playing sound at spawnPoint.pos did not work
 			// Simply using 1 tick delay instead
@@ -301,27 +346,45 @@ export class Duels extends Game {
 		}, 1);
 	};
 
-	private endGame = (): void => {
-		world.sendMessage("EndGame");
-	};
-
-	private onDeath = (event: KillTrackerDeathEvent): void => {
-		this._placements.push({ name: event.deadPlayerName, playerId: event.deadPlayerId });
-		this._killTracker.removePlayer(event.deadPlayerId);
-		if (this._killTracker.players.size <= 1) {
+	private eliminate(playerId: string, playerName: string): void {
+		if (!this._killTracker.removePlayer(playerId)) {
+			return;
+		}
+		this._placements.push({
+			eliminationTimestamp: system.currentTick,
+			name: playerName,
+			playerId: playerId,
+		});
+		if (!this._endGameTriggered && this._killTracker.players.size <= 1) {
+			this._endGameTriggered = true;
 			system.runTimeout(this.endGame, 1); // Delay in case other players died on same tick
+		}
+	}
+
+	private endGame = (): void => {
+		this._endGameTriggered = false;
+		const alivePlayers = this._killTracker.players.getAll();
+		this._killTracker.clearPlayers();
+		if (alivePlayers.length === 1) {
 		}
 	};
 
+	private onDeath = (event: KillTrackerDeathEvent): void => {
+		this.eliminate(event.deadPlayerId, event.deadPlayerName);
+		const result = deathMessageFromEvent(event);
+		for (const p of this.players.getAll()) {
+			p.sendMessage(result.deathMessage);
+		}
+		minigames.kits.handleDeath(result.deadPlayer ?? null, result.killer);
+	};
+
 	private onRespawn = (event: KillTrackerRespawnEvent): void => {
-		const player = event.player;
-		clearEntityInventory(player);
-		clearEntityEquippable(player);
-		clearEntityEffects(player);
-		this._spectators.add(player);
+		clearEntityInventory(event.player);
+		clearEntityEquippable(event.player);
+		clearEntityEffects(event.player);
+		this._spectators.add(event.player);
 	};
 
 	public static maps: Record<DuelsMap, DuelsMapInfo>;
-
 	public static readonly kits = new Map<DuelsMode, Kit>();
 }

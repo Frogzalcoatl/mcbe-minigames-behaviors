@@ -8,16 +8,16 @@ import {
 } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { GuiPreference, getGuiPreference } from "../gui/guiPreference";
-import { uiGameType } from "../gui/ui/gameType";
+import { GuiPreference, getGuiPreference } from "../../gui/guiPreference";
+import { uiGameType } from "../../gui/ui/gameType";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../tools/containerUi/containerUi";
-import { Game } from "../tools/game";
-import { showFormSafeAction } from "../tools/utils/showFormSafe";
-import { type GameType, type GameTypeInfo, getGameTypeInfo } from "./gameTypes";
+} from "../../tools/containerUi/containerUi";
+import { Game } from "../../tools/game";
+import { showFormSafeAction } from "../../tools/utils/showFormSafe";
+import { type GameType, type GameTypeInfo, getGameTypeInfo } from "../gameTypes";
 
 function resetAll(instances: readonly Game[], info: GameTypeInfo): void {
 	world.sendMessage(`§6 Resetting all ${info.displayName} instances!`);
