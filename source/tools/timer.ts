@@ -89,9 +89,13 @@ export class Timer {
 		return this._timestampTicks;
 	}
 
-	public addAction(...actions: TimerAction[]): void {
+	public addAction(action: TimerAction): void {
+		this._actions.insert(action);
+	}
+
+	public addActions(...actions: TimerAction[]): void {
 		if (this._actions.size === 0) {
-			this._actions.build(actions);
+			this._actions.build(actions); // More efficient
 		} else {
 			for (const action of actions) {
 				this._actions.insert(action);
