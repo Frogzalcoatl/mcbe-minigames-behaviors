@@ -53,6 +53,10 @@ export class PlayerManager {
 		return this._playerIds.has(id);
 	}
 
+	public clear(): void {
+		this.shutdown();
+	}
+
 	public getAll(): Player[] {
 		const players: Player[] = [];
 		for (const id of this._playerIds) {
