@@ -13,13 +13,13 @@ export type DuelsMode = (typeof DuelsMode)[keyof typeof DuelsMode];
 export const duelsModeVoteValues: VotingManagerValue<DuelsMode>[] = [
 	{
 		displayName: "Normal",
-		iconForm: "idk yet",
+		iconForm: "textures/items/iron_chestplate.png",
 		iconItemType: MinecraftItemTypes.IronChestplate,
 		value: DuelsMode.Normal,
 	},
 	{
 		displayName: "Bow",
-		iconForm: "idk yet",
+		iconForm: "textures/items/bow_standby.png",
 		iconItemType: MinecraftItemTypes.Bow,
 		value: DuelsMode.Normal,
 	},
