@@ -73,7 +73,7 @@ export class EliminationSession {
 		}
 	}
 
-	public endGame(): void {
+	public endGame = (): void => {
 		this._endGameTriggered = false;
 		const alivePlayers = this.killTracker.players.getAll();
 		for (const player of alivePlayers) {
@@ -85,7 +85,7 @@ export class EliminationSession {
 		}
 		this.onMatchEnd.triggerEvent({ placements: this._placements, winners: alivePlayers });
 		this._placements.length = 0;
-	}
+	};
 
 	private onDeath = (event: KillTrackerDeathEvent): void => {
 		this.eliminate(event.deadPlayerId, event.deadPlayerName);
