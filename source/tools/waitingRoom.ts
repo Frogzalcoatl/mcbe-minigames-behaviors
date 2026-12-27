@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: using enum title casing in an object */
 
-import { type Player, system } from "@minecraft/server";
+import { Player, system } from "@minecraft/server";
 import { EventSignal } from "./utils/eventSignal";
 import {
 	PlayerManager,
@@ -191,8 +191,17 @@ export class WaitingRoom {
 		return true;
 	}
 
-	public leave(player: Player): void {
-		if (!this._players.remove(player)) {
+	public leave(player: Player | { playerId: string; playerName: string }): void {
+		let playerId: string;
+		let playerName: string;
+		if (player instanceof Player) {
+			playerId = player.id;
+			playerName = player.name;
+		} else {
+			playerId = player.playerId;
+			playerName = player.playerName;
+		}
+		if (!this._players.remove(playerId)) {
 			return;
 		}
 		if (this._players.size === 0) {
@@ -202,8 +211,8 @@ export class WaitingRoom {
 		}
 		this.updateFullState();
 		this.onPlayerLeave.triggerEvent({
-			playerId: player.id,
-			playerName: player.name,
+			playerId: playerId,
+			playerName: playerName,
 			room: this,
 		});
 	}
