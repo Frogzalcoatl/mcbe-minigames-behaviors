@@ -12,7 +12,6 @@ import {
 } from "@minecraft/server";
 import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
 import { applyEnchant, setDurability } from "./utils/componentUtils";
-import { setEquipmentSafe, setItemSafe } from "./utils/setItemSafe";
 
 export type KitInventory = { item: ItemStack; slot: number }[];
 
@@ -49,7 +48,7 @@ export class KitManager {
 		this._entityKits.delete(id);
 	}
 
-	public getEntity(entity: Entity | string): Kit | undefined {
+	public getEntityKit(entity: Entity | string): Kit | undefined {
 		const id = typeof entity === "string" ? entity : entity.id;
 		return this._entityKits.get(id);
 	}
@@ -63,31 +62,17 @@ export class KitManager {
 			EntityComponentTypes.Inventory,
 		);
 		if (equippable !== undefined) {
-			if (kit.helmet) {
-				setEquipmentSafe(equippable, EquipmentSlot.Head, kit.helmet, inventory, entity);
-			}
-			if (kit.chestplate) {
-				setEquipmentSafe(equippable, EquipmentSlot.Chest, kit.chestplate, inventory, entity);
-			}
-			if (kit.leggings) {
-				setEquipmentSafe(equippable, EquipmentSlot.Legs, kit.leggings, inventory, entity);
-			}
-			if (kit.boots) {
-				setEquipmentSafe(equippable, EquipmentSlot.Feet, kit.boots, inventory, entity);
-			}
-			if (kit.offhand) {
-				setEquipmentSafe(equippable, EquipmentSlot.Offhand, kit.offhand, inventory, entity);
-			}
+			equippable.setEquipment(EquipmentSlot.Head, kit.helmet);
+			equippable.setEquipment(EquipmentSlot.Chest, kit.chestplate);
+			equippable.setEquipment(EquipmentSlot.Legs, kit.leggings);
+			equippable.setEquipment(EquipmentSlot.Feet, kit.boots);
+			equippable.setEquipment(EquipmentSlot.Offhand, kit.offhand);
 		}
 		if (inventory !== undefined) {
+			inventory.container.clearAll();
 			for (const entry of kit.inventory) {
 				if (inventory.container.size > entry.slot) {
-					setItemSafe(inventory.container, entry.item, entry.slot, {
-						dimension: entity.dimension,
-						x: entity.location.x,
-						y: entity.location.y,
-						z: entity.location.z,
-					});
+					inventory.container.setItem(entry.slot, entry.item);
 				}
 			}
 		}
