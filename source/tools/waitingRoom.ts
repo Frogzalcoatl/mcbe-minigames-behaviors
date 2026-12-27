@@ -226,5 +226,6 @@ export class WaitingRoom {
 			this._countdownIntervalId = null;
 		}
 		this._players.shutdown();
+		this.secondsRemaining = 0;
 	}
 }
