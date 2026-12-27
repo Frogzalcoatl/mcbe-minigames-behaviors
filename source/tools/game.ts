@@ -76,7 +76,7 @@ export abstract class Game {
 		this.type = type;
 		this.dimensionId = dimensionId;
 		this._players = new PlayerManager();
-		this._players.onDisconnect.subscribe(this.handleDisconnectBase);
+		this._players.onDisconnect.subscribe(this.handleDisconnect);
 		this._state = GameState.Open;
 		if (Game._games.has(id)) {
 			world.sendMessage(`§4Duplicate Game Error: §cMultiple games created with ID §6"${id}"`);
@@ -100,11 +100,6 @@ export abstract class Game {
 		return this._players;
 	}
 
-	private handleDisconnectBase = (event: PlayerManagerDisconnectEvent): void => {
-		this.removePlayer(event.playerId);
-		this.handleDisconnect(event);
-	};
-
 	protected addPlayer(player: Player): void {
 		const oldGame: Game | undefined = Game._globalPlayerIds.get(player.id);
 		if (oldGame !== undefined && oldGame.id !== this.id) {
@@ -117,36 +112,51 @@ export abstract class Game {
 		Game._globalPlayerIds.set(player.id, this);
 	}
 
-	protected removePlayer(player: Player | string): void {
-		this._players.remove(player);
+	private removePlayer(player: Player | string): boolean {
+		if (!this._players.remove(player)) {
+			return false;
+		}
 		Game._globalPlayerIds.delete(typeof player === "string" ? player : player.id);
+		return true;
 	}
 
-	public clearPlayers(): void {
+	protected clearPlayers(): void {
 		for (const p of this._players.getPlayerIds()) {
 			this.removePlayer(p);
 		}
+		this._players.clear(); // Sanity check
 	}
 
-	protected shutdownPlayerManager(): void {
-		this.clearPlayers();
-		this._players.shutdown();
-	}
-
-	public abstract canJoin(player: Player): GameJoinResult;
-
-	// Should call this.addPlayer()
+	// Should call this.addPlayer() when GameJoinResult is not GameJoinResult.Failure
 	public abstract join(player: Player): GameJoinResult;
 
-	// Should call this.removePlayer()
-	public abstract leave(player: Player): void;
-
-	protected abstract handleDisconnect: (event: PlayerManagerDisconnectEvent) => void;
-
+	public abstract canJoin(player: Player): GameJoinResult;
+	protected onLeave(_playerId: string, _playerName: string, _disconnected: boolean): void {}
+	protected onShutdown(): void {}
 	public abstract reset(): void;
 
-	// Should call this.shutdownPlayerManager()
-	public abstract shutdown(): void;
+	public leave(player: Player): void {
+		if (!this.removePlayer(player)) {
+			return;
+		}
+		this.onLeave(player.id, player.name, false);
+	}
+
+	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
+		Game._globalPlayerIds.delete(event.playerId);
+		this.onLeave(event.playerId, event.playerName, true);
+	};
+
+	public shutdown(): void {
+		this.clearPlayers();
+		this.onShutdown();
+	}
+
+	public sendMessage(message: string): void {
+		for (const p of this._players.getAll()) {
+			p.sendMessage(message);
+		}
+	}
 
 	private static _globalPlayerIds = new Map<string, Game>();
 

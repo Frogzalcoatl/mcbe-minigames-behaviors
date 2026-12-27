@@ -1,4 +1,4 @@
-import { EntityComponentTypes, GameMode, type Player, world } from "@minecraft/server";
+import { EntityComponentTypes, GameMode, Player, world } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { Game, GameJoinResult } from "../../tools/game";
@@ -13,7 +13,6 @@ import {
 	MAX_EFFECT_DURATION,
 } from "../../tools/utils/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/utils/locations";
-import type { PlayerManagerDisconnectEvent } from "../../tools/utils/playerManager";
 import { deathMessageFromEvent } from "../../tools/utils/textFormatting";
 import { GameType, queueGameType, registerGameTypeInfo } from "../misc/gameTypes";
 import { settingsTemplateReset } from "../misc/settingsPresets";
@@ -63,10 +62,6 @@ export class KitPvpArena extends Game {
 		this.healthOnKill = 8;
 	}
 
-	public canJoin(_player: Player): GameJoinResult {
-		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
-	}
-
 	public join(player: Player): GameJoinResult {
 		const dimension = this.dimension;
 		if (dimension === undefined) {
@@ -114,14 +109,20 @@ export class KitPvpArena extends Game {
 		return GameJoinResult.Success;
 	}
 
-	public leave(player: Player): void {
-		this.killTracker.simulateDeath(player);
-		this.killTracker.removePlayer(player);
-		minigames.kits.removeEntity(player);
-		this.removePlayer(player);
+	public canJoin(_player: Player): GameJoinResult {
+		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
 	}
 
-	protected handleDisconnect = (_event: PlayerManagerDisconnectEvent): void => {};
+	protected override onLeave(playerId: string, _playerName: string, disconnected: boolean): void {
+		if (!disconnected) {
+			const player = world.getEntity(playerId);
+			if (player instanceof Player) {
+				this.killTracker.simulateDeath(player);
+			}
+		}
+		this.killTracker.removePlayer(playerId);
+		minigames.kits.removeEntity(playerId);
+	}
 
 	public reset(): void {
 		this.clearPlayers();
@@ -136,16 +137,13 @@ export class KitPvpArena extends Game {
 		minigames.structures.load("ghostly/kitPvp", { x: 128, y: 0, z: 128 }, dimension);
 	}
 
-	public shutdown(): void {
-		this.shutdownPlayerManager();
+	protected override onShutdown(): void {
 		this.killTracker.shutdown();
 	}
 
 	private onDeath = (event: KillTrackerDeathEvent): void => {
 		const result = deathMessageFromEvent(event);
-		for (const p of this.players.getAll()) {
-			p.sendMessage(result.deathMessage);
-		}
+		this.sendMessage(result.deathMessage);
 		minigames.kits.handleDeath(result.deadPlayer ?? null, result.killer);
 		if (result.killer !== null) {
 			changeEntityHealth(result.killer, this.healthOnKill);

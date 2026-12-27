@@ -16,7 +16,6 @@ import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult } from "../../tools/game";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/utils/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/utils/locations";
-import type { PlayerManagerDisconnectEvent } from "../../tools/utils/playerManager";
 import { GameType, registerGameTypeInfo } from "../misc/gameTypes";
 import { queueRandomFromDiffGameType } from "../misc/queuePresets";
 import { settingsTemplateReset } from "../misc/settingsPresets";
@@ -38,10 +37,6 @@ export class MainHub extends Game {
 	public constructor(id: string, spawn: TeleportLocation) {
 		super(id, GameType.MainHub, minigames.dimensions.register(id));
 		this.spawn = spawn;
-	}
-
-	public canJoin(_player: Player): GameJoinResult {
-		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
 	}
 
 	public join(player: Player): GameJoinResult {
@@ -76,11 +71,9 @@ export class MainHub extends Game {
 		return GameJoinResult.Success;
 	}
 
-	public leave(player: Player | string): void {
-		this.removePlayer(player);
+	public canJoin(_player: Player): GameJoinResult {
+		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
 	}
-
-	protected handleDisconnect = (_event: PlayerManagerDisconnectEvent): void => {};
 
 	public reset(): void {
 		const dimension = this.dimension;
@@ -96,9 +89,5 @@ export class MainHub extends Game {
 			z: this.spawn.pos.z - 59,
 		};
 		minigames.structures.load("ghostly/spawn", loadPos, dimension);
-	}
-
-	public shutdown(): void {
-		this.shutdownPlayerManager();
 	}
 }

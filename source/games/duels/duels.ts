@@ -2,16 +2,15 @@ import {
 	type Dimension,
 	EntityComponentTypes,
 	GameMode,
-	type Player,
+	Player,
 	PlayerPermissionLevel,
 	system,
 	world,
 } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { onVoteDefault } from "../../eventHandlers/votingManager";
+import { onVoteDefault, openVoteUi } from "../../eventHandlers/votingManager";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
-import { GuiPreference, getGuiPreference } from "../../gui/guiPreference";
 import { itemLeaveGame } from "../../items/misc/leaveGame";
 import { itemMapVote } from "../../items/misc/mapVote";
 import { itemModeVote } from "../../items/misc/modeVote";
@@ -24,6 +23,7 @@ import {
 } from "../../tools/killTracker";
 import type { Kit } from "../../tools/kitManager";
 import { SpectatorManager } from "../../tools/spectatorManager";
+import { TaskGroup } from "../../tools/taskGroup";
 import { Timer } from "../../tools/timer";
 import {
 	clearEntityEffects,
@@ -33,10 +33,7 @@ import {
 	MAX_EFFECT_DURATION,
 } from "../../tools/utils/componentUtils";
 import type { TeleportLocation } from "../../tools/utils/locations";
-import type {
-	PlayerManagerDisconnectEvent,
-	ReadonlyPlayerManager,
-} from "../../tools/utils/playerManager";
+import type { ReadonlyPlayerManager } from "../../tools/utils/playerManager";
 import { deathMessageFromEvent, formatTimeSeconds } from "../../tools/utils/textFormatting";
 import { VotingManager } from "../../tools/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/waitingRoom";
@@ -55,25 +52,13 @@ registerGameTypeInfo(GameType.Duels, {
 		if (game instanceof Duels === false) {
 			return;
 		}
-		player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
-		const preference = getGuiPreference(player);
-		if (preference === GuiPreference.Container) {
-			game.mapVote.openContainerUi(player);
-		} else {
-			game.mapVote.openForm(player);
-		}
+		openVoteUi(player, game.mapVote);
 	},
 	modeVote(player: Player, game: Game): void {
 		if (game instanceof Duels === false) {
 			return;
 		}
-		player.playSound("random.pop", { pitch: 0.5, volume: 0.5 });
-		const preference = getGuiPreference(player);
-		if (preference === GuiPreference.Container) {
-			game.modeVote.openContainerUi(player);
-		} else {
-			game.modeVote.openForm(player);
-		}
+		openVoteUi(player, game.modeVote);
 	},
 	queue: queueWithPlayersWaiting,
 	async settingsUi(viewer: Player): Promise<void> {
@@ -86,7 +71,7 @@ export class Duels extends Game {
 	public mode: DuelsMode;
 	public readonly mapVote: VotingManager<DuelsMap>;
 	public readonly modeVote: VotingManager<DuelsMode>;
-	private readonly _durationSeconds: number;
+	private readonly _tasks: TaskGroup;
 	private readonly _waitingRoom: WaitingRoom;
 	private readonly _timer: Timer;
 	private readonly _spectators: SpectatorManager;
@@ -94,7 +79,7 @@ export class Duels extends Game {
 	private readonly _placements: { playerId: string; name: string; eliminationTimestamp: number }[];
 	private _endGameTriggered: boolean;
 
-	public constructor(id: string, map: DuelsMap, durationSeconds = 300) {
+	public constructor(id: string, map: DuelsMap) {
 		super(id, GameType.Duels, minigames.dimensions.register(id));
 		this.map = Duels.maps[map];
 		this.mode = DuelsMode.Normal;
@@ -102,7 +87,7 @@ export class Duels extends Game {
 		this.mapVote.onVote.subscribe(onVoteDefault);
 		this.modeVote = new VotingManager("Mode Vote", duelsModeVoteValues);
 		this.modeVote.onVote.subscribe(onVoteDefault);
-		this._durationSeconds = durationSeconds;
+		this._tasks = new TaskGroup();
 		this._waitingRoom = new WaitingRoom({
 			countdownDurationSeconds: 15,
 			maxPlayers: 2,
@@ -131,27 +116,6 @@ export class Duels extends Game {
 
 	public get maxPlayers(): number {
 		return this._waitingRoom.maxPlayers;
-	}
-
-	public canJoin(_player: Player): GameJoinResult {
-		if (this.dimension === undefined) {
-			return GameJoinResult.Failure;
-		}
-		switch (this._state) {
-			case GameState.Open:
-				return GameJoinResult.Success;
-			case GameState.Active:
-				return GameJoinResult.Spectate;
-			default:
-				return GameJoinResult.Failure;
-		}
-	}
-
-	private updateState(): void {
-		if (this._waitingRoom.state !== WaitingRoomState.Closed) {
-			this._state =
-				this._waitingRoom.state === WaitingRoomState.Open ? GameState.Open : GameState.Full;
-		}
 	}
 
 	public join(player: Player): GameJoinResult {
@@ -203,34 +167,46 @@ export class Duels extends Game {
 		return GameJoinResult.Success;
 	}
 
-	public leave(player: Player): void {
-		this.removePlayer(player);
-		this._waitingRoom.leave(player);
-		this._spectators.remove(player);
-		this.mapVote.removeVote(player);
-		this.modeVote.removeVote(player);
-		this._killTracker.simulateDeath(player);
-		this._killTracker.removePlayer(player);
+	public canJoin(_player: Player): GameJoinResult {
+		if (this.dimension === undefined) {
+			return GameJoinResult.Failure;
+		}
+		switch (this._state) {
+			case GameState.Open:
+				return GameJoinResult.Success;
+			case GameState.Active:
+				return GameJoinResult.Spectate;
+			default:
+				return GameJoinResult.Failure;
+		}
+	}
+
+	private updateState(): void {
+		if (this._waitingRoom.state !== WaitingRoomState.Closed) {
+			this._state =
+				this._waitingRoom.state === WaitingRoomState.Open ? GameState.Open : GameState.Full;
+		}
+	}
+
+	protected override onLeave(playerId: string, playerName: string, disconnected: boolean): void {
+		this._waitingRoom.leave({ playerId, playerName });
+		this._spectators.remove(playerId);
+		this.mapVote.removeVote(playerId);
+		this.modeVote.removeVote(playerId);
+		this._killTracker.removePlayer(playerId);
+		if (disconnected) {
+			this.eliminate(playerId, playerName);
+			this.sendMessage(`§7${playerName}§r§7 disconnected`);
+		} else {
+			const player = world.getEntity(playerId);
+			if (player instanceof Player) {
+				this._killTracker.simulateDeath(player);
+			}
+		}
 		this.updateState();
 	}
 
-	protected handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
-		this.mapVote.removeVote(event.playerId);
-		this.modeVote.removeVote(event.playerId);
-
-		if (this._state === GameState.Active && !this._killTracker.hasValidHitter(event.playerId)) {
-			this.eliminate(event.playerId, event.playerName);
-			const message = `§7${event.playerName}§r§7 disconnected`;
-			for (const p of this.players.getAll()) {
-				p.sendMessage(message);
-			}
-		}
-
-		this.updateState();
-	};
-
-	public shutdown(): void {
-		this.shutdownPlayerManager();
+	protected override onShutdown(): void {
 		this._waitingRoom.shutdown();
 		this._spectators.shutdown();
 		this.mapVote.clearVotes();
@@ -269,9 +245,8 @@ export class Duels extends Game {
 	};
 
 	private timerTick = (): void => {
-		const actionbar = `§7Time Remaining: §b${formatTimeSeconds(
-			this._durationSeconds - this._timer.timestampTicks / 20,
-		)}`;
+		const ticksRemaining = (300 * 20) / this._timer.timestampTicks;
+		const actionbar = `§7Time Remaining: §b${formatTimeSeconds(ticksRemaining / 20)}`;
 		for (const p of this.players.getAll()) {
 			p.onScreenDisplay.setActionBar(actionbar);
 		}
@@ -284,16 +259,16 @@ export class Duels extends Game {
 
 		const dimension = this.dimension;
 		if (dimension === undefined) {
+			this.sendMessage(`§cUnable to start game: Dimension ID ${this.dimensionId} is invalid`);
 			for (const p of players) {
-				p.sendMessage(`§cUnable to start game: Dimension ID ${this.dimensionId} is invalid`);
 				sendToHub(p);
 			}
 			return;
 		}
 
 		if (players.length < this._waitingRoom.minPlayers) {
+			this.sendMessage(`§cUnable to start game: Not enough players`);
 			for (const p of players) {
-				p.sendMessage(`§cUnable to start game: Not enough players`);
 				sendToHub(p);
 			}
 			return;

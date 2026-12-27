@@ -15,7 +15,6 @@ import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult } from "../../tools/game";
 import type { Kit } from "../../tools/kitManager";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/utils/componentUtils";
-import type { PlayerManagerDisconnectEvent } from "../../tools/utils/playerManager";
 import { GameType, registerGameTypeInfo } from "../misc/gameTypes";
 import { queueRandomFromDiffGameType } from "../misc/queuePresets";
 import { settingsTemplateReset } from "../misc/settingsPresets";
@@ -39,10 +38,6 @@ export class KitPvpHub extends Game {
 		super(id, GameType.KitPvpHub, minigames.dimensions.register(id));
 		this.kits = [];
 		this.arenaId = arenaId;
-	}
-
-	public canJoin(_player: Player): GameJoinResult {
-		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
 	}
 
 	public join(player: Player): GameJoinResult {
@@ -71,11 +66,9 @@ export class KitPvpHub extends Game {
 		return GameJoinResult.Success;
 	}
 
-	public leave(player: Player): void {
-		this.removePlayer(player);
+	public canJoin(_player: Player): GameJoinResult {
+		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
 	}
-
-	protected handleDisconnect = (_event: PlayerManagerDisconnectEvent): void => {};
 
 	public reset(): void {
 		const dimension = this.dimension;
@@ -86,9 +79,5 @@ export class KitPvpHub extends Game {
 			return;
 		}
 		minigames.structures.load("ghostly/shopNoChests", { x: -33, y: -3, z: -41 }, dimension);
-	}
-
-	public shutdown(): void {
-		this.shutdownPlayerManager();
 	}
 }
