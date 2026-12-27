@@ -1,4 +1,4 @@
-import { type Entity, EntityComponentTypes, GameMode, Player, world } from "@minecraft/server";
+import { EntityComponentTypes, GameMode, type Player, world } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { Game, GameJoinResult } from "../../tools/game";
@@ -14,7 +14,7 @@ import {
 } from "../../tools/utils/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/utils/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/utils/playerManager";
-import { deathMessageFormat } from "../../tools/utils/textFormatting";
+import { deathMessageFromEvent } from "../../tools/utils/textFormatting";
 import { GameType, queueGameType, registerGameTypeInfo } from "../gameTypes";
 import { settingsTemplateReset } from "../settingsPresets";
 
@@ -142,29 +142,13 @@ export class KitPvpArena extends Game {
 	}
 
 	private onDeath = (event: KillTrackerDeathEvent): void => {
-		const deadPlayer = world.getEntity(event.deadPlayerId);
-		const deadName: string = deadPlayer?.nameTag ?? event.deadPlayerName;
-		let killer: Entity | undefined;
-		let killerName: string | null = null;
-		if (event.killerId !== undefined) {
-			killer = world.getEntity(event.killerId);
-			if (killer !== undefined) {
-				if (killer.nameTag.length > 0) {
-					killerName = killer.nameTag;
-				} else if (killer instanceof Player) {
-					killerName = killer.name;
-				} else {
-					killerName = killer?.typeId;
-				}
-			}
-		}
-		const message = deathMessageFormat(deadName, killerName, event.cause);
+		const result = deathMessageFromEvent(event);
 		for (const p of this.players.getAll()) {
-			p.sendMessage(message);
+			p.sendMessage(result.deathMessage);
 		}
-		minigames.kits.handleDeath(deadPlayer ?? null, killer ?? null);
-		if (killer !== undefined) {
-			changeEntityHealth(killer, this.healthOnKill);
+		minigames.kits.handleDeath(result.deadPlayer ?? null, result.killer);
+		if (result.killer !== null) {
+			changeEntityHealth(result.killer, this.healthOnKill);
 		}
 	};
 
