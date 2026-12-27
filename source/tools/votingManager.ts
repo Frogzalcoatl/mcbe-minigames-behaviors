@@ -4,7 +4,7 @@ import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "./containerUi/containerUi";
+} from "./containerUi";
 import { EventSignal } from "./utils/eventSignal";
 import { showFormSafeAction } from "./utils/showFormSafe";
 

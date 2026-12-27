@@ -14,7 +14,7 @@ import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi/containerUi";
+} from "../../tools/containerUi";
 import { Game } from "../../tools/game";
 import { showFormSafeAction } from "../../tools/utils/showFormSafe";
 import { type GameType, type GameTypeInfo, getGameTypeInfo } from "./gameTypes";
