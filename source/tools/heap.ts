@@ -115,4 +115,8 @@ export class Heap<T> {
 			this.heapifyDown(i);
 		}
 	}
+
+	public clear(): void {
+		this._data.length = 0;
+	}
 }
