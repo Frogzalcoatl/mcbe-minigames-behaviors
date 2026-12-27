@@ -65,14 +65,6 @@ export class KillTracker {
 		this._players.onDisconnect.subscribe(this.handleDisconnect);
 	}
 
-	public get size(): number {
-		return this._players.size;
-	}
-
-	public get isEmpty(): boolean {
-		return this._players.isEmpty;
-	}
-
 	public get players(): ReadonlyPlayerManager {
 		return this._players;
 	}
@@ -87,9 +79,9 @@ export class KillTracker {
 		this.init();
 	}
 
-	public removePlayer(player: Player | string): void {
+	public removePlayer(player: Player | string): boolean {
 		if (!this._players.remove(player)) {
-			return;
+			return false;
 		}
 		const id = typeof player === "string" ? player : player.id;
 		KillTracker._globalPlayers.delete(id);
@@ -101,6 +93,7 @@ export class KillTracker {
 		if (this._players.isEmpty) {
 			this.shutdown();
 		}
+		return true;
 	}
 
 	public clearPlayers(): void {
