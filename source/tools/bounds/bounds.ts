@@ -19,9 +19,9 @@ export class Bounds {
 
 	public getMax(): Vector3 {
 		return {
-			x: Math.min(this.from.x, this.to.x),
-			y: Math.min(this.from.y, this.to.y),
-			z: Math.min(this.from.z, this.to.z),
+			x: Math.max(this.from.x, this.to.x),
+			y: Math.max(this.from.y, this.to.y),
+			z: Math.max(this.from.z, this.to.z),
 		};
 	}
 
