@@ -54,13 +54,13 @@ export class Timer {
 	}
 
 	public reset(): void {
+		this.clearActions();
 		this._timestampTicks = 0;
 	}
 
 	public shutdown(): void {
 		this.pause();
 		this.reset();
-		this.clearActions();
 	}
 
 	public skipTo(timstampTicks: number): void {
