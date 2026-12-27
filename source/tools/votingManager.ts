@@ -34,15 +34,14 @@ export class VotingManager<T> {
 		this.onVote = new EventSignal();
 		this._displayName = displayName;
 		this._containerUiSize = 1;
-		this._values = [];
+		this._values = values;
 		this._votes = new Map();
 		this._containerUi = new ContainerUi();
 		this._containerUi.beforeOpen = this.beforeOpen;
 		this._containerUi.onItemSelection = this.onItemSelection;
 		this._containerUiItems = [];
-		this.values = values;
 		system.run(() => {
-			this.updateContainerUiItems();
+			this.values = values;
 		});
 	}
 
