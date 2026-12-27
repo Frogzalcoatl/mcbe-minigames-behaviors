@@ -17,9 +17,9 @@ import { Game, GameJoinResult } from "../../tools/game";
 import { clearEntityEquippable, hubEffectHelper } from "../../tools/utils/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/utils/locations";
 import type { PlayerManagerDisconnectEvent } from "../../tools/utils/playerManager";
-import { GameType, registerGameTypeInfo } from "../gameTypes";
-import { queueRandomFromDiffGameType } from "../presets/queue";
-import { settingsTemplateReset } from "../presets/settings";
+import { GameType, registerGameTypeInfo } from "../misc/gameTypes";
+import { queueRandomFromDiffGameType } from "../misc/queuePresets";
+import { settingsTemplateReset } from "../misc/settingsPresets";
 
 registerGameTypeInfo(GameType.MainHub, {
 	displayName: "Main Hub",

@@ -17,7 +17,7 @@ import {
 } from "../../tools/containerUi/containerUi";
 import { Game } from "../../tools/game";
 import { showFormSafeAction } from "../../tools/utils/showFormSafe";
-import { type GameType, type GameTypeInfo, getGameTypeInfo } from "../gameTypes";
+import { type GameType, type GameTypeInfo, getGameTypeInfo } from "./gameTypes";
 
 function resetAll(instances: readonly Game[], info: GameTypeInfo): void {
 	world.sendMessage(`§6 Resetting all ${info.displayName} instances!`);

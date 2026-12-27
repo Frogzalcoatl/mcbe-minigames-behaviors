@@ -6,7 +6,7 @@ import {
 	system,
 } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
-import { dummyGameTypeInfo, GameType, getGameTypeInfo } from "../../games/gameTypes";
+import { dummyGameTypeInfo, GameType, getGameTypeInfo } from "../../games/misc/gameTypes";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,

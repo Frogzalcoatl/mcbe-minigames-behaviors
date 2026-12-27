@@ -6,7 +6,7 @@ import {
 	type VirtualContainerCloseAfterEvent,
 } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { dummyGameTypeInfo, type GameType, getGameTypeInfo } from "../../games/gameTypes";
+import { dummyGameTypeInfo, type GameType, getGameTypeInfo } from "../../games/misc/gameTypes";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,

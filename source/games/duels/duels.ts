@@ -40,9 +40,9 @@ import type {
 import { deathMessageFromEvent, formatTimeSeconds } from "../../tools/utils/textFormatting";
 import { VotingManager } from "../../tools/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/waitingRoom";
-import { GameType, registerGameTypeInfo, sendToHub } from "../gameTypes";
-import { queueWithPlayersWaiting } from "../presets/queue";
-import { settingsTemplateReset } from "../presets/settings";
+import { GameType, registerGameTypeInfo, sendToHub } from "../misc/gameTypes";
+import { queueWithPlayersWaiting } from "../misc/queuePresets";
+import { settingsTemplateReset } from "../misc/settingsPresets";
 import type { DuelsMap, DuelsMapInfo } from "./maps";
 import { DuelsMode, duelsModeVoteValues } from "./modes";
 
