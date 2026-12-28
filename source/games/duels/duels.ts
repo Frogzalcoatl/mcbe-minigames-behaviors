@@ -19,6 +19,7 @@ import { itemLeaveGame } from "../../items/misc/leaveGame";
 import { itemMapVote } from "../../items/misc/mapVote";
 import { itemModeVote } from "../../items/misc/modeVote";
 import { itemSettings } from "../../items/misc/worldSettings";
+import { deathLocationTeleport } from "../../tools/combat/deathLocationTracker";
 import { deathMessageFromEvent } from "../../tools/combat/deathMessages";
 import type { KillTrackerDeathEvent } from "../../tools/combat/killTracker";
 import type { Kit } from "../../tools/combat/kitManager";
@@ -40,7 +41,7 @@ import { SpectatorManager } from "../../tools/minigames/spectatorManager";
 import { VotingManager } from "../../tools/minigames/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom";
 import { formatTimeSeconds } from "../../tools/ui/textFormatting";
-import type { TeleportLocation } from "../../tools/world/locations";
+import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { queueWithPlayersWaiting } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
@@ -164,7 +165,7 @@ export class Duels extends Game {
 		this.updateStateBasedOnWaitingRoom();
 
 		const spawn: TeleportLocation = this.map.spawnPoints.waitingRoom;
-		player.teleport(spawn.pos, { dimension: dimension, facingLocation: spawn.facing });
+		teleportLocation(player, spawn, dimension);
 		player.setSpawnPoint({
 			dimension: dimension,
 			x: spawn.pos.x,
@@ -308,10 +309,7 @@ export class Duels extends Game {
 				continue;
 			}
 			this._eliminations.addPlayer(player);
-			player.teleport(spawnPoint.pos, {
-				dimension: dimension,
-				facingLocation: spawnPoint.facing,
-			});
+			teleportLocation(player, spawnPoint, dimension);
 		}
 
 		if (this._eliminations.players.size <= 1) {
@@ -346,7 +344,7 @@ export class Duels extends Game {
 			this.addSpectator(event.player);
 			const deathLocation = minigames.deathLocations.getDeathLocation(event.player.id);
 			if (deathLocation !== undefined) {
-				event.player.teleport(deathLocation.pos, { dimension: deathLocation.dimension });
+				deathLocationTeleport(event.player, deathLocation);
 			}
 		}
 	};

@@ -1,4 +1,11 @@
-import type { Dimension, Entity, TeleportOptions, Vector3 } from "@minecraft/server";
+import {
+	type Dimension,
+	type Entity,
+	type PlayerDimensionChangeAfterEvent,
+	type TeleportOptions,
+	type Vector3,
+	world,
+} from "@minecraft/server";
 
 export function vector3ToString(v: Vector3): string {
 	return `${v.x} ${v.y} ${v.z}`;
@@ -45,6 +52,18 @@ export function teleportLocation(
 	};
 	if (dimension !== undefined) {
 		options.dimension = dimension;
+		if (dimension.id !== entity.dimension.id) {
+			// facingLocation is not properly set on dimension transfer, so tp again after they have loaded into new dimension.
+			const definedDimension = dimension;
+			world.afterEvents.playerDimensionChange.subscribe(function dimensionTransferCallback(
+				event: PlayerDimensionChangeAfterEvent,
+			): void {
+				if (event.toDimension.id === definedDimension.id) {
+					entity.teleport(loc.pos, options);
+				}
+				world.afterEvents.playerDimensionChange.unsubscribe(dimensionTransferCallback);
+			});
+		}
 	}
 	entity.teleport(loc.pos, options);
 }

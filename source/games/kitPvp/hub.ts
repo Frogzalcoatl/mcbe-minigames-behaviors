@@ -1,10 +1,4 @@
-import {
-	type DimensionLocation,
-	EntityComponentTypes,
-	type Player,
-	PlayerPermissionLevel,
-	world,
-} from "@minecraft/server";
+import { EntityComponentTypes, type Player, PlayerPermissionLevel, world } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { itemKitPvpSelect } from "../../items/kitPvp/kitPvpSelect";
@@ -15,6 +9,7 @@ import type { Kit } from "../../tools/combat/kitManager";
 import { MAX_EFFECT_DURATION } from "../../tools/entities/componentUtils";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
+import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { GameType, registerGameTypeInfo } from "../shared/gameTypes";
 import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
@@ -31,6 +26,11 @@ registerGameTypeInfo(GameType.KitPvpHub, {
 });
 
 export class KitPvpHub extends Game {
+	private static _spawn: TeleportLocation = {
+		facing: { x: 0.5, y: 0, z: -0.5 },
+		pos: { x: 0.5, y: 0, z: 0.5 },
+	};
+
 	public readonly kits: Kit[];
 	public readonly arenaId: string;
 
@@ -61,12 +61,13 @@ export class KitPvpHub extends Game {
 				inventory.container.setItem(0, itemSettings());
 			}
 		}
-		const spawn: DimensionLocation = { dimension: dimension, x: 0.5, y: 0, z: 0.5 };
-		player.setSpawnPoint(spawn);
-		player.teleport(spawn, {
+		player.setSpawnPoint({
 			dimension: dimension,
-			facingLocation: { x: spawn.x, y: spawn.y, z: spawn.z - 1 },
+			x: KitPvpHub._spawn.pos.x,
+			y: KitPvpHub._spawn.pos.y,
+			z: KitPvpHub._spawn.pos.z,
 		});
+		teleportLocation(player, KitPvpHub._spawn, dimension);
 		return GameJoinResult.Success;
 	}
 
