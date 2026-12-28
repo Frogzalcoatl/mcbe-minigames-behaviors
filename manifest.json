@@ -16,7 +16,7 @@
 	"format_version": 2,
 	"header": {
 		"description": "SunnyTheFennec, Frogzalcoatl, Ghostly13169036",
-		"min_engine_version": [1, 26, 33],
+		"min_engine_version": [1, 26, 71],
 		"name": "Minigames",
 		"uuid": "b38e4023-fc5b-4596-8218-359678e95f0a",
 		"version": [1, 0, 0]
