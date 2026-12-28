@@ -14,15 +14,12 @@ import {
 	type EntityRideableComponent,
 	type EntityRidingComponent,
 	EquipmentSlot,
-	GameMode,
 	ItemComponentTypes,
 	type ItemDurabilityComponent,
 	type ItemEnchantableComponent,
 	type ItemStack,
-	type Player,
 	type Vector3,
 } from "@minecraft/server";
-import { MinecraftEffectTypes } from "@minecraft/vanilla-data";
 
 export const MAX_EFFECT_DURATION: number = 2e7;
 
@@ -206,33 +203,6 @@ export function changeEntityHealth(entity: Entity, by: number): void {
 		health.resetToMinValue();
 	} else {
 		health.setCurrentValue(newValue);
-	}
-}
-
-// Sets up player to join hub (weakness, adventure mode, clear items, etc)
-export function spawnSetupForHub(player: Player): void {
-	spawnSetupForPvp(player);
-	clearEntityInventory(player);
-	clearEntityEquippable(player);
-	player.addEffect(MinecraftEffectTypes.Weakness, MAX_EFFECT_DURATION, {
-		amplifier: 255,
-		showParticles: false,
-	});
-	player.setGameMode(GameMode.Adventure);
-}
-
-export function spawnSetupForPvp(player: Player): void {
-	player.extinguishFire();
-	clearEntityEffects(player);
-	player.addEffect(MinecraftEffectTypes.Saturation, MAX_EFFECT_DURATION, {
-		amplifier: 255,
-		showParticles: false,
-	});
-	const health: EntityHealthComponent | undefined = player.getComponent(
-		EntityComponentTypes.Health,
-	);
-	if (health !== undefined) {
-		health.resetToMaxValue();
 	}
 }
 

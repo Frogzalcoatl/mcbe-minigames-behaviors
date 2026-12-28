@@ -7,8 +7,9 @@ import {
 	type KillTrackerDeathEvent,
 	type KillTrackerRespawnEvent,
 } from "../../tools/combat/killTracker";
-import { changeEntityHealth, spawnSetupForPvp } from "../../tools/entities/componentUtils";
+import { changeEntityHealth } from "../../tools/entities/componentUtils";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
+import { spawnSetupForPvp } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { GameType, queueGameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { settingsTemplateReset } from "../shared/settingsPresets";

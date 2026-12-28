@@ -25,14 +25,13 @@ import {
 	clearEntityEffects,
 	clearEntityEquippable,
 	clearEntityInventory,
-	spawnSetupForHub,
-	spawnSetupForPvp,
 } from "../../tools/entities/componentUtils";
 import {
 	EliminationSession,
 	type EliminationSessionEndEvent,
 } from "../../tools/minigames/eliminationSession";
 import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/minigames/game";
+import { spawnSetupForHub, spawnSetupForPvp } from "../../tools/minigames/spawnSetup";
 import { SpectatorManager } from "../../tools/minigames/spectatorManager";
 import { VotingManager } from "../../tools/minigames/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom";
