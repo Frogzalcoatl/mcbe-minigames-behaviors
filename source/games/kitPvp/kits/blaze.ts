@@ -8,12 +8,12 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kitManager";
+} from "../../../tools/combat/kitManager";
 import {
 	applyEnchant,
 	giveItemToEntity,
 	setDurability,
-} from "../../../tools/utils/componentUtils";
+} from "../../../tools/entities/componentUtils";
 
 function onKill(kitUser: Entity, _dead?: Entity): void {
 	const fireballs: ItemStack = itemBlazeFireball();

@@ -1,6 +1,6 @@
 import type { Player } from "@minecraft/server";
 import { GuiPreference, getGuiPreference } from "../gui/guiPreference";
-import type { VotingManager, VotingManagerEvent } from "../tools/votingManager";
+import type { VotingManager, VotingManagerEvent } from "../tools/minigames/votingManager";
 
 export function onVoteDefault<T>(event: VotingManagerEvent<T>): void {
 	event.player.sendMessage(`§7Voted for: §e${event.voteValue.displayName}`);

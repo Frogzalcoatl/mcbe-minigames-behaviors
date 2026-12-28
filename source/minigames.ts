@@ -1,18 +1,18 @@
 import type { CommandPermissionLevel } from "@minecraft/server";
-import { ChatCooldownManager } from "./tools/chatCooldown";
-import { CustomDimensionManager } from "./tools/customDimensionManager";
-import { DeathLocationTracker } from "./tools/deathLocationTracker";
-import { DeathTimeTracker } from "./tools/deathTimeTracker";
-import { ItemEventManager } from "./tools/itemEventManager";
-import { JavaGoldenApple } from "./tools/javaGoldenApple";
-import { KitManager } from "./tools/kitManager";
-import { ProjectileTracker } from "./tools/projectileTracker";
-import { registerSimulatedPlayerCommands } from "./tools/simulatedPlayers/commands";
-import { SimulatedPlayerManager } from "./tools/simulatedPlayers/manager";
-import { registerStructureCommands } from "./tools/structureSchemas/commands";
-import { StructureSchemaManager } from "./tools/structureSchemas/manager";
-import { EliminationManagerAutoRespawn } from "./tools/teams/autoRespawn";
-import { TemporaryMountManager } from "./tools/temporaryMountManager";
+import { DeathLocationTracker } from "./tools/combat/deathLocationTracker";
+import { DeathTimeTracker } from "./tools/combat/deathTimeTracker";
+import { JavaGoldenApple } from "./tools/combat/javaGoldenApple";
+import { KitManager } from "./tools/combat/kitManager";
+import { registerSimulatedPlayerCommands } from "./tools/dev/simulatedPlayers/commands";
+import { SimulatedPlayerManager } from "./tools/dev/simulatedPlayers/manager";
+import { ItemEventManager } from "./tools/entities/itemEventManager";
+import { ProjectileTracker } from "./tools/entities/projectileTracker";
+import { TemporaryMountManager } from "./tools/entities/temporaryMountManager";
+import { EliminationManagerAutoRespawn } from "./tools/minigames/teams/autoRespawn";
+import { ChatCooldownManager } from "./tools/ui/chatCooldown";
+import { CustomDimensionManager } from "./tools/world/customDimensionManager";
+import { registerStructureCommands } from "./tools/world/structureSchemas/commands";
+import { StructureSchemaManager } from "./tools/world/structureSchemas/manager";
 
 export interface MinigamesConfig {
 	chatCooldownTicks: number;

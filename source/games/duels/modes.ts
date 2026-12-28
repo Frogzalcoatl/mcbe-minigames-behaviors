@@ -2,7 +2,7 @@
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import type { VotingManagerValue } from "../../tools/votingManager";
+import type { VotingManagerValue } from "../../tools/minigames/votingManager";
 
 export const DuelsMode = {
 	Normal: 0,

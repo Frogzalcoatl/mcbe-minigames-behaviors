@@ -1,6 +1,6 @@
 import { type Player, PlayerPermissionLevel, world } from "@minecraft/server";
 import { minigames } from "../config";
-import type { ChatCooldownAcceptEvent, ChatCooldownRejectEvent } from "../tools/chatCooldown";
+import type { ChatCooldownAcceptEvent, ChatCooldownRejectEvent } from "../tools/ui/chatCooldown";
 
 minigames.chat.onChatAccept.subscribe((event: ChatCooldownAcceptEvent): void => {
 	event.cancelVanillaEvent = true;

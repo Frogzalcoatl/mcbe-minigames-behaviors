@@ -5,8 +5,8 @@ import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi";
-import { showFormSafeModal } from "../../tools/utils/showFormSafe";
+} from "../../tools/ui/containerUi";
+import { showFormSafeModal } from "../../tools/ui/showFormSafe";
 import {
 	GuiPreference,
 	getGuiPreference,

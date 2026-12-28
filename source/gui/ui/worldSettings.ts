@@ -7,13 +7,13 @@ import {
 } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { dummyGameTypeInfo, GameType, getGameTypeInfo } from "../../games/shared/gameTypes";
+import { Game } from "../../tools/minigames/game";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi";
-import { Game } from "../../tools/game";
-import { showFormSafeAction } from "../../tools/utils/showFormSafe";
+} from "../../tools/ui/containerUi";
+import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 import { uiGameType } from "./gameType";
 

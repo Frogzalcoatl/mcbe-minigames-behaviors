@@ -9,7 +9,7 @@ import {
 } from "@minecraft/server";
 import { minigames } from "../config";
 import { uiPreferences } from "../gui/ui/preferences";
-import { getPlayerFromOrigin } from "../tools/utils/commandOrigin";
+import { getPlayerFromOrigin } from "../tools/commands/commandOrigin";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(

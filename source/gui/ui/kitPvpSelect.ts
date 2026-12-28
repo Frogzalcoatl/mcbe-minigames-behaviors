@@ -4,15 +4,15 @@ import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { KitPvpArena } from "../../games/kitPvp/arena";
 import { KitPvpHub } from "../../games/kitPvp/hub";
+import type { Kit } from "../../tools/combat/kitManager";
+import { clearEntityEquippable, clearEntityInventory } from "../../tools/entities/componentUtils";
+import { Game, GameJoinResult } from "../../tools/minigames/game";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi";
-import { Game, GameJoinResult } from "../../tools/game";
-import type { Kit } from "../../tools/kitManager";
-import { clearEntityEquippable, clearEntityInventory } from "../../tools/utils/componentUtils";
-import { showFormSafeAction } from "../../tools/utils/showFormSafe";
+} from "../../tools/ui/containerUi";
+import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 
 function joinArena(player: Player, arena: KitPvpArena, selectedKit?: Kit): boolean {

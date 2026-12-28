@@ -10,13 +10,13 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { GuiPreference, getGuiPreference } from "../../gui/guiPreference";
 import { uiGameType } from "../../gui/ui/gameType";
+import { Game } from "../../tools/minigames/game";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi";
-import { Game } from "../../tools/game";
-import { showFormSafeAction } from "../../tools/utils/showFormSafe";
+} from "../../tools/ui/containerUi";
+import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { type GameType, type GameTypeInfo, getGameTypeInfo } from "./gameTypes";
 
 function resetAll(instances: readonly Game[], info: GameTypeInfo): void {

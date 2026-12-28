@@ -9,8 +9,8 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
-import { Game, GameJoinResult } from "../tools/game";
-import { getPlayerFromOrigin } from "../tools/utils/commandOrigin";
+import { getPlayerFromOrigin } from "../tools/commands/commandOrigin";
+import { Game, GameJoinResult } from "../tools/minigames/game";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(

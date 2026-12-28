@@ -1,4 +1,7 @@
-import { EliminationSession, type EliminationSessionEndEvent } from "../tools/eliminationSession";
+import {
+	EliminationSession,
+	type EliminationSessionEndEvent,
+} from "../tools/minigames/eliminationSession";
 
 function getPositionList(
 	event: EliminationSessionEndEvent,

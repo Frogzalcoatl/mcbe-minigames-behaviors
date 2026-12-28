@@ -11,10 +11,10 @@ import {
 } from "@minecraft/server";
 import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { KillTracker } from "../../tools/killTracker";
-import { beamFromEntity } from "../../tools/utils/beam";
-import { decrementMainhandItem } from "../../tools/utils/componentUtils";
-import { beamParticles } from "../../tools/utils/particles";
+import { KillTracker } from "../../tools/combat/killTracker";
+import { beamFromEntity } from "../../tools/entities/beam";
+import { decrementMainhandItem } from "../../tools/entities/componentUtils";
+import { beamParticles } from "../../tools/entities/particles";
 
 const typeId: string = MinecraftItemTypes.EndRod;
 const nameTag: string = "§r§bLightning§7 (Use)";

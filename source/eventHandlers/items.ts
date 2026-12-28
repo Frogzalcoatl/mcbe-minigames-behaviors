@@ -1,5 +1,8 @@
 import { minigames } from "../config";
-import type { ItemCooldownCompleteEvent, ItemUseRejectEvent } from "../tools/itemEventManager";
+import type {
+	ItemCooldownCompleteEvent,
+	ItemUseRejectEvent,
+} from "../tools/entities/itemEventManager";
 
 minigames.items.onUseReject.subscribe((event: ItemUseRejectEvent): void => {
 	event.player.sendMessage(

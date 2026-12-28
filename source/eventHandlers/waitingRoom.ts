@@ -3,7 +3,7 @@ import type {
 	WaitingRoom,
 	WaitingRoomJoinEvent,
 	WaitingRoomLeaveEvent,
-} from "../tools/waitingRoom";
+} from "../tools/minigames/waitingRoom";
 
 function onWaitingTick(room: WaitingRoom): void {
 	const players: Player[] = room.players.getAll();

@@ -15,28 +15,28 @@ import { itemLeaveGame } from "../../items/misc/leaveGame";
 import { itemMapVote } from "../../items/misc/mapVote";
 import { itemModeVote } from "../../items/misc/modeVote";
 import { itemSettings } from "../../items/misc/worldSettings";
-import {
-	EliminationSession,
-	type EliminationSessionEndEvent,
-} from "../../tools/eliminationSession";
-import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/game";
-import type { KillTrackerDeathEvent } from "../../tools/killTracker";
-import type { Kit } from "../../tools/kitManager";
-import { SpectatorManager } from "../../tools/spectatorManager";
-import { TaskGroup } from "../../tools/taskGroup";
-import { Timer } from "../../tools/timer";
+import type { KillTrackerDeathEvent } from "../../tools/combat/killTracker";
+import type { Kit } from "../../tools/combat/kitManager";
+import type { ReadonlyPlayerManager } from "../../tools/core/playerManager";
+import { TaskGroup } from "../../tools/core/taskGroup";
+import { Timer } from "../../tools/core/timer";
 import {
 	clearEntityEffects,
 	clearEntityEquippable,
 	clearEntityInventory,
 	spawnSetupForHub,
 	spawnSetupForPvp,
-} from "../../tools/utils/componentUtils";
-import type { TeleportLocation } from "../../tools/utils/locations";
-import type { ReadonlyPlayerManager } from "../../tools/utils/playerManager";
-import { deathMessageFromEvent, formatTimeSeconds } from "../../tools/utils/textFormatting";
-import { VotingManager } from "../../tools/votingManager";
-import { WaitingRoom, WaitingRoomState } from "../../tools/waitingRoom";
+} from "../../tools/entities/componentUtils";
+import {
+	EliminationSession,
+	type EliminationSessionEndEvent,
+} from "../../tools/minigames/eliminationSession";
+import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/minigames/game";
+import { SpectatorManager } from "../../tools/minigames/spectatorManager";
+import { VotingManager } from "../../tools/minigames/votingManager";
+import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom";
+import { deathMessageFromEvent, formatTimeSeconds } from "../../tools/ui/textFormatting";
+import type { TeleportLocation } from "../../tools/world/locations";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { queueWithPlayersWaiting } from "../shared/queuePresets";
 import { settingsTemplateReset } from "../shared/settingsPresets";

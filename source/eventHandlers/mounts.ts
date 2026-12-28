@@ -1,7 +1,7 @@
 import type { DimensionLocation } from "@minecraft/server";
 import { minigames } from "../config";
-import type { MountDespawnBeforeEvent } from "../tools/temporaryMountManager";
-import { spreadParticles } from "../tools/utils/particles";
+import { spreadParticles } from "../tools/entities/particles";
+import type { MountDespawnBeforeEvent } from "../tools/entities/temporaryMountManager";
 
 minigames.temporaryMounts.despawnBeforeEvent.subscribe((event: MountDespawnBeforeEvent): void => {
 	if (event.fromWorldRestart) {

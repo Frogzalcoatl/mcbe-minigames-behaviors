@@ -8,18 +8,18 @@ import {
 import { ActionFormData } from "@minecraft/server-ui";
 import { dummyGameTypeInfo, type GameType, getGameTypeInfo } from "../../games/shared/gameTypes";
 import {
-	ContainerUi,
-	type ContainerUiBeforeOpenEvent,
-	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi";
-import {
 	Game,
 	GameJoinResult,
 	GameState,
 	gameStateFormatted,
 	gameStateToString,
-} from "../../tools/game";
-import { showFormSafeAction } from "../../tools/utils/showFormSafe";
+} from "../../tools/minigames/game";
+import {
+	ContainerUi,
+	type ContainerUiBeforeOpenEvent,
+	type ContainerUiItemSelectEvent,
+} from "../../tools/ui/containerUi";
+import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 
 async function form(

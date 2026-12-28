@@ -1,13 +1,13 @@
 import { GameMode, Player, world } from "@minecraft/server";
 import { minigames } from "../config";
-import { deathLocationTeleport } from "../tools/deathLocationTracker";
+import { deathLocationTeleport } from "../tools/combat/deathLocationTracker";
 import type {
 	EliminationEvent,
 	EliminationManager,
 	EliminationSpawnEvent,
 	PlayerRespawnTickEvent,
-} from "../tools/teams/eliminationManager";
-import type { Team } from "../tools/teams/team";
+} from "../tools/minigames/teams/eliminationManager";
+import type { Team } from "../tools/minigames/teams/team";
 
 function onRespawnTick(event: PlayerRespawnTickEvent): void {
 	if (event.isInitialTick) {

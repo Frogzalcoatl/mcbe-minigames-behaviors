@@ -8,7 +8,7 @@ import {
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { getGameTypeInfo } from "../../games/shared/gameTypes";
-import { Game } from "../../tools/game";
+import { Game } from "../../tools/minigames/game";
 
 const typeId: string = MinecraftItemTypes.Diamond;
 const nameTag = "§r§aMode Vote";

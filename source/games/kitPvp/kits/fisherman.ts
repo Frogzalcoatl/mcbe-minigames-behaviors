@@ -7,8 +7,12 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kitManager";
-import { applyEnchant, giveItemToEntity, setDurability } from "../../../tools/utils/componentUtils";
+} from "../../../tools/combat/kitManager";
+import {
+	applyEnchant,
+	giveItemToEntity,
+	setDurability,
+} from "../../../tools/entities/componentUtils";
 
 function onKill(kitUser: Entity, _dead?: Entity): void {
 	const pufferFish: ItemStack = itemPufferfishProjectile();

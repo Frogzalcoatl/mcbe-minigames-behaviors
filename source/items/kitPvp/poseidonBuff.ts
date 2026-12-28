@@ -1,7 +1,7 @@
 import { GameMode, ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { decrementMainhandItem } from "../../tools/utils/componentUtils";
+import { decrementMainhandItem } from "../../tools/entities/componentUtils";
 
 const typeId: string = MinecraftItemTypes.HeartOfTheSea;
 const nameTag: string = "§r§bPoseidon Buff §7(Use)";

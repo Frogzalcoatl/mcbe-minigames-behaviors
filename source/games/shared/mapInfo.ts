@@ -1,5 +1,5 @@
 import type { StructurePlaceOptions, Vector3 } from "@minecraft/server";
-import type { TeleportLocation } from "../../tools/utils/locations";
+import type { TeleportLocation } from "../../tools/world/locations";
 
 export interface MinigamesMapInfo {
 	readonly area: {

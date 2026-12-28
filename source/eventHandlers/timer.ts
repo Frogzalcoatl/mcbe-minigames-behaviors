@@ -1,6 +1,6 @@
-import type { Timer } from "../tools/timer";
-import type { ReadonlyPlayerManager } from "../tools/utils/playerManager";
-import { formatTimeSeconds } from "../tools/utils/textFormatting";
+import type { ReadonlyPlayerManager } from "../tools/core/playerManager";
+import type { Timer } from "../tools/core/timer";
+import { formatTimeSeconds } from "../tools/ui/textFormatting";
 
 export function defaultTimerActions(
 	timer: Timer,

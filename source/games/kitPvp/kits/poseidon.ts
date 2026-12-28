@@ -15,8 +15,8 @@ import {
 	kitArmorEnchant,
 	kitArmorLockMode,
 	kitInventoryLockMode,
-} from "../../../tools/kitManager";
-import { applyEnchant, giveItem, setDurability } from "../../../tools/utils/componentUtils";
+} from "../../../tools/combat/kitManager";
+import { applyEnchant, giveItem, setDurability } from "../../../tools/entities/componentUtils";
 
 function onKill(kitUser: Entity, _dead?: Entity): void {
 	const inventory: EntityInventoryComponent | undefined = kitUser.getComponent(

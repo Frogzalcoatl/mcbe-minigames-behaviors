@@ -10,14 +10,14 @@ import {
 	getGameTypeInfo,
 	queueGameType,
 } from "../../games/shared/gameTypes";
+import { ColorCode } from "../../tools/core/colorCodes";
+import { Game } from "../../tools/minigames/game";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
 	type ContainerUiItemSelectEvent,
-} from "../../tools/containerUi";
-import { Game } from "../../tools/game";
-import { ColorCode } from "../../tools/utils/colorCodes";
-import { showFormSafeAction } from "../../tools/utils/showFormSafe";
+} from "../../tools/ui/containerUi";
+import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 import { uiGameTypeInstances } from "./gameTypeInstances";
 

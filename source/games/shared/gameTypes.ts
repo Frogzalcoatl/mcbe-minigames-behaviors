@@ -3,7 +3,7 @@
 
 import { ItemLockMode, ItemStack, type Player } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { Game, GameJoinResult } from "../../tools/game";
+import { Game, GameJoinResult } from "../../tools/minigames/game";
 
 const gameTypeInfo = new Map<string, GameTypeInfo>();
 

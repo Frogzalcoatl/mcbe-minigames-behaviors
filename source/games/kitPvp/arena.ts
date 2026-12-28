@@ -1,15 +1,15 @@
 import { GameMode, Player, world } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { Game, GameJoinResult } from "../../tools/game";
 import {
 	KillTracker,
 	type KillTrackerDeathEvent,
 	type KillTrackerRespawnEvent,
-} from "../../tools/killTracker";
-import { changeEntityHealth, spawnSetupForPvp } from "../../tools/utils/componentUtils";
-import { type TeleportLocation, teleportLocation } from "../../tools/utils/locations";
-import { deathMessageFromEvent } from "../../tools/utils/textFormatting";
+} from "../../tools/combat/killTracker";
+import { changeEntityHealth, spawnSetupForPvp } from "../../tools/entities/componentUtils";
+import { Game, GameJoinResult } from "../../tools/minigames/game";
+import { deathMessageFromEvent } from "../../tools/ui/textFormatting";
+import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { GameType, queueGameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { settingsTemplateReset } from "../shared/settingsPresets";
 
