@@ -103,7 +103,7 @@ export class PersistantEntity {
 	}
 
 	private getWorldDynamicProperty(): string {
-		return `frogzalcoatl:presistant_entity_id_${this.uniqueId}`;
+		return `${PersistantEntity._dynamicPropertyPrefix}${this.uniqueId}`;
 	}
 
 	private getEntityIdFromWorld(): string | null {
@@ -113,5 +113,25 @@ export class PersistantEntity {
 
 	private saveEntityIdToWorld(): void {
 		world.setDynamicProperty(this.getWorldDynamicProperty(), this._entityId ?? undefined);
+	}
+
+	private static _dyanamicPropertyIds = new Set<string>();
+
+	private static readonly _dynamicPropertyPrefix = "frogzalcoatl:presistant_entity_id_";
+
+	// Returns amount of removed properties
+	public static cleanupDynamicProperties(): number {
+		let removed = 0;
+		const propertyIds = world.getDynamicPropertyIds();
+		for (const id of propertyIds) {
+			if (
+				id.startsWith(PersistantEntity._dynamicPropertyPrefix) &&
+				!PersistantEntity._dyanamicPropertyIds.has(id)
+			) {
+				world.setDynamicProperty(id, undefined);
+				removed++;
+			}
+		}
+		return removed;
 	}
 }
