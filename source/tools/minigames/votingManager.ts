@@ -15,14 +15,22 @@ export interface VotingManagerValue<T> {
 	readonly value: T;
 }
 
-export interface VotingManagerEvent<T> {
+export interface VotingManagerSetEvent<T> {
 	player: Player;
 	voteIndex: number;
 	voteValue: VotingManagerValue<T>;
 }
 
+export interface VotingManagerRemoveEvent<T> {
+	oldVoteIndex: number;
+	oldVoteValue: VotingManagerValue<T>;
+	player: Player | string;
+	triggeredByForm: boolean;
+}
+
 export class VotingManager<T> {
-	public readonly onVote: EventSignal<VotingManagerEvent<T>>;
+	public readonly onVoteSet: EventSignal<VotingManagerSetEvent<T>>;
+	public readonly onVoteRemove: EventSignal<VotingManagerRemoveEvent<T>>;
 	private _displayName: string;
 	private _containerUiSize: number;
 	private _values: VotingManagerValue<T>[];
@@ -31,7 +39,8 @@ export class VotingManager<T> {
 	private readonly _containerUiItems: ItemStack[];
 
 	public constructor(displayName: string, values: VotingManagerValue<T>[] = []) {
-		this.onVote = new EventSignal();
+		this.onVoteSet = new EventSignal();
+		this.onVoteRemove = new EventSignal();
 		this._displayName = displayName;
 		this._containerUiSize = 1;
 		this._values = values;
@@ -77,7 +86,7 @@ export class VotingManager<T> {
 		this.updateContainerUiItems();
 		const value = this._values[valueIndex];
 		if (value !== undefined) {
-			this.onVote.triggerEvent({
+			this.onVoteSet.triggerEvent({
 				player: player,
 				voteIndex: valueIndex,
 				voteValue: value,
@@ -85,13 +94,29 @@ export class VotingManager<T> {
 		}
 	}
 
-	public removeVote(player: Player | string): boolean {
+	// Returns oldVoteIndex or -1
+	private removeVoteInternal(player: Player | string, triggeredByForm: boolean): boolean {
 		const id = typeof player === "string" ? player : player.id;
-		const deleted = this._votes.delete(id);
-		if (deleted) {
-			this.updateContainerUiItems();
+		const oldVoteIndex = this._votes.get(id);
+		if (oldVoteIndex === undefined) {
+			return false;
 		}
-		return deleted;
+		this._votes.delete(id);
+		this.updateContainerUiItems();
+		const oldVoteValue = this._values[oldVoteIndex];
+		if (oldVoteValue !== undefined) {
+			this.onVoteRemove.triggerEvent({
+				oldVoteIndex,
+				oldVoteValue,
+				player,
+				triggeredByForm,
+			});
+		}
+		return true;
+	}
+
+	public removeVote(player: Player | string): boolean {
+		return this.removeVoteInternal(player, false);
 	}
 
 	public hasVote(player: Player | string): boolean {
@@ -146,7 +171,7 @@ export class VotingManager<T> {
 	private onItemSelection = (event: ContainerUiItemSelectEvent): void => {
 		const currentVote = this._votes.get(event.player.id);
 		if (currentVote !== undefined && currentVote === event.slot) {
-			this.removeVote(event.player);
+			this.removeVoteInternal(event.player, true);
 		} else {
 			this.setVote(event.player, event.slot);
 		}
@@ -224,7 +249,7 @@ export class VotingManager<T> {
 		}
 		const currentVote = this._votes.get(player.id);
 		if (currentVote !== undefined && currentVote === resp.selection) {
-			this.removeVote(player);
+			this.removeVoteInternal(player, true);
 		} else {
 			this.setVote(player, resp.selection);
 		}

@@ -9,7 +9,11 @@ import {
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { sessionManagerPlacementMessage } from "../../eventHandlers/eliminationSession";
-import { onVoteDefault, openVoteUi } from "../../eventHandlers/votingManager";
+import {
+	onVoteRemoveDefault,
+	onVoteSetDefault,
+	openVoteUi,
+} from "../../eventHandlers/votingManager";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
 import { itemLeaveGame } from "../../items/misc/leaveGame";
 import { itemMapVote } from "../../items/misc/mapVote";
@@ -83,9 +87,11 @@ export class Duels extends Game {
 		this.map = Duels.maps[map];
 		this.mode = DuelsMode.Normal;
 		this.mapVote = new VotingManager("Map Vote");
-		this.mapVote.onVote.subscribe(onVoteDefault);
+		this.mapVote.onVoteSet.subscribe(onVoteSetDefault);
+		this.mapVote.onVoteRemove.subscribe(onVoteRemoveDefault);
 		this.modeVote = new VotingManager("Mode Vote", duelsModeVoteValues);
-		this.modeVote.onVote.subscribe(onVoteDefault);
+		this.modeVote.onVoteSet.subscribe(onVoteSetDefault);
+		this.modeVote.onVoteRemove.subscribe(onVoteRemoveDefault);
 		this._tasks = new TaskGroup();
 		this._waitingRoom = new WaitingRoom({
 			countdownDurationSeconds: 15,
@@ -153,7 +159,7 @@ export class Duels extends Game {
 		}
 
 		this._waitingRoom.join(player);
-		this.updateState();
+		this.updateStateBasedOnWaitingRoom();
 
 		const spawn: TeleportLocation = this.map.spawnPoints.waitingRoom;
 		player.teleport(spawn.pos, { dimension: dimension, facingLocation: spawn.facing });
@@ -180,7 +186,7 @@ export class Duels extends Game {
 		}
 	}
 
-	private updateState(): void {
+	private updateStateBasedOnWaitingRoom(): void {
 		if (this._waitingRoom.state !== WaitingRoomState.Closed) {
 			this._state =
 				this._waitingRoom.state === WaitingRoomState.Open ? GameState.Open : GameState.Full;
@@ -188,7 +194,11 @@ export class Duels extends Game {
 	}
 
 	protected override onLeave(playerId: string, playerName: string, disconnected: boolean): void {
-		if (disconnected) {
+		if (
+			disconnected &&
+			this._state === GameState.Active &&
+			this._eliminations.players.has(playerId)
+		) {
 			this.sendMessage(`§7${playerName}§r§7 disconnected`);
 		}
 		this.mapVote.removeVote(playerId);
@@ -196,7 +206,7 @@ export class Duels extends Game {
 		this._waitingRoom.leave(playerId, playerName);
 		this._spectators.remove(playerId);
 		this._eliminations.removePlayer(playerId, playerName, true);
-		this.updateState();
+		this.updateStateBasedOnWaitingRoom();
 	}
 
 	protected override onShutdown(): void {
