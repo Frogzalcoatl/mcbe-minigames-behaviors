@@ -13,7 +13,8 @@ import { itemPreferences } from "../../items/misc/preferences";
 import { itemProfiles } from "../../items/misc/profiles";
 import { itemTeleporter } from "../../items/misc/teleporter";
 import { itemSettings } from "../../items/misc/worldSettings";
-import { Npc, type NpcInteractEvent } from "../../tools/entities/npcManager";
+import { ColorCode } from "../../tools/core/colorCodes";
+import { Npc, type NpcInteractEvent } from "../../tools/entities/npc";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
@@ -27,6 +28,7 @@ import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
 
 registerGameTypeInfo(GameType.MainHub, {
+	colorCode: "§b",
 	displayName: "Main Hub",
 	icon: "textures/items/ender_eye.png",
 	iconItemType: MinecraftItemTypes.EnderEye,
@@ -109,8 +111,10 @@ export class MainHub extends Game {
 	private updateGameNpcs = (): void => {
 		for (const value of this._gameNpcs) {
 			const playerCount = Game.playerCountByType(value.gameType);
-			const displayName = getGameTypeInfo(value.gameType)?.displayName ?? value.gameType;
-			value.npc.nameTag = `${displayName}§r\n§7Players: §e${playerCount}`;
+			const info = getGameTypeInfo(value.gameType);
+			const displayName = info?.displayName ?? value.gameType;
+			const colorCode = info?.colorCode ?? ColorCode.White;
+			value.npc.nameTag = `§l${colorCode}${displayName}§r\n§7Players: §e${playerCount}`;
 			if (!value.npc.isSpawned) {
 				const dimension = this.dimension;
 				if (dimension !== undefined) {

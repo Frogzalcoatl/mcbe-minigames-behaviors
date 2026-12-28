@@ -49,6 +49,7 @@ import type { DuelsMap, DuelsMapInfo } from "./maps";
 import { DuelsMode, duelsModeVoteValues } from "./modes";
 
 registerGameTypeInfo(GameType.Duels, {
+	colorCode: "§c",
 	displayName: "Duels",
 	icon: "textures/items/iron_sword.png",
 	iconItemType: MinecraftItemTypes.IronSword,

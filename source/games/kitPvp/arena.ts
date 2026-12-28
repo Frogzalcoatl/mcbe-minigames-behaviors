@@ -15,6 +15,7 @@ import { GameType, queueGameType, registerGameTypeInfo, sendToHub } from "../sha
 import { settingsTemplateReset } from "../shared/settingsHelpers";
 
 registerGameTypeInfo(GameType.KitPvpArena, {
+	colorCode: "§d",
 	displayName: "Kit Pvp Arena",
 	icon: "textures/items/blaze_powder.png",
 	iconItemType: MinecraftItemTypes.BlazePowder,

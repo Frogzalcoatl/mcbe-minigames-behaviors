@@ -3,6 +3,7 @@
 
 import { ItemLockMode, ItemStack, type Player } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
+import { ColorCode } from "../../tools/core/colorCodes";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 
 const gameTypeInfo = new Map<string, GameTypeInfo>();
@@ -16,6 +17,7 @@ export const GameType = {
 export type GameType = (typeof GameType)[keyof typeof GameType];
 
 export interface GameTypeInfo {
+	colorCode: ColorCode;
 	displayName: string;
 	icon: string;
 	iconItemType: string;
@@ -83,6 +85,7 @@ export function sendToHub(player: Player, displayIndex?: number): GameJoinResult
 
 export function dummyGameTypeInfo(type: string): GameTypeInfo {
 	return {
+		colorCode: ColorCode.White,
 		displayName: type,
 		icon: "unknown",
 		iconItemType: MinecraftItemTypes.Barrier,

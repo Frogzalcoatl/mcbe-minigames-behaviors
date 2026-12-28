@@ -15,6 +15,7 @@ import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
 
 registerGameTypeInfo(GameType.KitPvpHub, {
+	colorCode: "§d",
 	displayName: "Kit Pvp",
 	icon: "textures/items/blaze_powder.png",
 	iconItemType: MinecraftItemTypes.BlazePowder,
