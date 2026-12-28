@@ -32,8 +32,8 @@ export interface DuelsMapInfo {
 Duels.maps = {
 	[DuelsMap.Mangrove]: {
 		area: {
-			from: { x: -100, y: -64, z: -100 },
-			to: { x: 100, y: 64, z: 100 },
+			from: { x: -135, y: -32, z: -70 },
+			to: { x: 40, y: 64, z: 70 },
 		},
 		builders: ["Frogzalcoatl"],
 		name: "Mangrove",
