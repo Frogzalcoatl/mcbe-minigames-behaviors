@@ -30,7 +30,12 @@ export class SpectatorManager {
 		}
 		this._boundsTracker.addPlayer(player);
 		player.setGameMode(GameMode.Spectator);
-		player.teleport(this._boundsTracker.bounds.getCenter(), { dimension: dimension });
+		if (
+			player.dimension.id !== dimension.id ||
+			!this._boundsTracker.bounds.isInside(player.location)
+		) {
+			player.teleport(this._boundsTracker.bounds.getCenter(), { dimension: dimension });
+		}
 		return true;
 	}
 
