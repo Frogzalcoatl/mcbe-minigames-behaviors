@@ -5,13 +5,14 @@ import {
 	PlayerPermissionLevel,
 	world,
 } from "@minecraft/server";
-import { MinecraftItemTypes } from "@minecraft/vanilla-data";
+import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { itemKitPvpSelect } from "../../items/kitPvp/kitPvpSelect";
 import { itemPreferences } from "../../items/misc/preferences";
 import { itemTeleporter } from "../../items/misc/teleporter";
 import { itemSettings } from "../../items/misc/worldSettings";
 import type { Kit } from "../../tools/combat/kitManager";
+import { MAX_EFFECT_DURATION } from "../../tools/entities/componentUtils";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
 import { GameType, registerGameTypeInfo } from "../shared/gameTypes";
@@ -47,6 +48,10 @@ export class KitPvpHub extends Game {
 		}
 		this.addPlayer(player);
 		spawnSetupForHub(player);
+		player.addEffect(MinecraftEffectTypes.NightVision, MAX_EFFECT_DURATION, {
+			amplifier: 255,
+			showParticles: false,
+		});
 		const inventory = player.getComponent(EntityComponentTypes.Inventory);
 		if (inventory !== undefined) {
 			inventory.container.setItem(2, itemPreferences());
@@ -58,7 +63,10 @@ export class KitPvpHub extends Game {
 		}
 		const spawn: DimensionLocation = { dimension: dimension, x: 0.5, y: 0, z: 0.5 };
 		player.setSpawnPoint(spawn);
-		player.teleport(spawn, { dimension: dimension });
+		player.teleport(spawn, {
+			dimension: dimension,
+			facingLocation: { x: spawn.x, y: spawn.y, z: spawn.z - 1 },
+		});
 		return GameJoinResult.Success;
 	}
 
@@ -74,6 +82,10 @@ export class KitPvpHub extends Game {
 			);
 			return;
 		}
-		minigames.structures.load("ghostly/shopNoChests", { x: -33, y: -3, z: -41 }, dimension);
+		minigames.structures.load(
+			"frogzalcoatl/lobby/darkHouse",
+			{ x: -23, y: -6, z: -21 },
+			dimension,
+		);
 	}
 }

@@ -40,6 +40,7 @@ minigames.structures.addIds(
 	"frogzalcoatl/duels/mooshroom",
 	"frogzalcoatl/duels/sumo",
 	"frogzalcoatl/skywars/waitingArea",
+	"frogzalcoatl/lobby/darkHouse",
 	"frogzalcoatl/lobby/minersRealm",
 	"frogzalcoatl/bedwars/chambers/base",
 	"frogzalcoatl/bedwars/chambers/diamonds",
