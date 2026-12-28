@@ -10,8 +10,8 @@ import {
 import { changeEntityHealth, spawnSetupForPvp } from "../../tools/utils/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/utils/locations";
 import { deathMessageFromEvent } from "../../tools/utils/textFormatting";
-import { GameType, queueGameType, registerGameTypeInfo, sendToHub } from "../misc/gameTypes";
-import { settingsTemplateReset } from "../misc/settingsPresets";
+import { GameType, queueGameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
+import { settingsTemplateReset } from "../shared/settingsPresets";
 
 registerGameTypeInfo(GameType.KitPvpArena, {
 	displayName: "Kit Pvp Arena",

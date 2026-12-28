@@ -6,7 +6,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { sendToHub } from "../../games/misc/gameTypes";
+import { sendToHub } from "../../games/shared/gameTypes";
 
 const typeId: string = MinecraftItemTypes.RedDye;
 const nameTag: string = "§r§cLeave";

@@ -9,7 +9,7 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
-import { type GameType, gameTypesArrByPublicity, queueGameType } from "../games/misc/gameTypes";
+import { type GameType, gameTypesArrByPublicity, queueGameType } from "../games/shared/gameTypes";
 import { uiTeleporter } from "../gui/ui/teleporter";
 import { getPlayerFromOrigin } from "../tools/utils/commandOrigin";
 

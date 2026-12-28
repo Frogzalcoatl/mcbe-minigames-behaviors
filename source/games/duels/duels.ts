@@ -37,9 +37,9 @@ import type { ReadonlyPlayerManager } from "../../tools/utils/playerManager";
 import { deathMessageFromEvent, formatTimeSeconds } from "../../tools/utils/textFormatting";
 import { VotingManager } from "../../tools/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/waitingRoom";
-import { GameType, registerGameTypeInfo, sendToHub } from "../misc/gameTypes";
-import { queueWithPlayersWaiting } from "../misc/queuePresets";
-import { settingsTemplateReset } from "../misc/settingsPresets";
+import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
+import { queueWithPlayersWaiting } from "../shared/queuePresets";
+import { settingsTemplateReset } from "../shared/settingsPresets";
 import type { DuelsMap, DuelsMapInfo } from "./maps";
 import { DuelsMode, duelsModeVoteValues } from "./modes";
 

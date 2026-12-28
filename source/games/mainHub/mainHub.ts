@@ -15,9 +15,9 @@ import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult } from "../../tools/game";
 import { spawnSetupForHub } from "../../tools/utils/componentUtils";
 import { type TeleportLocation, teleportLocation } from "../../tools/utils/locations";
-import { GameType, registerGameTypeInfo } from "../misc/gameTypes";
-import { queueRandomFromDiffGameType } from "../misc/queuePresets";
-import { settingsTemplateReset } from "../misc/settingsPresets";
+import { GameType, registerGameTypeInfo } from "../shared/gameTypes";
+import { queueRandomFromDiffGameType } from "../shared/queuePresets";
+import { settingsTemplateReset } from "../shared/settingsPresets";
 
 registerGameTypeInfo(GameType.MainHub, {
 	displayName: "Main Hub",

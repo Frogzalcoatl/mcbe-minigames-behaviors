@@ -9,7 +9,7 @@ import {
 	gameTypesArrByPublicity,
 	getGameTypeInfo,
 	queueGameType,
-} from "../../games/misc/gameTypes";
+} from "../../games/shared/gameTypes";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,

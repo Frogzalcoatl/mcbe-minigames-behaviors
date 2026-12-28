@@ -14,9 +14,9 @@ import { itemSettings } from "../../items/misc/worldSettings";
 import { Game, GameJoinResult } from "../../tools/game";
 import type { Kit } from "../../tools/kitManager";
 import { spawnSetupForHub } from "../../tools/utils/componentUtils";
-import { GameType, registerGameTypeInfo } from "../misc/gameTypes";
-import { queueRandomFromDiffGameType } from "../misc/queuePresets";
-import { settingsTemplateReset } from "../misc/settingsPresets";
+import { GameType, registerGameTypeInfo } from "../shared/gameTypes";
+import { queueRandomFromDiffGameType } from "../shared/queuePresets";
+import { settingsTemplateReset } from "../shared/settingsPresets";
 
 registerGameTypeInfo(GameType.KitPvpHub, {
 	displayName: "Kit Pvp",

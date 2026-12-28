@@ -9,7 +9,7 @@ import {
 	system,
 } from "@minecraft/server";
 import { minigames } from "../config";
-import { sendToHub } from "../games/misc/gameTypes";
+import { sendToHub } from "../games/shared/gameTypes";
 import { getPlayerFromOrigin } from "../tools/utils/commandOrigin";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {

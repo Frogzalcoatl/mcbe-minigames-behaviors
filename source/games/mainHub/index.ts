@@ -1,6 +1,6 @@
 import { type PlayerSpawnAfterEvent, world } from "@minecraft/server";
 import { teleportLocationDefault } from "../../tools/utils/locations";
-import { GameType, queueGameType } from "../misc/gameTypes";
+import { GameType, queueGameType } from "../shared/gameTypes";
 import { MainHub } from "./mainHub";
 
 const hubCount = 1;

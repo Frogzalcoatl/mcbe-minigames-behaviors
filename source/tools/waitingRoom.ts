@@ -209,24 +209,15 @@ export class WaitingRoom {
 		});
 	}
 
-	public reset(): void {
+	public shutdown(): void {
 		this.stopCountdownTick();
 		this.stopWaitingTick();
-		this.secondsRemaining = this.countdownDurationSeconds;
 		this._players.shutdown();
-		this._state = WaitingRoomState.Open;
+		this.secondsRemaining = this.countdownDurationSeconds;
 	}
 
-	public shutdown(): void {
-		if (this._waitingIntervalId !== null) {
-			system.clearRun(this._waitingIntervalId);
-			this._waitingIntervalId = null;
-		}
-		if (this._countdownIntervalId !== null) {
-			system.clearRun(this._countdownIntervalId);
-			this._countdownIntervalId = null;
-		}
-		this._players.shutdown();
-		this.secondsRemaining = 0;
+	public reset(): void {
+		this.shutdown();
+		this._state = WaitingRoomState.Open;
 	}
 }

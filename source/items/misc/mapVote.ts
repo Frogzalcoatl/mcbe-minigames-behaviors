@@ -7,7 +7,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { getGameTypeInfo } from "../../games/misc/gameTypes";
+import { getGameTypeInfo } from "../../games/shared/gameTypes";
 import { Game } from "../../tools/game";
 
 const typeId: string = MinecraftItemTypes.Emerald;

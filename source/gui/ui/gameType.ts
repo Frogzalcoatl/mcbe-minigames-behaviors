@@ -12,7 +12,7 @@ import {
 	type GameTypeInfo,
 	gameTypeInfoKeys,
 	getGameTypeInfo,
-} from "../../games/misc/gameTypes";
+} from "../../games/shared/gameTypes";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
