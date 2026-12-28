@@ -2,8 +2,8 @@
 import {
 	type Dimension,
 	EntityComponentTypes,
+	type EntityDieAfterEvent,
 	type EntityHitEntityAfterEvent,
-	type EntityRemoveAfterEvent,
 	Player,
 	type PlayerInteractWithEntityBeforeEvent,
 	system,
@@ -122,8 +122,8 @@ export class Npc {
 		}
 	};
 
-	private static entityRemove = (event: EntityRemoveAfterEvent): void => {
-		Npc._npcIds.delete(event.removedEntityId);
+	private static entityDie = (event: EntityDieAfterEvent): void => {
+		Npc._npcIds.delete(event.deadEntity.id);
 	};
 
 	private static _isInitialized = false;
@@ -132,7 +132,7 @@ export class Npc {
 		if (!Npc._isInitialized) {
 			world.afterEvents.entityHitEntity.subscribe(Npc.entityHitEntity);
 			world.beforeEvents.playerInteractWithEntity.subscribe(Npc.playerInteractWithEntity);
-			world.afterEvents.entityRemove.subscribe(Npc.entityRemove);
+			world.afterEvents.entityDie.subscribe(Npc.entityDie);
 			Npc._isInitialized = true;
 		}
 	}
@@ -141,7 +141,7 @@ export class Npc {
 		if (Npc._isInitialized) {
 			world.afterEvents.entityHitEntity.unsubscribe(Npc.entityHitEntity);
 			world.beforeEvents.playerInteractWithEntity.unsubscribe(Npc.playerInteractWithEntity);
-			world.afterEvents.entityRemove.unsubscribe(Npc.entityRemove);
+			world.afterEvents.entityDie.unsubscribe(Npc.entityDie);
 			Npc._isInitialized = false;
 		}
 	}

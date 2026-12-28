@@ -1,8 +1,8 @@
 /** biome-ignore-all lint/style/useExportsLast: Running init below export */
 import {
 	type Dimension,
+	type EntityDieAfterEvent,
 	type EntityLoadAfterEvent,
-	type EntityRemoveAfterEvent,
 	type Vector3,
 	world,
 } from "@minecraft/server";
@@ -67,8 +67,8 @@ export class FloatingText {
 		}
 	};
 
-	private static entityRemove = (event: EntityRemoveAfterEvent): void => {
-		FloatingText._entityIds.delete(event.removedEntityId);
+	private static entityDie = (event: EntityDieAfterEvent): void => {
+		FloatingText._entityIds.delete(event.deadEntity.id);
 	};
 
 	private static _isInitialized = false;
@@ -76,7 +76,7 @@ export class FloatingText {
 	public static init(): void {
 		if (!FloatingText._isInitialized) {
 			world.afterEvents.entityLoad.subscribe(FloatingText.entityLoad);
-			world.afterEvents.entityRemove.subscribe(FloatingText.entityRemove);
+			world.afterEvents.entityDie.subscribe(FloatingText.entityDie);
 			FloatingText._isInitialized = true;
 		}
 	}
@@ -84,7 +84,7 @@ export class FloatingText {
 	public static shutdown(): void {
 		if (FloatingText._isInitialized) {
 			world.afterEvents.entityLoad.unsubscribe(FloatingText.entityLoad);
-			world.afterEvents.entityRemove.unsubscribe(FloatingText.entityRemove);
+			world.afterEvents.entityDie.unsubscribe(FloatingText.entityDie);
 			FloatingText._isInitialized = false;
 		}
 	}
