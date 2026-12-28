@@ -16,8 +16,8 @@ import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { GameType, registerGameTypeInfo } from "../shared/gameTypes";
-import { queueRandomFromDiffGameType } from "../shared/queuePresets";
-import { settingsTemplateReset } from "../shared/settingsPresets";
+import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
+import { settingsTemplateReset } from "../shared/settingsHelpers";
 
 registerGameTypeInfo(GameType.MainHub, {
 	displayName: "Main Hub",

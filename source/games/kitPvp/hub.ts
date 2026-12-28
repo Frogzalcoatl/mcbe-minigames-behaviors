@@ -16,8 +16,8 @@ import { MAX_EFFECT_DURATION } from "../../tools/entities/componentUtils";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
 import { GameType, registerGameTypeInfo } from "../shared/gameTypes";
-import { queueRandomFromDiffGameType } from "../shared/queuePresets";
-import { settingsTemplateReset } from "../shared/settingsPresets";
+import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
+import { settingsTemplateReset } from "../shared/settingsHelpers";
 
 registerGameTypeInfo(GameType.KitPvpHub, {
 	displayName: "Kit Pvp",

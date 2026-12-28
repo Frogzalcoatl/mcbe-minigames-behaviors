@@ -12,7 +12,7 @@ import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForPvp } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { GameType, queueGameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
-import { settingsTemplateReset } from "../shared/settingsPresets";
+import { settingsTemplateReset } from "../shared/settingsHelpers";
 
 registerGameTypeInfo(GameType.KitPvpArena, {
 	displayName: "Kit Pvp Arena",

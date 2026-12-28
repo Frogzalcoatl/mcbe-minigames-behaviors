@@ -42,8 +42,8 @@ import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom
 import { formatTimeSeconds } from "../../tools/ui/textFormatting";
 import type { TeleportLocation } from "../../tools/world/locations";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
-import { queueWithPlayersWaiting } from "../shared/queuePresets";
-import { settingsTemplateReset } from "../shared/settingsPresets";
+import { queueWithPlayersWaiting } from "../shared/queueHelpers";
+import { settingsTemplateReset } from "../shared/settingsHelpers";
 import type { DuelsMap, DuelsMapInfo } from "./maps";
 import { DuelsMode, duelsModeVoteValues } from "./modes";
 
@@ -64,7 +64,9 @@ registerGameTypeInfo(GameType.Duels, {
 		}
 		openVoteUi(player, game.modeVote);
 	},
-	queue: queueWithPlayersWaiting,
+	queue: function queue(player: Player, games: readonly Game[]): GameJoinResult {
+		return queueWithPlayersWaiting(player, games, GameType.Duels);
+	},
 	async settingsUi(viewer: Player): Promise<void> {
 		settingsTemplateReset(viewer, GameType.Duels);
 	},

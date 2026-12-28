@@ -1,5 +1,6 @@
 import type { Player } from "@minecraft/server";
 import { Game, GameJoinResult, GameState } from "../../tools/minigames/game";
+import { getGameTypeInfo } from "./gameTypes";
 
 // Queues a random game if player is currently in a different type.
 // If player is in the same game type they simply rejoin their current instance.
@@ -35,11 +36,19 @@ export function queueRandomFromDiffGameType(
 export function queueWithPlayersWaiting<T extends Game>(
 	player: Player,
 	games: readonly T[],
+	gameType: string,
 ): GameJoinResult {
+	const currentGame = Game.findPlayer(player.id);
+	const shouldIgnoreCurrentGame = currentGame !== undefined && currentGame.type === gameType;
+
 	const waitingGames: Game[] = [];
 	const emptyGames: Game[] = [];
 	for (const game of games) {
-		if (game.state !== GameState.Open || game.canJoin(player) !== GameJoinResult.Success) {
+		if (
+			game.state !== GameState.Open ||
+			game.canJoin(player) !== GameJoinResult.Success ||
+			(shouldIgnoreCurrentGame && game.id === currentGame.id)
+		) {
 			continue;
 		}
 		const players = game.players;
@@ -66,5 +75,6 @@ export function queueWithPlayersWaiting<T extends Game>(
 			return GameJoinResult.Success;
 		}
 	}
+	player.sendMessage(`§cUnable to queue ${getGameTypeInfo(gameType)?.displayName ?? gameType}`);
 	return GameJoinResult.Failure;
 }
