@@ -21,6 +21,18 @@ export function spawnSetupForHub(player: Player): void {
 		amplifier: 255,
 		showParticles: false,
 	});
+	player.addEffect(MinecraftEffectTypes.FireResistance, MAX_EFFECT_DURATION, {
+		amplifier: 255,
+		showParticles: false,
+	});
+	player.addEffect(MinecraftEffectTypes.WaterBreathing, MAX_EFFECT_DURATION, {
+		amplifier: 255,
+		showParticles: false,
+	});
+	player.addEffect(MinecraftEffectTypes.Resistance, MAX_EFFECT_DURATION, {
+		amplifier: 255,
+		showParticles: false,
+	});
 	player.setGameMode(GameMode.Adventure);
 }
 
