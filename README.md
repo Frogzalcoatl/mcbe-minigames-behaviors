@@ -73,13 +73,13 @@ This project includes a folder of modular, reusable features in ``source/tools/`
 
 ### World
 - Vector3 Bounds Tracker
-- Structure Manager
+- [Structure Manager](https://github.com/Frogzalcoatl/mcbe-minigames-behaviors#structure-manager)
 - Custom Dimension Manager
 - Location Utils (Vector3 & TeleportLocation)
 
 Documentation will be written for these features in the future, but for now, they are simply listed here.
 
-## Structures
+## Structure Manager
 This project does not rely on a world file.
 It solely uses structure files to improve ease of collaboration.
 
