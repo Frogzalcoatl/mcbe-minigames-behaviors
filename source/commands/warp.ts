@@ -42,7 +42,14 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 				};
 			}
 			const warpPlayer = firstPlayer;
+			if (warpPlayer.id === player.id) {
+				return {
+					message: "You cannot warp to yourself",
+					status: CustomCommandStatus.Failure,
+				};
+			}
 			system.run(() => {
+				player.sendMessage(`§dWarping to §e${warpPlayer.name}`);
 				const game = Game.findPlayer(warpPlayer.id);
 				if (game === undefined || game.canJoin(player) === GameJoinResult.Failure) {
 					player.sendMessage(`§cUnable to join ${warpPlayer.name}`);
