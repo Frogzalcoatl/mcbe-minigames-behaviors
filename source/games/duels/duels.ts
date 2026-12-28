@@ -15,6 +15,7 @@ import { itemLeaveGame } from "../../items/misc/leaveGame";
 import { itemMapVote } from "../../items/misc/mapVote";
 import { itemModeVote } from "../../items/misc/modeVote";
 import { itemSettings } from "../../items/misc/worldSettings";
+import { deathMessageFromEvent } from "../../tools/combat/deathMessages";
 import type { KillTrackerDeathEvent } from "../../tools/combat/killTracker";
 import type { Kit } from "../../tools/combat/kitManager";
 import type { ReadonlyPlayerManager } from "../../tools/core/playerManager";
@@ -35,7 +36,7 @@ import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/
 import { SpectatorManager } from "../../tools/minigames/spectatorManager";
 import { VotingManager } from "../../tools/minigames/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom";
-import { deathMessageFromEvent, formatTimeSeconds } from "../../tools/ui/textFormatting";
+import { formatTimeSeconds } from "../../tools/ui/textFormatting";
 import type { TeleportLocation } from "../../tools/world/locations";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { queueWithPlayersWaiting } from "../shared/queuePresets";
