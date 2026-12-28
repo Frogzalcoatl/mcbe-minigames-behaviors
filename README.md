@@ -17,28 +17,65 @@ Below is a list of games I'm interested in adding.
 
 ## Features
 This project includes a folder of modular, reusable features in ``source/tools/``.
-These include:
 
-- Vector3 Bounds Tracker 
-- Kit Manager
-- Simulated Player Manager
-- Structure Manager
-- Teams
-- Elimination Manager for Teams (respawns etc.)
-- Chat Cooldown / Styling Manager
-- Container UI
-- Custom Dimension Manager
+### Combat
 - Death Location Tracker
+- Death Messages (Custom)
 - Death Time Tracker
-- Abstract Game class
-- Item Event Manager (Item Use, Item Cooldowns, and Player Swing)
 - Java Golden Apple Behavior
 - Kill Tracker
+- Kit Manager
+
+### Commands
+- Reusable GameMode command enum
+- CustomCommandOrigin utils
+
+### Core
+- Array Helpers
+- Color Code Enum (§ codes)
+- Dye Color Id Enum (For item types - ex: ``${DyeColorId.White}_wool`` -> ``"white_wool"``)
+- Entity State (Determine whether player is truly invalid or dead)
+- Event Signal Type
+- Heap Type (Priority Queues)
+- Player Manager (Automatic disconnect cleanup)
+- Task Group (For easier batch system.clearRuns)
+- Timer
+
+### Dev
+- Simulated Player Manager
+- Simulated Player Commands
+
+### Entities
+- Beam Helper (Simulates beam from entity head which runs a callback on hit)
+- Entity/Item Component Utilities
+- Shoot Fireball From Entity Helper
+- Item Event Manager (Item Use, Item Cooldowns, and Player Swing)
+- Leap Helper (Similar to The Hive leap items)
+- Particle Helpers
 - Projectile Tracker
-- Spectator Manager
 - Temporary Mount Manager
-- Voting UI Manager
+
+### Minigames
+- Teams
+- Elimination Manager for Teams (respawns etc.)
+- Elimination Session (For solo game modes)
+- Abstract Game class
+- Hub/Pvp Spawn helpers (effects, clearing inventory, etc.)
+- Spectator Manager
+- Voting Manager
 - Waiting Rooms
+
+### UI
+- Chat Cooldown / Styling Manager
+- Container UI
+- "Show Form Safe" (To avoid unnecessary errors thrown by mojang)
+- Text Formatting Helpers
+
+### World
+- Vector3 Bounds Tracker
+- Structure Manager
+- Custom Dimension Manager
+- Location Utils (Vector3 & TeleportLocation)
 
 Documentation will be written for these features in the future, but for now, they are simply listed here.
 
