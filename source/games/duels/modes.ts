@@ -21,6 +21,6 @@ export const duelsModeVoteValues: VotingManagerValue<DuelsMode>[] = [
 		displayName: "Bow",
 		iconForm: "textures/items/bow_standby.png",
 		iconItemType: MinecraftItemTypes.Bow,
-		value: DuelsMode.Normal,
+		value: DuelsMode.Bow,
 	},
 ];

@@ -233,7 +233,7 @@ export class Duels extends Game {
 			return;
 		}
 		this._state = GameState.Resetting;
-		// minigames.structures.load(this.map.structure.id, this.map.structure.location, dimension);
+		minigames.structures.load(this.map.structure.id, this.map.structure.location, dimension);
 		this._state = GameState.Open;
 	};
 
@@ -271,6 +271,11 @@ export class Duels extends Game {
 			return;
 		}
 
+		const modeVoteResult = this.modeVote.getWinner();
+		this.mode = modeVoteResult.winner?.value ?? DuelsMode.Normal;
+		this.sendMessage(
+			`Mode: §e${duelsModeVoteValues[this.mode]?.displayName} §r§7(${modeVoteResult.votes} Vote${modeVoteResult.votes !== 1 ? "s" : ""})`,
+		);
 		const kit = Duels.kits.get(this.mode);
 		const actionbar = "§cFight!";
 		for (const p of players) {
