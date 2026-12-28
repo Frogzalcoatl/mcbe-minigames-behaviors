@@ -8,7 +8,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { sessionManagerPlacementMessage } from "../../eventHandlers/sessionManager";
+import { sessionManagerPlacementMessage } from "../../eventHandlers/eliminationSession";
 import { onVoteDefault, openVoteUi } from "../../eventHandlers/votingManager";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
 import { itemLeaveGame } from "../../items/misc/leaveGame";
@@ -223,7 +223,8 @@ export class Duels extends Game {
 			return;
 		}
 		this._state = GameState.Resetting;
-		minigames.structures.load(this.map.structure.id, this.map.structure.location, dimension);
+		// minigames.structures.load(this.map.structure.id, this.map.structure.location, dimension);
+		this._state = GameState.Open;
 	};
 
 	private outOfTime = (): void => {
@@ -326,6 +327,10 @@ export class Duels extends Game {
 	private playerRespawn = (event: PlayerSpawnAfterEvent): void => {
 		if (!event.initialSpawn && this.players.has(event.player)) {
 			this.addSpectator(event.player);
+			const deathLocation = minigames.deathLocations.getDeathLocation(event.player.id);
+			if (deathLocation !== undefined) {
+				event.player.teleport(deathLocation.pos, { dimension: deathLocation.dimension });
+			}
 		}
 	};
 
@@ -344,8 +349,16 @@ export class Duels extends Game {
 	}
 
 	private onMatchEnd = (event: EliminationSessionEndEvent): void => {
+		this._timer.pause();
 		const message = sessionManagerPlacementMessage(event);
 		this.sendMessage(message);
+		for (const p of this.players.getAll()) {
+			if (!this._spectators.players.has(p)) {
+				this.addSpectator(p);
+			}
+		}
+		this.sendMessage("§cReturning to hub in 10 seconds...");
+		this._tasks.timeout(this.reset, 200);
 	};
 
 	public static maps: Record<DuelsMap, DuelsMapInfo>;

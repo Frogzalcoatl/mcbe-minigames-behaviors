@@ -90,4 +90,48 @@ export class EliminationSession {
 	private onDeath = (event: KillTrackerDeathEvent): void => {
 		this.eliminate(event.deadPlayerId, event.deadPlayerName);
 	};
+
+	// position: 1 = fist place, 2 = second place, etc
+	public static getPositionFromEvent(
+		event: EliminationSessionEndEvent,
+		position: number,
+	): EliminationSessionPlacement[] {
+		if (position === 1 && event.winners.length > 0) {
+			return event.winners.map((v) => {
+				return { eliminationTimestamp: Infinity, playerId: v.id, playerName: v.name };
+			});
+		}
+		let currentPosition = 1;
+		let currentDeathTimestamp = Infinity;
+		let i = event.placements.length - 1;
+		for (; i >= 0; i--) {
+			const current = event.placements[i];
+			if (current === undefined) {
+				continue;
+			}
+			if (currentPosition === position) {
+				currentDeathTimestamp = current.eliminationTimestamp;
+				break;
+			}
+			if (current.eliminationTimestamp < currentDeathTimestamp) {
+				currentPosition++;
+			}
+		}
+		if (currentPosition !== position) {
+			return [];
+		}
+		const requestedPlacements: EliminationSessionPlacement[] = [];
+		for (; i >= 0; i--) {
+			const current = event.placements[i];
+			if (current === undefined) {
+				continue;
+			}
+			if (current.eliminationTimestamp === currentDeathTimestamp) {
+				requestedPlacements.push(current);
+			} else {
+				break;
+			}
+		}
+		return requestedPlacements;
+	}
 }
