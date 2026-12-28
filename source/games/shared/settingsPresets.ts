@@ -20,7 +20,7 @@ import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { type GameType, type GameTypeInfo, getGameTypeInfo } from "./gameTypes";
 
 function resetAll(instances: readonly Game[], info: GameTypeInfo): void {
-	world.sendMessage(`§6 Resetting all ${info.displayName} instances!`);
+	world.sendMessage(`§6Resetting all ${info.displayName} instances!`);
 	for (const game of instances) {
 		game.reset();
 	}
