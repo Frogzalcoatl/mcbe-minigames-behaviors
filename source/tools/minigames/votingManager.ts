@@ -28,6 +28,16 @@ export interface VotingManagerRemoveEvent<T> {
 	triggeredByForm: boolean;
 }
 
+export interface VotingManagerWinnersResult<T> {
+	votes: number;
+	winners: VotingManagerValue<T>[];
+}
+
+export interface VotingManagerWinnerResult<T> {
+	votes: number;
+	winner: VotingManagerValue<T> | undefined;
+}
+
 export class VotingManager<T> {
 	public readonly onVoteSet: EventSignal<VotingManagerSetEvent<T>>;
 	public readonly onVoteRemove: EventSignal<VotingManagerRemoveEvent<T>>;
@@ -144,24 +154,40 @@ export class VotingManager<T> {
 		return amount;
 	}
 
-	public getWinners(): T[] {
+	public getWinners(): VotingManagerWinnersResult<T> {
 		const votes: number[] = [];
 		let highest = 0;
 		for (const [, voteIndex] of this._votes) {
 			votes[voteIndex] = (votes[voteIndex] ?? 0) + 1;
 			highest = Math.max(votes[voteIndex], highest);
 		}
-		const winners: T[] = [];
+		const winners: VotingManagerValue<T>[] = [];
 		for (let i = 0; i < votes.length; i++) {
 			const current = votes[i];
 			if (current !== undefined && current >= highest) {
 				const voteValue = this._values[i];
 				if (voteValue !== undefined) {
-					winners.push(voteValue.value);
+					winners.push(voteValue);
 				}
 			}
 		}
-		return winners;
+		return { votes: highest, winners };
+	}
+
+	// Returns a random winner from this.getWinners
+	public getWinner(): VotingManagerWinnerResult<T> {
+		const result = this.getWinners();
+		const randomIndex = Math.floor(Math.random() * result.winners.length);
+		for (let i = 0; i < result.winners.length; i++) {
+			const current = result.winners[(i + randomIndex) % result.winners.length];
+			if (current !== undefined) {
+				return {
+					votes: result.votes,
+					winner: current,
+				};
+			}
+		}
+		return { votes: 0, winner: undefined };
 	}
 
 	private beforeOpen = (event: ContainerUiBeforeOpenEvent): void => {
