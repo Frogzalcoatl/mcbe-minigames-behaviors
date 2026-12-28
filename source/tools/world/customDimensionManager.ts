@@ -22,6 +22,7 @@ export class CustomDimensionManager {
 		for (const id of this._dimensionIds) {
 			event.dimensionRegistry.registerCustomDimension(id);
 		}
+		this._dimensionIds.clear(); // ids are no longer needed
 	};
 
 	public init(): void {
