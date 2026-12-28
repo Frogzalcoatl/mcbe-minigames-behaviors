@@ -33,9 +33,9 @@ registerGameTypeInfo(GameType.MainHub, {
 export class MainHub extends Game {
 	public spawn: TeleportLocation;
 
-	public constructor(id: string, spawn: TeleportLocation) {
+	public constructor(id: string, spawn: Vector3) {
 		super(id, GameType.MainHub, minigames.dimensions.register(id));
-		this.spawn = spawn;
+		this.spawn = { facing: { x: spawn.x - 1, y: spawn.y, z: spawn.z }, pos: spawn };
 	}
 
 	public join(player: Player): GameJoinResult {
@@ -80,10 +80,10 @@ export class MainHub extends Game {
 			return;
 		}
 		const loadPos: Vector3 = {
-			x: this.spawn.pos.x - 55,
-			y: this.spawn.pos.y - 11,
-			z: this.spawn.pos.z - 59,
+			x: this.spawn.pos.x - 28,
+			y: this.spawn.pos.y - 22,
+			z: this.spawn.pos.z - 29,
 		};
-		minigames.structures.load("ghostly/spawn", loadPos, dimension);
+		minigames.structures.load("frogzalcoatl/lobby/frogland", loadPos, dimension);
 	}
 }
