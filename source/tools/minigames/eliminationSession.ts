@@ -91,7 +91,7 @@ export class EliminationSession {
 		this.eliminate(event.deadPlayerId, event.deadPlayerName);
 	};
 
-	// position: 1 = fist place, 2 = second place, etc
+	// position: 1 = first place, 2 = second place, etc
 	public static getPositionFromEvent(
 		event: EliminationSessionEndEvent,
 		position: number,
