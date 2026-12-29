@@ -11,7 +11,6 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
-import { EventSignal } from "../core/eventSignal";
 import { FloatingText } from "./floatingText";
 import { PersistentEntity, type PersistentEntitySpawnOptions } from "./persistantEntity";
 
@@ -22,7 +21,7 @@ export interface NpcInteractEvent {
 
 // biome-ignore lint/style/useExportsLast: Running init below
 export class Npc {
-	public readonly onInteract: EventSignal<NpcInteractEvent>;
+	public onInteract: ((event: NpcInteractEvent) => void) | null;
 	private _skinIndex: number;
 	private _npc: PersistentEntity;
 	private _floatingText: FloatingText;
@@ -33,7 +32,7 @@ export class Npc {
 		nameTag: string,
 		skinIndex = 0,
 	) {
-		this.onInteract = new EventSignal();
+		this.onInteract = null;
 		this._npc = new PersistentEntity(uniqueIdNpc);
 		this._floatingText = new FloatingText(uniqueIdFloatingText, nameTag);
 		this._skinIndex = skinIndex;
@@ -89,8 +88,9 @@ export class Npc {
 		}
 		Npc._npcIds.set(npc.id, this);
 		this.updateSkinIndex();
-		location.y += 2;
-		this._floatingText.spawn(location, dimension);
+		const textLocation = { ...location };
+		textLocation.y += 2;
+		this._floatingText.spawn(textLocation, dimension);
 		return true;
 	}
 
@@ -108,8 +108,8 @@ export class Npc {
 
 	private static entityHitEntity = (event: EntityHitEntityAfterEvent): void => {
 		const npc = Npc._npcIds.get(event.hitEntity.id);
-		if (npc !== undefined && event.damagingEntity instanceof Player) {
-			npc.onInteract.triggerEvent({ npc: npc, player: event.damagingEntity });
+		if (npc !== undefined && npc.onInteract !== null && event.damagingEntity instanceof Player) {
+			npc.onInteract({ npc: npc, player: event.damagingEntity });
 		}
 	};
 
@@ -124,7 +124,9 @@ export class Npc {
 			}
 			event.cancel = true;
 			system.run(() => {
-				npc.onInteract.triggerEvent({ npc: npc, player: event.player });
+				if (npc.onInteract !== null) {
+					npc.onInteract({ npc: npc, player: event.player });
+				}
 			});
 		}
 	};
