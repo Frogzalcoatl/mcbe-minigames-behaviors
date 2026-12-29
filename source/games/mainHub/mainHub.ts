@@ -46,13 +46,13 @@ registerGameTypeInfo(GameType.MainHub, {
 
 export class MainHub extends Game {
 	public spawn: TeleportLocation;
-	private readonly _persistantEntities: PersistentEntityManager;
+	private readonly _persistentEntities: PersistentEntityManager;
 
 	public constructor(id: string, spawn: Vector3) {
 		super(id, GameType.MainHub, minigames.dimensions.register(id));
 		this.spawn = { facing: { x: spawn.x - 1, y: spawn.y, z: spawn.z }, pos: spawn };
 
-		this._persistantEntities = new PersistentEntityManager(() => this.dimension);
+		this._persistentEntities = new PersistentEntityManager(() => this.dimension);
 		this.registerNpcs();
 	}
 
@@ -82,7 +82,7 @@ export class MainHub extends Game {
 			z: this.spawn.pos.z,
 		});
 		teleportLocation(player, this.spawn, dimension);
-		this._persistantEntities.start(20);
+		this._persistentEntities.start(20);
 		return GameJoinResult.Success;
 	}
 
@@ -144,7 +144,7 @@ export class MainHub extends Game {
 			npc.onInteract = (event: NpcInteractEvent): void => {
 				queueGameType(value.type, event.player);
 			};
-			this._persistantEntities.register(
+			this._persistentEntities.register(
 				npc,
 				(dim) => npc.spawn(value.location.pos, dim, { facingLocation: value.location.facing }),
 				(entity: Npc) => {
@@ -175,12 +175,12 @@ export class MainHub extends Game {
 			uiAllProfiles(event.player, true);
 		};
 
-		this._persistantEntities.register(preferencesNpc, (dim) =>
+		this._persistentEntities.register(preferencesNpc, (dim) =>
 			preferencesNpc.spawn({ x: 17.5, y: -1.5, z: -1.5 }, dim, {
 				facingLocation: { x: 16.5, y: -1.5, z: -1.5 },
 			}),
 		);
-		this._persistantEntities.register(profilesNpc, (dim) =>
+		this._persistentEntities.register(profilesNpc, (dim) =>
 			profilesNpc.spawn({ x: 17.5, y: -1.5, z: 2.5 }, dim, {
 				facingLocation: { x: 16.5, y: -1.5, z: 2.5 },
 			}),
@@ -188,7 +188,7 @@ export class MainHub extends Game {
 	}
 
 	protected override onShutdown(): void {
-		this._persistantEntities.stop();
+		this._persistentEntities.stop();
 	}
 
 	protected override onLeave(
@@ -197,7 +197,7 @@ export class MainHub extends Game {
 		_disconnected: boolean,
 	): void {
 		if (this.players.size === 0) {
-			this._persistantEntities.stop();
+			this._persistentEntities.stop();
 		}
 	}
 }

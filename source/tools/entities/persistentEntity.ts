@@ -181,11 +181,11 @@ export class PersistentEntity {
 				event.entity.remove();
 			} catch (_error) {}
 		} else {
-			const persistantEntity = PersistentEntity._instances.get(uniqueId);
-			if (persistantEntity !== undefined) {
-				persistantEntity.onLoad.triggerEvent({
+			const persistentEntity = PersistentEntity._instances.get(uniqueId);
+			if (persistentEntity !== undefined) {
+				persistentEntity.onLoad.triggerEvent({
 					entity: event.entity,
-					persistentEntity: persistantEntity,
+					persistentEntity: persistentEntity,
 				});
 			}
 		}

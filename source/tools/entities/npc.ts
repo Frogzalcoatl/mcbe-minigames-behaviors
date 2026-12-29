@@ -12,7 +12,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
 import { FloatingText } from "./floatingText";
-import { PersistentEntity, type PersistentEntitySpawnOptions } from "./persistantEntity";
+import { PersistentEntity, type PersistentEntitySpawnOptions } from "./persistentEntity";
 
 export interface NpcInteractEvent {
 	npc: Npc;
