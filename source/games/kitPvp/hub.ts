@@ -1,16 +1,19 @@
 import { EntityComponentTypes, type Player, PlayerPermissionLevel, world } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
+import { uiKitPvpSelect } from "../../gui/ui/kitPvpSelect";
 import { itemKitPvpSelect } from "../../items/kitPvp/kitPvpSelect";
 import { itemPreferences } from "../../items/misc/preferences";
 import { itemTeleporter } from "../../items/misc/teleporter";
 import { itemSettings } from "../../items/misc/worldSettings";
 import type { Kit } from "../../tools/combat/kitManager";
 import { MAX_EFFECT_DURATION } from "../../tools/entities/componentUtils";
+import { Npc, type NpcInteractEvent } from "../../tools/entities/npc";
+import { PersistentEntityManager } from "../../tools/entities/persistentEntityManager";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
-import { GameType, registerGameTypeInfo } from "../shared/gameTypes";
+import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
 
@@ -39,11 +42,14 @@ export class KitPvpHub extends Game {
 
 	public readonly kits: Kit[];
 	public readonly arenaId: string;
+	private readonly _persistentEntities: PersistentEntityManager;
 
 	public constructor(id: string, arenaId: string) {
 		super(id, GameType.KitPvpHub, minigames.dimensions.register(id));
 		this.kits = [];
 		this.arenaId = arenaId;
+		this._persistentEntities = new PersistentEntityManager(() => this.dimension);
+		this.registerNpcs();
 	}
 
 	public join(player: Player): GameJoinResult {
@@ -74,6 +80,7 @@ export class KitPvpHub extends Game {
 			z: KitPvpHub._spawn.pos.z,
 		});
 		teleportLocation(player, KitPvpHub._spawn, dimension);
+		this._persistentEntities.start(20);
 		return GameJoinResult.Success;
 	}
 
@@ -93,6 +100,55 @@ export class KitPvpHub extends Game {
 			"frogzalcoatl/lobby/darkHouse",
 			{ x: -23, y: -6, z: -21 },
 			dimension,
+		);
+	}
+
+	protected override onShutdown(): void {
+		this._persistentEntities.stop();
+	}
+
+	protected override onLeave(
+		_playerId: string,
+		_playerName: string,
+		_disconnected: boolean,
+	): void {
+		if (this.players.size === 0) {
+			this._persistentEntities.stop();
+		}
+	}
+
+	private registerNpcs(): void {
+		const kitSelect = new Npc(`${this.id}_kit_select`, {
+			nameTag: "§l§eKit Selection§r\n§7Click to Open!",
+		});
+		const toHub = new Npc(`${this.id}_hub`, { nameTag: "§l§3Hub§r\n§7Click to Return!" });
+		const shop = new Npc(`${this.id}_shop`, { nameTag: "§l§6Kit Shop§r\n§7Click to Open!" });
+
+		kitSelect.onInteract = (event: NpcInteractEvent): void => {
+			uiKitPvpSelect(event.player);
+		};
+		toHub.onInteract = (event: NpcInteractEvent): void => {
+			sendToHub(event.player);
+		};
+		shop.onInteract = (event: NpcInteractEvent): void => {
+			event.player.sendMessage(`§6Under construction...`);
+			event.player.playSound("mob.enderman.portal", { pitch: 0.5, volume: 0.5 });
+		};
+
+		this._persistentEntities.register(kitSelect, (dim) =>
+			kitSelect.spawn({ x: 0.5, y: -1, z: -4.5 }, dim, {
+				facingLocation: { x: 0.5, y: 0, z: 0.5 },
+			}),
+		);
+		this._persistentEntities.register(toHub, (dim) =>
+			toHub.spawn({ x: -4.5, y: -1, z: -1.5 }, dim, {
+				facingLocation: { x: 0.5, y: 0, z: 0.5 },
+			}),
+		);
+		this._persistentEntities.register(shop, (dim) =>
+			shop.spawn({ x: 5.5, y: -1, z: -1.5 }, dim, {
+				facingLocation: { x: 0.5, y: 0, z: 0.5 },
+			}),
 		);
 	}
 }
