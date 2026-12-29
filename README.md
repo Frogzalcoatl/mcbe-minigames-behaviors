@@ -20,7 +20,7 @@ This project includes a folder of modular, reusable features in ``source/tools/`
 
 ### Combat
 - Death Location Tracker
-- Death Messages (Custom)
+- Custom Death Messages
 - Death Time Tracker
 - Java Golden Apple Behavior
 - Kill Tracker
@@ -46,6 +46,7 @@ This project includes a folder of modular, reusable features in ``source/tools/`
 - Simulated Player Commands
 
 ### Entities
+- Persistent Entities (Tracked between world loads - ex: npcs, floating text)
 - Beam Helper (Simulates beam from entity head which runs a callback on hit)
 - Entity/Item Component Utilities
 - Shoot Fireball From Entity Helper
