@@ -5,6 +5,7 @@ import {
 	type EntityHitEntityAfterEvent,
 	Player,
 	type PlayerInteractWithEntityBeforeEvent,
+	PlayerPermissionLevel,
 	system,
 	type Vector3,
 	world,
@@ -115,6 +116,12 @@ export class Npc {
 	private static playerInteractWithEntity = (event: PlayerInteractWithEntityBeforeEvent): void => {
 		const npc = Npc._npcIds.get(event.target.id);
 		if (npc !== undefined) {
+			if (
+				event.player.isSneaking &&
+				event.player.playerPermissionLevel === PlayerPermissionLevel.Operator
+			) {
+				return;
+			}
 			event.cancel = true;
 			system.run(() => {
 				npc.onInteract.triggerEvent({ npc: npc, player: event.player });
