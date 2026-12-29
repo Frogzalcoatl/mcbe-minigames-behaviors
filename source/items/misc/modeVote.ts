@@ -11,7 +11,7 @@ import { getGameTypeInfo } from "../../games/shared/gameTypes";
 import { Game } from "../../tools/minigames/game";
 
 const typeId: string = MinecraftItemTypes.Diamond;
-const nameTag = "§r§aMode Vote";
+const nameTag = "§r§bMode Vote";
 
 function form(player: Player): void {
 	const currentGame = Game.findPlayer(player.id);
