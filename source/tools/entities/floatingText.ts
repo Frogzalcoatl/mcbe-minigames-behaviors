@@ -24,6 +24,10 @@ export class FloatingText {
 		}
 	}
 
+	public get isSpawned(): boolean {
+		return this._persistantEntity.isSpawned;
+	}
+
 	public spawn(location: Vector3, dimension: Dimension): void {
 		const entity = this._persistantEntity.spawn(
 			MinecraftEntityTypes.ArmorStand,
