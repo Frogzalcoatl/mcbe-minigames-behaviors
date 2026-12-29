@@ -3,6 +3,7 @@ import {
 	EntityComponentTypes,
 	type EntityDieAfterEvent,
 	type EntityHitEntityAfterEvent,
+	GameMode,
 	Player,
 	type PlayerInteractWithEntityBeforeEvent,
 	PlayerPermissionLevel,
@@ -135,7 +136,8 @@ export class Npc {
 		if (npc !== undefined) {
 			if (
 				event.player.isSneaking &&
-				event.player.playerPermissionLevel === PlayerPermissionLevel.Operator
+				event.player.playerPermissionLevel === PlayerPermissionLevel.Operator &&
+				event.player.getGameMode() === GameMode.Creative
 			) {
 				return;
 			}
