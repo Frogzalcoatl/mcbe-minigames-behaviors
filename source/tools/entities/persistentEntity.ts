@@ -55,6 +55,10 @@ export class PersistentEntity {
 		return this.entityId !== null;
 	}
 
+	public get isLoaded(): boolean {
+		return this.entity !== undefined;
+	}
+
 	public spawn(
 		typeId: VanillaEntityIdentifier,
 		location: Vector3,

@@ -1,12 +1,12 @@
 import { type Dimension, system } from "@minecraft/server";
 
 interface ManagedEntity {
-	readonly isSpawned: boolean;
+	readonly isLoaded: boolean;
 	remove(): boolean;
 }
 
 export interface EntityEntry {
-	isSpawned: () => boolean;
+	isLoaded: () => boolean;
 	onUpdate: (() => void) | null;
 	remove: () => void;
 	spawn: (dimension: Dimension) => void;
@@ -33,7 +33,7 @@ export class PersistentEntityManager {
 		onUpdate?: (entity: T) => void,
 	): T {
 		this._entries.push({
-			isSpawned: () => entity.isSpawned,
+			isLoaded: () => entity.isLoaded,
 			onUpdate: onUpdate !== undefined ? () => onUpdate(entity) : null,
 			remove: () => {
 				entity.remove();
@@ -79,7 +79,7 @@ export class PersistentEntityManager {
 	private tick = (): void => {
 		const dimension = this._getDimension();
 		for (const entry of this._entries) {
-			if (dimension !== undefined && !entry.isSpawned()) {
+			if (dimension !== undefined && !entry.isLoaded()) {
 				entry.spawn(dimension);
 			}
 			entry.onUpdate?.();

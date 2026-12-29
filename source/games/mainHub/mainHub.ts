@@ -106,6 +106,20 @@ export class MainHub extends Game {
 		minigames.structures.load("frogzalcoatl/lobby/frogland", loadPos, dimension);
 	}
 
+	protected override onShutdown(): void {
+		this._persistentEntities.stop();
+	}
+
+	protected override onLeave(
+		_playerId: string,
+		_playerName: string,
+		_disconnected: boolean,
+	): void {
+		if (this.players.size === 0) {
+			this._persistentEntities.stop();
+		}
+	}
+
 	private registerNpcs(): void {
 		const gameNpcData: { type: GameType; location: TeleportLocation; skinIndex: number }[] = [
 			{
@@ -135,38 +149,29 @@ export class MainHub extends Game {
 		];
 
 		for (const value of gameNpcData) {
-			const npc = new Npc(
-				`${this.id}_${value.type}_npc`,
-				`${this.id}_${value.type}_text`,
-				"",
-				value.skinIndex,
-			);
+			const npc = new Npc(`${this.id}_${value.type}_npc`, { skinIndex: value.skinIndex });
 			npc.onInteract = (event: NpcInteractEvent): void => {
 				queueGameType(value.type, event.player);
 			};
 			this._persistentEntities.register(
 				npc,
 				(dim) => npc.spawn(value.location.pos, dim, { facingLocation: value.location.facing }),
-				(entity: Npc) => {
+				(funcNpc: Npc) => {
 					const info = getGameTypeInfo(value.type);
 					const playerCount = info?.getPlayerCount() ?? 0;
 					const displayName = info?.displayName ?? value.type;
 					const colorCode = info?.colorCode ?? ColorCode.White;
-					entity.nameTag = `§l${colorCode}${displayName}§r\n§7Players: §e${playerCount}§r`;
+					funcNpc.nameTag = `§l${colorCode}${displayName}§r\n§7Players: §e${playerCount}§r`;
 				},
 			);
 		}
 
-		const preferencesNpc = new Npc(
-			`${this.id}_preferences`,
-			`${this.id}_preferences_text`,
-			"§l§ePreferences§r\n§7Click to Open!§r",
-		);
-		const profilesNpc = new Npc(
-			`${this.id}_profiles`,
-			`${this.id}_profiles_text`,
-			"§l§3Profiles§r\n§7Click to Open!§r",
-		);
+		const preferencesNpc = new Npc(`${this.id}_preferences`, {
+			nameTag: "§l§ePreferences§r\n§7Click to Open!§r",
+		});
+		const profilesNpc = new Npc(`${this.id}_profiles`, {
+			nameTag: "§l§3Profiles§r\n§7Click to Open!§r",
+		});
 
 		preferencesNpc.onInteract = (event: NpcInteractEvent): void => {
 			uiPreferences(event.player);
@@ -185,19 +190,5 @@ export class MainHub extends Game {
 				facingLocation: { x: 16.5, y: -1.5, z: 2.5 },
 			}),
 		);
-	}
-
-	protected override onShutdown(): void {
-		this._persistentEntities.stop();
-	}
-
-	protected override onLeave(
-		_playerId: string,
-		_playerName: string,
-		_disconnected: boolean,
-	): void {
-		if (this.players.size === 0) {
-			this._persistentEntities.stop();
-		}
 	}
 }

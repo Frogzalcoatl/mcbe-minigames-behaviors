@@ -12,11 +12,21 @@ import {
 } from "@minecraft/server";
 import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
 import { FloatingText } from "./floatingText";
-import { PersistentEntity, type PersistentEntitySpawnOptions } from "./persistentEntity";
+import {
+	PersistentEntity,
+	type PersistentEntityLoadEvent,
+	type PersistentEntitySpawnOptions,
+} from "./persistentEntity";
 
 export interface NpcInteractEvent {
 	npc: Npc;
 	player: Player;
+}
+
+export interface NpcCreationOptions {
+	nameTag?: string;
+	skinIndex?: number;
+	uniqueIdFloatingText?: string;
 }
 
 // biome-ignore lint/style/useExportsLast: Running init below
@@ -26,16 +36,15 @@ export class Npc {
 	private _npc: PersistentEntity;
 	private _floatingText: FloatingText;
 
-	public constructor(
-		uniqueIdNpc: string,
-		uniqueIdFloatingText: string,
-		nameTag: string,
-		skinIndex = 0,
-	) {
+	public constructor(uniqueId: string, options?: NpcCreationOptions) {
 		this.onInteract = null;
-		this._npc = new PersistentEntity(uniqueIdNpc);
-		this._floatingText = new FloatingText(uniqueIdFloatingText, nameTag);
-		this._skinIndex = skinIndex;
+		this._npc = new PersistentEntity(uniqueId);
+		this._npc.onLoad.subscribe(this.onLoad);
+		this._floatingText = new FloatingText(
+			options?.uniqueIdFloatingText ?? `${uniqueId}_text`,
+			options?.nameTag ?? "",
+		);
+		this._skinIndex = options?.skinIndex ?? 0;
 	}
 
 	public get nameTag(): string {
@@ -60,6 +69,10 @@ export class Npc {
 
 	public get isSpawned(): boolean {
 		return this._npc.isSpawned;
+	}
+
+	public get isLoaded(): boolean {
+		return this._npc.isLoaded;
 	}
 
 	private updateSkinIndex(): boolean {
@@ -103,6 +116,10 @@ export class Npc {
 		const textResult = this._floatingText.remove();
 		return npcResult || textResult;
 	}
+
+	private onLoad = (event: PersistentEntityLoadEvent): void => {
+		Npc._npcIds.set(event.entity.id, this);
+	};
 
 	private static _npcIds = new Map<string, Npc>();
 
