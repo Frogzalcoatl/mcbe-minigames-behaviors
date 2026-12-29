@@ -2,7 +2,7 @@
 	"format_version": "1.26.50",
 	"minecraft:entity": {
 		"component_groups": {
-			"mg:floating_text": {
+			"frogzalcoatl:floating_text": {
 				"minecraft:breathable": {
 					"breathes_air": true,
 					"breathes_water": true,
@@ -80,9 +80,9 @@
 			"is_summonable": true
 		},
 		"events": {
-			"mg:as_floating_text": {
+			"frogzalcoatl:as_floating_text": {
 				"add": {
-					"component_groups": ["mg:floating_text"]
+					"component_groups": ["frogzalcoatl:floating_text"]
 				},
 				"remove": {
 					"component_groups": ["minecraft:vanilla_armor_stand"]

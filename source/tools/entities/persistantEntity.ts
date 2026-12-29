@@ -1,73 +1,82 @@
-/** biome-ignore-all lint/style/useExportsLast: Init run below class declaration */
 import {
 	type Dimension,
 	type Entity,
+	type EntityDieAfterEvent,
+	type EntityLoadAfterEvent,
 	type SpawnEntityOptions,
 	type VanillaEntityIdentifier,
 	type Vector3,
 	world,
 } from "@minecraft/server";
+import { EventSignal } from "../core/eventSignal";
 import { teleportLocation } from "../world/locations";
 
-export interface PersistantEntitySpawnOptions {
+export interface PersistentEntitySpawnOptions {
 	facingLocation?: Vector3;
 	spawnEvent?: string;
 }
 
+export interface PersistentEntityLoadEvent {
+	entity: Entity;
+	persistentEntity: PersistentEntity;
+}
+
 // An entity that persists between world loads
 
-export class PersistantEntity {
+export class PersistentEntity {
 	public readonly uniqueId: string;
-	private _entityId: string | null;
+	public readonly onLoad: EventSignal<PersistentEntityLoadEvent>;
 
 	public constructor(uniqueId: string) {
 		this.uniqueId = uniqueId;
-		this._entityId = null;
+		this.onLoad = new EventSignal();
+		PersistentEntity._dyanamicPropertyIds.add(PersistentEntity.getDynamicPropertyKey(uniqueId));
+		PersistentEntity._instances.set(uniqueId, this);
+		PersistentEntity.init();
 	}
 
 	public get entityId(): string | null {
-		return this._entityId;
+		return PersistentEntity.getStoredEntityId(this.uniqueId);
 	}
 
 	public get entity(): Entity | undefined {
-		if (this._entityId === null) {
-			this._entityId = this.getEntityIdFromWorld();
-			if (this._entityId === null) {
-				return undefined;
-			}
+		const entityId = this.entityId;
+		if (entityId === null) {
+			return undefined;
 		}
 		try {
-			return world.getEntity(this._entityId);
+			return world.getEntity(entityId);
 		} catch (_error) {
-			this._entityId = null;
-			this.saveEntityIdToWorld();
 			return undefined;
 		}
 	}
 
 	public get isSpawned(): boolean {
-		return this._entityId !== null;
+		return this.entityId !== null;
 	}
 
 	public spawn(
 		typeId: VanillaEntityIdentifier,
 		location: Vector3,
 		dimension: Dimension,
-		options?: PersistantEntitySpawnOptions,
+		options?: PersistentEntitySpawnOptions,
 	): Entity | undefined {
-		const entity = this.entity;
-		if (entity !== undefined) {
-			if (entity.typeId === typeId) {
-				teleportLocation(
-					entity,
-					{ facing: options?.facingLocation ?? location, pos: location },
-					dimension,
-				);
-				return entity;
+		const existingEntity = this.entity;
+		if (existingEntity !== undefined) {
+			if (existingEntity.typeId !== typeId) {
+				existingEntity.remove();
+				PersistentEntity.setStoredEntityId(this.uniqueId, null);
 			} else {
-				entity.remove();
-				this._entityId = null;
-				this.saveEntityIdToWorld();
+				if (options?.facingLocation === undefined) {
+					existingEntity.teleport(location, { dimension });
+				} else {
+					teleportLocation(
+						existingEntity,
+						{ facing: options.facingLocation, pos: location },
+						dimension,
+					);
+				}
+				return existingEntity;
 			}
 		}
 		try {
@@ -77,47 +86,37 @@ export class PersistantEntity {
 			if (options?.spawnEvent !== undefined) {
 				spawnOptions.spawnEvent = options.spawnEvent;
 			}
-			const newEntity = dimension.spawnEntity(typeId, location, options);
+			const newEntity = dimension.spawnEntity(typeId, location, spawnOptions);
+			newEntity.setDynamicProperty(PersistentEntity._entityUniqueIdProperty, this.uniqueId);
+			PersistentEntity.setStoredEntityId(this.uniqueId, newEntity.id);
 			if (options?.facingLocation !== undefined) {
 				newEntity.teleport(location, { facingLocation: options.facingLocation });
 			}
-			this._entityId = newEntity.id;
-			this.saveEntityIdToWorld();
 			return newEntity;
 		} catch (_error) {
-			this._entityId = null;
-			this.saveEntityIdToWorld();
 			return undefined;
 		}
 	}
 
 	public remove(): boolean {
 		const entity = this.entity;
-		if (entity !== undefined) {
-			entity.remove();
-			this._entityId = null;
-			this.saveEntityIdToWorld();
-			return true;
+		if (entity === undefined) {
+			return false;
 		}
-		return false;
+		try {
+			entity.remove();
+		} catch (_error) {
+			return false;
+		}
+		PersistentEntity.setStoredEntityId(this.uniqueId, null);
+		return true;
 	}
-
-	private getWorldDynamicProperty(): string {
-		return `${PersistantEntity._dynamicPropertyPrefix}${this.uniqueId}`;
-	}
-
-	private getEntityIdFromWorld(): string | null {
-		const result = world.getDynamicProperty(this.getWorldDynamicProperty());
-		return typeof result === "string" ? result : null;
-	}
-
-	private saveEntityIdToWorld(): void {
-		world.setDynamicProperty(this.getWorldDynamicProperty(), this._entityId ?? undefined);
-	}
-
-	private static _dyanamicPropertyIds = new Set<string>();
 
 	private static readonly _dynamicPropertyPrefix = "frogzalcoatl:presistant_entity_id_";
+	private static readonly _entityUniqueIdProperty = "frogzalcoatl:prsistent_entity_unique_id";
+	private static readonly _dyanamicPropertyIds = new Set<string>();
+	private static readonly _entityIds = new Map<string, string | null>(); // [uniqueId, entityId]
+	private static readonly _instances = new Map<string, PersistentEntity>();
 
 	// Returns amount of removed properties
 	public static cleanupDynamicProperties(): number {
@@ -125,13 +124,88 @@ export class PersistantEntity {
 		const propertyIds = world.getDynamicPropertyIds();
 		for (const id of propertyIds) {
 			if (
-				id.startsWith(PersistantEntity._dynamicPropertyPrefix) &&
-				!PersistantEntity._dyanamicPropertyIds.has(id)
+				id.startsWith(PersistentEntity._dynamicPropertyPrefix) &&
+				!PersistentEntity._dyanamicPropertyIds.has(id)
 			) {
 				world.setDynamicProperty(id, undefined);
+				const uniqueId = id.slice(PersistentEntity._dynamicPropertyPrefix.length);
+				PersistentEntity._entityIds.delete(uniqueId);
 				removed++;
 			}
 		}
 		return removed;
+	}
+
+	private static getDynamicPropertyKey(uniqueId: string): string {
+		return `${PersistentEntity._dynamicPropertyPrefix}${uniqueId}`;
+	}
+
+	private static getStoredEntityId(uniqueId: string): string | null {
+		if (PersistentEntity._entityIds.has(uniqueId)) {
+			return PersistentEntity._entityIds.get(uniqueId) ?? null;
+		}
+		const result = world.getDynamicProperty(PersistentEntity.getDynamicPropertyKey(uniqueId));
+		const entityId = typeof result === "string" ? result : null;
+		PersistentEntity._entityIds.set(uniqueId, entityId);
+		return entityId;
+	}
+
+	private static setStoredEntityId(uniqueId: string, entityId: string | null): void {
+		PersistentEntity._entityIds.set(uniqueId, entityId);
+		world.setDynamicProperty(
+			PersistentEntity.getDynamicPropertyKey(uniqueId),
+			entityId ?? undefined,
+		);
+	}
+
+	private static entityDie = (event: EntityDieAfterEvent): void => {
+		const uniqueId = event.deadEntity.getDynamicProperty(
+			PersistentEntity._entityUniqueIdProperty,
+		);
+		if (typeof uniqueId !== "string") {
+			return;
+		}
+		if (PersistentEntity.getStoredEntityId(uniqueId) === event.deadEntity.id) {
+			PersistentEntity.setStoredEntityId(uniqueId, null);
+		}
+	};
+
+	private static entityLoad = (event: EntityLoadAfterEvent): void => {
+		const uniqueId = event.entity.getDynamicProperty(PersistentEntity._entityUniqueIdProperty);
+		if (typeof uniqueId !== "string") {
+			return;
+		}
+		const savedId = PersistentEntity.getStoredEntityId(uniqueId);
+		if (savedId !== null && savedId !== event.entity.id) {
+			try {
+				event.entity.remove();
+			} catch (_error) {}
+		} else {
+			const persistantEntity = PersistentEntity._instances.get(uniqueId);
+			if (persistantEntity !== undefined) {
+				persistantEntity.onLoad.triggerEvent({
+					entity: event.entity,
+					persistentEntity: persistantEntity,
+				});
+			}
+		}
+	};
+
+	private static _isInitialized = false;
+
+	public static init(): void {
+		if (!PersistentEntity._isInitialized) {
+			world.afterEvents.entityDie.subscribe(PersistentEntity.entityDie);
+			world.afterEvents.entityLoad.subscribe(PersistentEntity.entityLoad);
+			PersistentEntity._isInitialized = true;
+		}
+	}
+
+	public static shutdown(): void {
+		if (PersistentEntity._isInitialized) {
+			world.afterEvents.entityDie.unsubscribe(PersistentEntity.entityDie);
+			world.afterEvents.entityLoad.unsubscribe(PersistentEntity.entityLoad);
+			PersistentEntity._isInitialized = false;
+		}
 	}
 }

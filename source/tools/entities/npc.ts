@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/style/useExportsLast: Running init below export */
 import {
 	type Dimension,
 	EntityComponentTypes,
@@ -13,17 +12,18 @@ import {
 import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
 import { EventSignal } from "../core/eventSignal";
 import { FloatingText } from "./floatingText";
-import { PersistantEntity, type PersistantEntitySpawnOptions } from "./persistantEntity";
+import { PersistentEntity, type PersistentEntitySpawnOptions } from "./persistantEntity";
 
 export interface NpcInteractEvent {
 	npc: Npc;
 	player: Player;
 }
 
+// biome-ignore lint/style/useExportsLast: Running init below
 export class Npc {
 	public readonly onInteract: EventSignal<NpcInteractEvent>;
 	private _skinIndex: number;
-	private _npc: PersistantEntity;
+	private _npc: PersistentEntity;
 	private _floatingText: FloatingText;
 
 	public constructor(
@@ -33,7 +33,7 @@ export class Npc {
 		skinIndex = 0,
 	) {
 		this.onInteract = new EventSignal();
-		this._npc = new PersistantEntity(uniqueIdNpc);
+		this._npc = new PersistentEntity(uniqueIdNpc);
 		this._floatingText = new FloatingText(uniqueIdFloatingText, nameTag);
 		this._skinIndex = skinIndex;
 	}
@@ -80,7 +80,7 @@ export class Npc {
 	public spawn(
 		location: Vector3,
 		dimension: Dimension,
-		options?: PersistantEntitySpawnOptions,
+		options?: PersistentEntitySpawnOptions,
 	): boolean {
 		const npc = this._npc.spawn(MinecraftEntityTypes.Npc, location, dimension, options);
 		if (npc === undefined) {
@@ -88,7 +88,7 @@ export class Npc {
 		}
 		Npc._npcIds.set(npc.id, this);
 		this.updateSkinIndex();
-		location.y += 1.5;
+		location.y += 2;
 		this._floatingText.spawn(location, dimension);
 		return true;
 	}
