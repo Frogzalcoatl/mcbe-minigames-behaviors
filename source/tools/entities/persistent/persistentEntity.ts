@@ -8,8 +8,8 @@ import {
 	type Vector3,
 	world,
 } from "@minecraft/server";
-import { EventSignal } from "../core/eventSignal";
-import { teleportLocation } from "../world/locations";
+import { EventSignal } from "../../core/eventSignal";
+import { teleportLocation } from "../../world/locations";
 
 export interface PersistentEntitySpawnOptions {
 	facingLocation?: Vector3;
