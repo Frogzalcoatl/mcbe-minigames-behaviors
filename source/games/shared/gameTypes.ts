@@ -19,6 +19,7 @@ export type GameType = (typeof GameType)[keyof typeof GameType];
 export interface GameTypeInfo {
 	colorCode: ColorCode;
 	displayName: string;
+	getPlayerCount: () => number;
 	icon: string;
 	iconItemType: string;
 	isPublic: boolean; // if false, should only be displayed to operators
@@ -93,6 +94,9 @@ export function dummyGameTypeInfo(type: string): GameTypeInfo {
 		queue(player: Player): GameJoinResult {
 			player.sendMessage(`§cUnable to join "${type}"`);
 			return GameJoinResult.Failure;
+		},
+		getPlayerCount(): number {
+			return Game.playerCountByType(type);
 		},
 	};
 }

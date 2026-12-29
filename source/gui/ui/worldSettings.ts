@@ -7,7 +7,6 @@ import {
 } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { dummyGameTypeInfo, GameType, getGameTypeInfo } from "../../games/shared/gameTypes";
-import { Game } from "../../tools/minigames/game";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
@@ -27,7 +26,7 @@ async function form(player: Player): Promise<void> {
 	const gameTypes = Object.values(GameType);
 	for (const type of gameTypes) {
 		const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
-		const playerCount = Game.playerCountByType(type);
+		const playerCount = info.getPlayerCount();
 		form.button(
 			`${info.displayName}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,
 			info.icon,
@@ -55,7 +54,7 @@ function container(player: Player): void {
 				continue;
 			}
 			const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
-			const playerCount = Game.playerCountByType(type);
+			const playerCount = info.getPlayerCount();
 			const item = new ItemStack(info.iconItemType);
 			item.lockMode = ItemLockMode.inventory;
 			item.nameTag = `§r§3${info.displayName}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;

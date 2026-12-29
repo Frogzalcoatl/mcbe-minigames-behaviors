@@ -51,6 +51,9 @@ import { DuelsMode, duelsModeVoteValues } from "./modes";
 registerGameTypeInfo(GameType.Duels, {
 	colorCode: "§c",
 	displayName: "Duels",
+	getPlayerCount(): number {
+		return Game.playerCountByType(GameType.Duels);
+	},
 	icon: "textures/items/iron_sword.png",
 	iconItemType: MinecraftItemTypes.IronSword,
 	isPublic: true,

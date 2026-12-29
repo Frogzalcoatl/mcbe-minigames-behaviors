@@ -11,7 +11,6 @@ import {
 	queueGameType,
 } from "../../games/shared/gameTypes";
 import { ColorCode } from "../../tools/core/colorCodes";
-import { Game } from "../../tools/minigames/game";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
@@ -27,7 +26,7 @@ async function form(player: Player): Promise<void> {
 	const gameTypes = gameTypesArrByPublicity(true);
 	for (const type of gameTypes) {
 		const info: GameTypeInfo | undefined = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
-		const playerCount: number = Game.playerCountByType(type);
+		const playerCount: number = info?.getPlayerCount() ?? 0;
 		form.button(
 			`${info.displayName}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,
 			info.icon,
@@ -60,7 +59,8 @@ containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent):
 	instancesItem.setLore(["", "§r§7Click to View!"]);
 	for (const [slot, gameType] of gameTypeSlots) {
 		const item = gameTypeItemIcon(gameType, ColorCode.DarkAqua);
-		const playerCount = Game.playerCountByType(gameType);
+		const info = getGameTypeInfo(gameType);
+		const playerCount = info?.getPlayerCount() ?? 0;
 		item.nameTag = `§r§3${item.nameTag}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
 		item.setLore(["", "§r§aClick to join!"]);
 		event.container.setItem(slot, item);

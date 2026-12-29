@@ -17,6 +17,11 @@ import { settingsTemplateReset } from "../shared/settingsHelpers";
 registerGameTypeInfo(GameType.KitPvpHub, {
 	colorCode: "§d",
 	displayName: "Kit Pvp",
+	getPlayerCount(): number {
+		return (
+			Game.playerCountByType(GameType.KitPvpArena) + Game.playerCountByType(GameType.KitPvpHub)
+		);
+	},
 	icon: "textures/items/blaze_powder.png",
 	iconItemType: MinecraftItemTypes.BlazePowder,
 	isPublic: true,

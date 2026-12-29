@@ -30,6 +30,9 @@ import { settingsTemplateReset } from "../shared/settingsHelpers";
 registerGameTypeInfo(GameType.MainHub, {
 	colorCode: "§b",
 	displayName: "Main Hub",
+	getPlayerCount(): number {
+		return Game.playerCountByType(GameType.MainHub);
+	},
 	icon: "textures/items/ender_eye.png",
 	iconItemType: MinecraftItemTypes.EnderEye,
 	isPublic: true,
@@ -110,8 +113,8 @@ export class MainHub extends Game {
 
 	private updateGameNpcs = (): void => {
 		for (const value of this._gameNpcs) {
-			const playerCount = Game.playerCountByType(value.gameType);
 			const info = getGameTypeInfo(value.gameType);
+			const playerCount = info?.getPlayerCount() ?? 0;
 			const displayName = info?.displayName ?? value.gameType;
 			const colorCode = info?.colorCode ?? ColorCode.White;
 			value.npc.nameTag = `§l${colorCode}${displayName}§r\n§7Players: §e${playerCount}`;
@@ -144,10 +147,10 @@ export class MainHub extends Game {
 				location: {
 					facing: {
 						x: -17,
-						y: -1,
+						y: -1.5,
 						z: 0.5,
 					},
-					pos: { x: -18.5, y: -1, z: 0.5 },
+					pos: { x: -18.5, y: -1.5, z: 0.5 },
 				},
 				skinIndex: 38,
 				type: GameType.Duels,
@@ -156,10 +159,10 @@ export class MainHub extends Game {
 				location: {
 					facing: {
 						x: -17,
-						y: -1,
+						y: -1.5,
 						z: 2.5,
 					},
-					pos: { x: -18.5, y: -1, z: 2.5 },
+					pos: { x: -18.5, y: -1.5, z: 2.5 },
 				},
 				skinIndex: 0,
 				type: GameType.KitPvpHub,
