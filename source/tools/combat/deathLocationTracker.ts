@@ -7,7 +7,7 @@ import {
 	type Vector3,
 	world,
 } from "@minecraft/server";
-import { isEntityValid } from "../core/entityState"
+import { isEntityValid } from "../core/entityState";
 
 export interface DeathLocation {
 	dimension: Dimension;
@@ -15,47 +15,47 @@ export interface DeathLocation {
 }
 
 export class DeathLocationTracker {
-	private readonly _locations: Map<string, DeathLocation>;
-	private _isInitialized: boolean;
+	readonly #locations: Map<string, DeathLocation>;
+	#isInitialized: boolean;
 
 	public constructor() {
-		this._locations = new Map();
-		this._isInitialized = false;
+		this.#locations = new Map();
+		this.#isInitialized = false;
 	}
 
-	private entityDie = (event: EntityDieAfterEvent): void => {
+	#entityDie = (event: EntityDieAfterEvent): void => {
 		if (event.deadEntity instanceof Player === false || !isEntityValid(event.deadEntity)) {
 			return;
 		}
-		this._locations.set(event.deadEntity.id, {
+		this.#locations.set(event.deadEntity.id, {
 			dimension: event.deadEntity.dimension,
 			pos: event.deadEntity.location,
 		});
 	};
 
-	private playerLeave = (event: PlayerLeaveAfterEvent): void => {
-		this._locations.delete(event.playerId);
+	#playerLeave = (event: PlayerLeaveAfterEvent): void => {
+		this.#locations.delete(event.playerId);
 	};
 
 	public init(): void {
-		if (!this._isInitialized) {
-			world.afterEvents.entityDie.subscribe(this.entityDie);
-			world.afterEvents.playerLeave.subscribe(this.playerLeave);
-			this._isInitialized = true;
+		if (!this.#isInitialized) {
+			world.afterEvents.entityDie.subscribe(this.#entityDie);
+			world.afterEvents.playerLeave.subscribe(this.#playerLeave);
+			this.#isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
-		if (this._isInitialized) {
-			world.afterEvents.entityDie.unsubscribe(this.entityDie);
-			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
-			this._locations.clear();
-			this._isInitialized = false;
+		if (this.#isInitialized) {
+			world.afterEvents.entityDie.unsubscribe(this.#entityDie);
+			world.afterEvents.playerLeave.unsubscribe(this.#playerLeave);
+			this.#locations.clear();
+			this.#isInitialized = false;
 		}
 	}
 
 	public getDeathLocation(playerId: string): DeathLocation | undefined {
-		return this._locations.get(playerId);
+		return this.#locations.get(playerId);
 	}
 }
 

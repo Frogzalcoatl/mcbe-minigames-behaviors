@@ -19,16 +19,16 @@ export class EliminationSession {
 	public taskGroup: TaskGroup;
 	public readonly onMatchEnd: EventSignal<EliminationSessionEndEvent>;
 	public readonly killTracker: KillTracker;
-	private readonly _placements: EliminationSessionPlacement[]; // index 0 = last place
-	private _endGameTriggered: boolean;
+	readonly #placements: EliminationSessionPlacement[]; // index 0 = last place
+	#endGameTriggered: boolean;
 
 	public constructor(taskGroup: TaskGroup) {
 		this.taskGroup = taskGroup;
 		this.onMatchEnd = new EventSignal();
 		this.killTracker = new KillTracker(140);
-		this.killTracker.onDeath.subscribe(this.onDeath);
-		this._placements = [];
-		this._endGameTriggered = false;
+		this.killTracker.onDeath.subscribe(this.#onDeath);
+		this.#placements = [];
+		this.#endGameTriggered = false;
 	}
 
 	public get players(): ReadonlyPlayerManager {
@@ -41,7 +41,7 @@ export class EliminationSession {
 
 	public shutdown(): void {
 		this.killTracker.shutdown();
-		this._placements.length = 0;
+		this.#placements.length = 0;
 	}
 
 	public addPlayer(player: Player): void {
@@ -53,42 +53,42 @@ export class EliminationSession {
 			return false;
 		}
 		if (shouldEliminate) {
-			this.eliminate(playerId, playerName);
+			this.#eliminate(playerId, playerName);
 		}
 		return true;
 	}
 
-	private eliminate(playerId: string, playerName: string): void {
+	#eliminate(playerId: string, playerName: string): void {
 		if (!this.killTracker.removePlayer(playerId)) {
 			return;
 		}
-		this._placements.push({
+		this.#placements.push({
 			eliminationTimestamp: system.currentTick,
 			playerId: playerId,
 			playerName: playerName,
 		});
-		if (!this._endGameTriggered && this.killTracker.players.size <= 1) {
-			this._endGameTriggered = true;
+		if (!this.#endGameTriggered && this.killTracker.players.size <= 1) {
+			this.#endGameTriggered = true;
 			this.taskGroup.timeout(this.endGame, 1); // Delay in case other players died on same tick
 		}
 	}
 
 	public endGame = (): void => {
-		this._endGameTriggered = false;
+		this.#endGameTriggered = false;
 		const alivePlayers = this.killTracker.players.getAll();
 		for (const player of alivePlayers) {
-			this._placements.push({
+			this.#placements.push({
 				eliminationTimestamp: system.currentTick,
 				playerId: player.id,
 				playerName: player.name,
 			});
 		}
-		this.onMatchEnd.triggerEvent({ placements: this._placements, winners: alivePlayers });
-		this._placements.length = 0;
+		this.onMatchEnd.triggerEvent({ placements: this.#placements, winners: alivePlayers });
+		this.#placements.length = 0;
 	};
 
-	private onDeath = (event: KillTrackerDeathEvent): void => {
-		this.eliminate(event.deadPlayerId, event.deadPlayerName);
+	#onDeath = (event: KillTrackerDeathEvent): void => {
+		this.#eliminate(event.deadPlayerId, event.deadPlayerName);
 	};
 
 	// position: 1 = first place, 2 = second place, etc

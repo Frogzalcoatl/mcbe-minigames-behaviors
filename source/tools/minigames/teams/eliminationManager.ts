@@ -38,8 +38,8 @@ export class EliminationManager {
 	public readonly onRespawnTick: EventSignal<PlayerRespawnTickEvent>;
 	public readonly onPlayerElimination: EventSignal<EliminationEvent>;
 	public readonly onTeamElimination: EventSignal<Team>;
-	private readonly _players: PlayerManager;
-	private readonly _respawnIntervalIds: Map<string, number>; // key is playerId
+	readonly #players: PlayerManager;
+	readonly #respawnIntervalIds: Map<string, number>; // key is playerId
 
 	public constructor(spawnPoint: TeleportLocation, dimensionId: string, team: Team) {
 		this.canRespawn = false;
@@ -51,74 +51,74 @@ export class EliminationManager {
 		this.onRespawnTick = new EventSignal();
 		this.onPlayerElimination = new EventSignal();
 		this.onTeamElimination = new EventSignal();
-		this._players = new PlayerManager();
-		this._players.onDisconnect.subscribe(this.handleDisconnect);
-		this._respawnIntervalIds = new Map();
+		this.#players = new PlayerManager();
+		this.#players.onDisconnect.subscribe(this.#handleDisconnect);
+		this.#respawnIntervalIds = new Map();
 	}
 
 	public get players(): ReadonlyPlayerManager {
-		return this._players;
+		return this.#players;
 	}
 
-	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
-		this.clearRespawnInterval(event.playerId);
-		EliminationManager._globalPlayers.delete(event.playerId);
+	#handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
+		this.#clearRespawnInterval(event.playerId);
+		EliminationManager.#globalPlayers.delete(event.playerId);
 		this.onPlayerElimination.triggerEvent({
 			playerId: event.playerId,
 			playerName: event.playerName,
 			team: this.team,
 		});
-		if (this._players.isEmpty) {
+		if (this.#players.isEmpty) {
 			this.onTeamElimination.triggerEvent(this.team);
 		}
 	};
 
-	private clearRespawnInterval(playerId: string): void {
-		const intervalId: number | undefined = this._respawnIntervalIds.get(playerId);
+	#clearRespawnInterval(playerId: string): void {
+		const intervalId: number | undefined = this.#respawnIntervalIds.get(playerId);
 		if (intervalId !== undefined) {
 			system.clearRun(intervalId);
-			this._respawnIntervalIds.delete(playerId);
+			this.#respawnIntervalIds.delete(playerId);
 		}
 	}
 
-	private clearAllRespawnIntervals(): void {
-		for (const [, intervalId] of this._respawnIntervalIds) {
+	#clearAllRespawnIntervals(): void {
+		for (const [, intervalId] of this.#respawnIntervalIds) {
 			system.clearRun(intervalId);
 		}
-		this._respawnIntervalIds.clear();
+		this.#respawnIntervalIds.clear();
 	}
 
 	public addPlayer(player: Player): void {
-		const oldManager = EliminationManager._globalPlayers.get(player.id);
+		const oldManager = EliminationManager.#globalPlayers.get(player.id);
 		if (oldManager !== undefined) {
 			oldManager.removePlayer(player);
 		}
-		this._players.add(player);
-		EliminationManager._globalPlayers.set(player.id, this);
+		this.#players.add(player);
+		EliminationManager.#globalPlayers.set(player.id, this);
 	}
 
 	// Removes player without triggering events
 	public removePlayer(player: Player | string): boolean {
-		if (!this._players.remove(player)) {
+		if (!this.#players.remove(player)) {
 			return false;
 		}
 		const id = typeof player === "string" ? player : player.id;
-		this.clearRespawnInterval(id);
-		EliminationManager._globalPlayers.delete(id);
+		this.#clearRespawnInterval(id);
+		EliminationManager.#globalPlayers.delete(id);
 		return true;
 	}
 
 	public clearPlayers(): void {
-		this.clearAllRespawnIntervals();
-		for (const p of this._players.getPlayerIds()) {
-			this._players.remove(p);
-			EliminationManager._globalPlayers.delete(p);
+		this.#clearAllRespawnIntervals();
+		for (const p of this.#players.getPlayerIds()) {
+			this.#players.remove(p);
+			EliminationManager.#globalPlayers.delete(p);
 		}
 	}
 
 	public shutdown(): void {
 		this.clearPlayers();
-		this._players.shutdown();
+		this.#players.shutdown();
 	}
 
 	public eliminate(player: Player): void {
@@ -130,15 +130,15 @@ export class EliminationManager {
 			playerName: player.name,
 			team: this.team,
 		});
-		if (this._players.isEmpty) {
+		if (this.#players.isEmpty) {
 			this.onTeamElimination.triggerEvent(this.team);
 		}
 	}
 
 	public eliminateAll(): void {
-		const oldPlayerCount: number = this._players.size;
-		this.clearAllRespawnIntervals();
-		for (const p of this._players.getAll()) {
+		const oldPlayerCount: number = this.#players.size;
+		this.#clearAllRespawnIntervals();
+		for (const p of this.#players.getAll()) {
 			this.onPlayerElimination.triggerEvent({
 				playerId: p.id,
 				playerName: p.name,
@@ -152,7 +152,7 @@ export class EliminationManager {
 	}
 
 	public spawn(player: Player): void {
-		if (!this._players.has(player)) {
+		if (!this.#players.has(player)) {
 			return;
 		}
 		teleportLocation(player, this.spawnPoint, getDimensionSafe(this.dimensionId));
@@ -160,14 +160,14 @@ export class EliminationManager {
 	}
 
 	public spawnAll(): void {
-		for (const p of this._players.getAll()) {
+		for (const p of this.#players.getAll()) {
 			this.spawn(p);
 		}
 	}
 
 	// ticksToSubtract to account for time spent on respawning ui
 	public respawn(player: Player, ticksToSubtract = 0): void {
-		if (this._respawnIntervalIds.has(player.id) || !this._players.has(player)) {
+		if (this.#respawnIntervalIds.has(player.id) || !this.#players.has(player)) {
 			return;
 		}
 		if (!this.canRespawn) {
@@ -188,11 +188,11 @@ export class EliminationManager {
 		});
 		const intervalId: number = system.runInterval(() => {
 			if (!player.isValid) {
-				this.clearRespawnInterval(player.id);
+				this.#clearRespawnInterval(player.id);
 				return;
 			}
 			if (ticksRemaining <= 0) {
-				this.clearRespawnInterval(player.id);
+				this.#clearRespawnInterval(player.id);
 				teleportLocation(player, this.spawnPoint, getDimensionSafe(this.dimensionId));
 				this.onSpawn.triggerEvent({ initialSpawn: false, player: player, team: this.team });
 				return;
@@ -205,12 +205,12 @@ export class EliminationManager {
 			});
 			ticksRemaining--;
 		});
-		this._respawnIntervalIds.set(player.id, intervalId);
+		this.#respawnIntervalIds.set(player.id, intervalId);
 	}
 
-	private static readonly _globalPlayers = new Map<string, EliminationManager>();
+	static readonly #globalPlayers = new Map<string, EliminationManager>();
 
 	public static findPlayer(playerId: string): EliminationManager | undefined {
-		return EliminationManager._globalPlayers.get(playerId);
+		return EliminationManager.#globalPlayers.get(playerId);
 	}
 }

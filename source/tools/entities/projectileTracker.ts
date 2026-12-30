@@ -9,7 +9,7 @@ import {
 	type PlayerLeaveAfterEvent,
 	world,
 } from "@minecraft/server";
-import { PlayerManager, type ReadonlyPlayerManager } from "../core/playerManager"
+import { PlayerManager, type ReadonlyPlayerManager } from "../core/playerManager";
 
 /*
 Maps projectile entities to player ids to remove them when the player disconnects, or at will by
@@ -20,38 +20,38 @@ const TRACKED_PROPERTY_ID: string = "frogzalcoatl:tracked_projectile";
 
 export class ProjectileTracker {
 	public readonly projectileTypeIds: Set<string>; // entity type ids
-	private readonly _trackedPlayers: PlayerManager;
-	private readonly _projectiles: Map<string, string>; // [projectileId, playerId]
-	private readonly _sessionId: string;
-	private _isInitialized: boolean;
+	readonly #trackedPlayers: PlayerManager;
+	readonly #projectiles: Map<string, string>; // [projectileId, playerId]
+	readonly #sessionId: string;
+	#isInitialized: boolean;
 
 	public constructor(projectileTypeIds: string[]) {
-		this._trackedPlayers = new PlayerManager();
+		this.#trackedPlayers = new PlayerManager();
 		this.projectileTypeIds = new Set(projectileTypeIds);
-		this._projectiles = new Map<string, string>();
-		this._sessionId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-		this._isInitialized = false;
+		this.#projectiles = new Map<string, string>();
+		this.#sessionId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+		this.#isInitialized = false;
 	}
 
 	public get players(): ReadonlyPlayerManager {
-		return this._trackedPlayers;
+		return this.#trackedPlayers;
 	}
 
 	public trackPlayer(player: Player): void {
-		this._trackedPlayers.add(player);
+		this.#trackedPlayers.add(player);
 	}
 
 	public untrackPlayer(player: Player | string): void {
-		this._trackedPlayers.remove(player);
+		this.#trackedPlayers.remove(player);
 	}
 
 	public removePlayerProjectiles(playerId: string): number {
 		let removed = 0;
-		for (const [projectileId, ownerId] of this._projectiles) {
+		for (const [projectileId, ownerId] of this.#projectiles) {
 			if (ownerId !== playerId) {
 				continue;
 			}
-			this._projectiles.delete(projectileId);
+			this.#projectiles.delete(projectileId);
 			const entity: Entity | undefined = world.getEntity(projectileId);
 			if (entity?.isValid) {
 				entity.remove();
@@ -63,22 +63,22 @@ export class ProjectileTracker {
 
 	public removeTrackedProjectiles(): number {
 		let removed = 0;
-		for (const [projectileId] of this._projectiles) {
+		for (const [projectileId] of this.#projectiles) {
 			const entity: Entity | undefined = world.getEntity(projectileId);
 			if (entity?.isValid) {
 				entity.remove();
 				removed++;
 			}
 		}
-		this._projectiles.clear();
+		this.#projectiles.clear();
 		return removed;
 	}
 
-	private entityRemove = (event: EntityRemoveBeforeEvent): void => {
-		this._projectiles.delete(event.removedEntity.id);
+	#entityRemove = (event: EntityRemoveBeforeEvent): void => {
+		this.#projectiles.delete(event.removedEntity.id);
 	};
 
-	private entitySpawn = (event: EntitySpawnAfterEvent): void => {
+	#entitySpawn = (event: EntitySpawnAfterEvent): void => {
 		if (!(event.entity.isValid && this.projectileTypeIds.has(event.entity.typeId))) {
 			return;
 		}
@@ -87,50 +87,50 @@ export class ProjectileTracker {
 		);
 		if (
 			projectileComponent?.owner instanceof Player &&
-			this._trackedPlayers.has(projectileComponent.owner)
+			this.#trackedPlayers.has(projectileComponent.owner)
 		) {
-			this._projectiles.set(event.entity.id, projectileComponent.owner.id);
-			event.entity.setDynamicProperty(TRACKED_PROPERTY_ID, this._sessionId);
+			this.#projectiles.set(event.entity.id, projectileComponent.owner.id);
+			event.entity.setDynamicProperty(TRACKED_PROPERTY_ID, this.#sessionId);
 		}
 	};
 
-	private entityLoad = (event: EntityLoadAfterEvent): void => {
+	#entityLoad = (event: EntityLoadAfterEvent): void => {
 		if (
 			event.entity.isValid &&
 			this.projectileTypeIds.has(event.entity.typeId) &&
-			event.entity.getDynamicProperty(TRACKED_PROPERTY_ID) !== this._sessionId
+			event.entity.getDynamicProperty(TRACKED_PROPERTY_ID) !== this.#sessionId
 		) {
 			event.entity.remove();
 		}
 	};
 
-	private playerLeave = (event: PlayerLeaveAfterEvent): void => {
+	#playerLeave = (event: PlayerLeaveAfterEvent): void => {
 		this.untrackPlayer(event.playerId);
 		this.removePlayerProjectiles(event.playerId);
 	};
 
 	public init(): void {
-		if (!this._isInitialized) {
-			world.beforeEvents.entityRemove.subscribe(this.entityRemove);
-			world.afterEvents.entitySpawn.subscribe(this.entitySpawn);
-			world.afterEvents.entityLoad.subscribe(this.entityLoad);
-			world.afterEvents.playerLeave.subscribe(this.playerLeave);
-			if (!this._trackedPlayers.isEmpty) {
-				this._trackedPlayers.init();
+		if (!this.#isInitialized) {
+			world.beforeEvents.entityRemove.subscribe(this.#entityRemove);
+			world.afterEvents.entitySpawn.subscribe(this.#entitySpawn);
+			world.afterEvents.entityLoad.subscribe(this.#entityLoad);
+			world.afterEvents.playerLeave.subscribe(this.#playerLeave);
+			if (!this.#trackedPlayers.isEmpty) {
+				this.#trackedPlayers.init();
 			}
-			this._isInitialized = true;
+			this.#isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
-		if (this._isInitialized) {
-			world.beforeEvents.entityRemove.unsubscribe(this.entityRemove);
-			world.afterEvents.entitySpawn.unsubscribe(this.entitySpawn);
-			world.afterEvents.entityLoad.unsubscribe(this.entityLoad);
-			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
-			this._projectiles.clear();
-			this._trackedPlayers.shutdown();
-			this._isInitialized = false;
+		if (this.#isInitialized) {
+			world.beforeEvents.entityRemove.unsubscribe(this.#entityRemove);
+			world.afterEvents.entitySpawn.unsubscribe(this.#entitySpawn);
+			world.afterEvents.entityLoad.unsubscribe(this.#entityLoad);
+			world.afterEvents.playerLeave.unsubscribe(this.#playerLeave);
+			this.#projectiles.clear();
+			this.#trackedPlayers.shutdown();
+			this.#isInitialized = false;
 		}
 	}
 }

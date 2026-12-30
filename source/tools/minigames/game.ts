@@ -68,23 +68,23 @@ export abstract class Game {
 	public readonly id: string; // Should be unique to each instance
 	public readonly type: string;
 	public dimensionId: string;
-	private readonly _players: PlayerManager;
+	readonly #players: PlayerManager;
 	protected _state: GameState;
 
 	public constructor(id: string, type: string, dimensionId: string) {
 		this.id = id;
 		this.type = type;
 		this.dimensionId = dimensionId;
-		this._players = new PlayerManager();
-		this._players.onDisconnect.subscribe(this.handleDisconnect);
+		this.#players = new PlayerManager();
+		this.#players.onDisconnect.subscribe(this.#handleDisconnect);
 		this._state = GameState.Open;
-		if (Game._games.has(id)) {
+		if (Game.#games.has(id)) {
 			world.sendMessage(`§4Duplicate Game Error: §cMultiple games created with ID §6"${id}"`);
 		} else {
-			Game._games.set(id, this);
-			const list = Game._gamesByType.get(type) ?? [];
+			Game.#games.set(id, this);
+			const list = Game.#gamesByType.get(type) ?? [];
 			list.push(this);
-			Game._gamesByType.set(type, list);
+			Game.#gamesByType.set(type, list);
 		}
 	}
 
@@ -97,34 +97,34 @@ export abstract class Game {
 	}
 
 	public get players(): ReadonlyPlayerManager {
-		return this._players;
+		return this.#players;
 	}
 
 	protected addPlayer(player: Player): void {
-		const oldGame: Game | undefined = Game._globalPlayerIds.get(player.id);
+		const oldGame: Game | undefined = Game.#globalPlayerIds.get(player.id);
 		if (oldGame !== undefined && oldGame.id !== this.id) {
 			oldGame.leave(player);
 		}
-		if (!this._players.has(player)) {
+		if (!this.#players.has(player)) {
 			player.sendMessage(`§7Joined: ${this.id}`);
 		}
-		this._players.add(player);
-		Game._globalPlayerIds.set(player.id, this);
+		this.#players.add(player);
+		Game.#globalPlayerIds.set(player.id, this);
 	}
 
-	private removePlayer(player: Player | string): boolean {
-		if (!this._players.remove(player)) {
+	#removePlayer(player: Player | string): boolean {
+		if (!this.#players.remove(player)) {
 			return false;
 		}
-		Game._globalPlayerIds.delete(typeof player === "string" ? player : player.id);
+		Game.#globalPlayerIds.delete(typeof player === "string" ? player : player.id);
 		return true;
 	}
 
 	protected clearPlayers(): void {
-		for (const p of this._players.getPlayerIds()) {
-			this.removePlayer(p);
+		for (const p of this.#players.getPlayerIds()) {
+			this.#removePlayer(p);
 		}
-		this._players.clear(); // Sanity check
+		this.#players.clear(); // Sanity check
 	}
 
 	// Should call this.addPlayer() when GameJoinResult is not GameJoinResult.Failure
@@ -136,14 +136,14 @@ export abstract class Game {
 	public abstract reset(): void;
 
 	public leave(player: Player): void {
-		if (!this.removePlayer(player)) {
+		if (!this.#removePlayer(player)) {
 			return;
 		}
 		this.onLeave(player.id, player.name, false);
 	}
 
-	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
-		Game._globalPlayerIds.delete(event.playerId);
+	#handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
+		Game.#globalPlayerIds.delete(event.playerId);
 		this.onLeave(event.playerId, event.playerName, true);
 	};
 
@@ -153,37 +153,37 @@ export abstract class Game {
 	}
 
 	public sendMessage(message: string): void {
-		for (const p of this._players.getAll()) {
+		for (const p of this.#players.getAll()) {
 			p.sendMessage(message);
 		}
 	}
 
-	private static _globalPlayerIds = new Map<string, Game>();
+	static #globalPlayerIds = new Map<string, Game>();
 
 	public static findPlayer(playerId: string): Game | undefined {
-		return Game._globalPlayerIds.get(playerId);
+		return Game.#globalPlayerIds.get(playerId);
 	}
 
-	private static _games = new Map<string, Game>();
+	static #games = new Map<string, Game>();
 
 	public static getId(gameId: string): Game | undefined {
-		return Game._games.get(gameId);
+		return Game.#games.get(gameId);
 	}
 
-	private static _gamesByType = new Map<string, Game[]>();
+	static #gamesByType = new Map<string, Game[]>();
 
 	public static getByType(type: string): readonly Game[] {
-		return Game._gamesByType.get(type) ?? [];
+		return Game.#gamesByType.get(type) ?? [];
 	}
 
 	public static playerCountByType(type: string): number {
-		const list = Game._gamesByType.get(type);
+		const list = Game.#gamesByType.get(type);
 		if (list === undefined) {
 			return 0;
 		}
 		let count = 0;
 		for (const game of list) {
-			count += game._players.size;
+			count += game.#players.size;
 		}
 		return count;
 	}

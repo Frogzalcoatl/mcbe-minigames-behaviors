@@ -60,8 +60,8 @@ export class KitPvpArena extends Game {
 		this.spawnPoints = [];
 		this.hubId = hubId;
 		this.killTracker = new KillTracker(140);
-		this.killTracker.onDeath.subscribe(this.onDeath);
-		this.killTracker.onRespawn.subscribe(this.onRespawn);
+		this.killTracker.onDeath.subscribe(this.#onDeath);
+		this.killTracker.onRespawn.subscribe(this.#onRespawn);
 		this.healthOnKill = 8;
 	}
 
@@ -143,7 +143,7 @@ export class KitPvpArena extends Game {
 		this.killTracker.shutdown();
 	}
 
-	private onDeath = (event: KillTrackerDeathEvent): void => {
+	#onDeath = (event: KillTrackerDeathEvent): void => {
 		const result = deathMessageFromEvent(event);
 		this.sendMessage(result.deathMessage);
 		minigames.kits.handleDeath(result.deadPlayer ?? null, result.killer);
@@ -152,7 +152,7 @@ export class KitPvpArena extends Game {
 		}
 	};
 
-	private onRespawn = (event: KillTrackerRespawnEvent): void => {
+	#onRespawn = (event: KillTrackerRespawnEvent): void => {
 		const hub = Game.getId(this.hubId);
 		if (hub !== undefined) {
 			hub.join(event.player);

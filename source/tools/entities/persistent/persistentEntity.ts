@@ -30,13 +30,13 @@ export class PersistentEntity {
 	public constructor(uniqueId: string) {
 		this.uniqueId = uniqueId;
 		this.onLoad = new EventSignal();
-		PersistentEntity._dyanamicPropertyIds.add(PersistentEntity.getDynamicPropertyKey(uniqueId));
-		PersistentEntity._instances.set(uniqueId, this);
+		PersistentEntity.#dyanamicPropertyIds.add(PersistentEntity.#getDynamicPropertyKey(uniqueId));
+		PersistentEntity.#instances.set(uniqueId, this);
 		PersistentEntity.init();
 	}
 
 	public get entityId(): string | null {
-		return PersistentEntity.getStoredEntityId(this.uniqueId);
+		return PersistentEntity.#getStoredEntityId(this.uniqueId);
 	}
 
 	public get entity(): Entity | undefined {
@@ -69,7 +69,7 @@ export class PersistentEntity {
 		if (existingEntity !== undefined) {
 			if (existingEntity.typeId !== typeId) {
 				existingEntity.remove();
-				PersistentEntity.setStoredEntityId(this.uniqueId, null);
+				PersistentEntity.#setStoredEntityId(this.uniqueId, null);
 			} else {
 				if (options?.facingLocation === undefined) {
 					existingEntity.teleport(location, { dimension });
@@ -91,8 +91,8 @@ export class PersistentEntity {
 				spawnOptions.spawnEvent = options.spawnEvent;
 			}
 			const newEntity = dimension.spawnEntity(typeId, location, spawnOptions);
-			newEntity.setDynamicProperty(PersistentEntity._entityUniqueIdProperty, this.uniqueId);
-			PersistentEntity.setStoredEntityId(this.uniqueId, newEntity.id);
+			newEntity.setDynamicProperty(PersistentEntity.#entityUniqueIdProperty, this.uniqueId);
+			PersistentEntity.#setStoredEntityId(this.uniqueId, newEntity.id);
 			if (options?.facingLocation !== undefined) {
 				newEntity.teleport(location, { facingLocation: options.facingLocation });
 			}
@@ -112,15 +112,15 @@ export class PersistentEntity {
 		} catch (_error) {
 			return false;
 		}
-		PersistentEntity.setStoredEntityId(this.uniqueId, null);
+		PersistentEntity.#setStoredEntityId(this.uniqueId, null);
 		return true;
 	}
 
-	private static readonly _dynamicPropertyPrefix = "frogzalcoatl:presistant_entity_id_";
-	private static readonly _entityUniqueIdProperty = "frogzalcoatl:prsistent_entity_unique_id";
-	private static readonly _dyanamicPropertyIds = new Set<string>();
-	private static readonly _entityIds = new Map<string, string | null>(); // [uniqueId, entityId]
-	private static readonly _instances = new Map<string, PersistentEntity>();
+	static readonly #dynamicPropertyPrefix = "frogzalcoatl:presistant_entity_id_";
+	static readonly #entityUniqueIdProperty = "frogzalcoatl:prsistent_entity_unique_id";
+	static readonly #dyanamicPropertyIds = new Set<string>();
+	static readonly #entityIds = new Map<string, string | null>(); // [uniqueId, entityId]
+	static readonly #instances = new Map<string, PersistentEntity>();
 
 	// Returns amount of removed properties
 	public static cleanupDynamicProperties(): number {
@@ -128,64 +128,64 @@ export class PersistentEntity {
 		const propertyIds = world.getDynamicPropertyIds();
 		for (const id of propertyIds) {
 			if (
-				id.startsWith(PersistentEntity._dynamicPropertyPrefix) &&
-				!PersistentEntity._dyanamicPropertyIds.has(id)
+				id.startsWith(PersistentEntity.#dynamicPropertyPrefix) &&
+				!PersistentEntity.#dyanamicPropertyIds.has(id)
 			) {
 				world.setDynamicProperty(id, undefined);
-				const uniqueId = id.slice(PersistentEntity._dynamicPropertyPrefix.length);
-				PersistentEntity._entityIds.delete(uniqueId);
+				const uniqueId = id.slice(PersistentEntity.#dynamicPropertyPrefix.length);
+				PersistentEntity.#entityIds.delete(uniqueId);
 				removed++;
 			}
 		}
 		return removed;
 	}
 
-	private static getDynamicPropertyKey(uniqueId: string): string {
-		return `${PersistentEntity._dynamicPropertyPrefix}${uniqueId}`;
+	static #getDynamicPropertyKey(uniqueId: string): string {
+		return `${PersistentEntity.#dynamicPropertyPrefix}${uniqueId}`;
 	}
 
-	private static getStoredEntityId(uniqueId: string): string | null {
-		if (PersistentEntity._entityIds.has(uniqueId)) {
-			return PersistentEntity._entityIds.get(uniqueId) ?? null;
+	static #getStoredEntityId(uniqueId: string): string | null {
+		if (PersistentEntity.#entityIds.has(uniqueId)) {
+			return PersistentEntity.#entityIds.get(uniqueId) ?? null;
 		}
-		const result = world.getDynamicProperty(PersistentEntity.getDynamicPropertyKey(uniqueId));
+		const result = world.getDynamicProperty(PersistentEntity.#getDynamicPropertyKey(uniqueId));
 		const entityId = typeof result === "string" ? result : null;
-		PersistentEntity._entityIds.set(uniqueId, entityId);
+		PersistentEntity.#entityIds.set(uniqueId, entityId);
 		return entityId;
 	}
 
-	private static setStoredEntityId(uniqueId: string, entityId: string | null): void {
-		PersistentEntity._entityIds.set(uniqueId, entityId);
+	static #setStoredEntityId(uniqueId: string, entityId: string | null): void {
+		PersistentEntity.#entityIds.set(uniqueId, entityId);
 		world.setDynamicProperty(
-			PersistentEntity.getDynamicPropertyKey(uniqueId),
+			PersistentEntity.#getDynamicPropertyKey(uniqueId),
 			entityId ?? undefined,
 		);
 	}
 
-	private static entityDie = (event: EntityDieAfterEvent): void => {
+	static #entityDie = (event: EntityDieAfterEvent): void => {
 		const uniqueId = event.deadEntity.getDynamicProperty(
-			PersistentEntity._entityUniqueIdProperty,
+			PersistentEntity.#entityUniqueIdProperty,
 		);
 		if (typeof uniqueId !== "string") {
 			return;
 		}
-		if (PersistentEntity.getStoredEntityId(uniqueId) === event.deadEntity.id) {
-			PersistentEntity.setStoredEntityId(uniqueId, null);
+		if (PersistentEntity.#getStoredEntityId(uniqueId) === event.deadEntity.id) {
+			PersistentEntity.#setStoredEntityId(uniqueId, null);
 		}
 	};
 
-	private static entityLoad = (event: EntityLoadAfterEvent): void => {
-		const uniqueId = event.entity.getDynamicProperty(PersistentEntity._entityUniqueIdProperty);
+	static #entityLoad = (event: EntityLoadAfterEvent): void => {
+		const uniqueId = event.entity.getDynamicProperty(PersistentEntity.#entityUniqueIdProperty);
 		if (typeof uniqueId !== "string") {
 			return;
 		}
-		const savedId = PersistentEntity.getStoredEntityId(uniqueId);
+		const savedId = PersistentEntity.#getStoredEntityId(uniqueId);
 		if (savedId !== null && savedId !== event.entity.id) {
 			try {
 				event.entity.remove();
 			} catch (_error) {}
 		} else {
-			const persistentEntity = PersistentEntity._instances.get(uniqueId);
+			const persistentEntity = PersistentEntity.#instances.get(uniqueId);
 			if (persistentEntity !== undefined) {
 				persistentEntity.onLoad.triggerEvent({
 					entity: event.entity,
@@ -195,21 +195,21 @@ export class PersistentEntity {
 		}
 	};
 
-	private static _isInitialized = false;
+	static #isInitialized = false;
 
 	public static init(): void {
-		if (!PersistentEntity._isInitialized) {
-			world.afterEvents.entityDie.subscribe(PersistentEntity.entityDie);
-			world.afterEvents.entityLoad.subscribe(PersistentEntity.entityLoad);
-			PersistentEntity._isInitialized = true;
+		if (!PersistentEntity.#isInitialized) {
+			world.afterEvents.entityDie.subscribe(PersistentEntity.#entityDie);
+			world.afterEvents.entityLoad.subscribe(PersistentEntity.#entityLoad);
+			PersistentEntity.#isInitialized = true;
 		}
 	}
 
 	public static shutdown(): void {
-		if (PersistentEntity._isInitialized) {
-			world.afterEvents.entityDie.unsubscribe(PersistentEntity.entityDie);
-			world.afterEvents.entityLoad.unsubscribe(PersistentEntity.entityLoad);
-			PersistentEntity._isInitialized = false;
+		if (PersistentEntity.#isInitialized) {
+			world.afterEvents.entityDie.unsubscribe(PersistentEntity.#entityDie);
+			world.afterEvents.entityLoad.unsubscribe(PersistentEntity.#entityLoad);
+			PersistentEntity.#isInitialized = false;
 		}
 	}
 }

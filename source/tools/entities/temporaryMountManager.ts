@@ -9,7 +9,7 @@ import {
 	world,
 } from "@minecraft/server";
 import type { MinecraftEntityTypes } from "@minecraft/vanilla-data";
-import { EventSignal } from "../core/eventSignal"
+import { EventSignal } from "../core/eventSignal";
 
 /*
 Spawn mounts for a player to be removed after X ticks
@@ -28,13 +28,13 @@ export interface MountDespawnBeforeEvent {
 
 export class TemporaryMountManager {
 	public readonly despawnBeforeEvent: EventSignal<MountDespawnBeforeEvent>;
-	private readonly _intervalIds: Set<number>;
-	private _isInitialized: boolean;
+	readonly #intervalIds: Set<number>;
+	#isInitialized: boolean;
 
 	public constructor() {
 		this.despawnBeforeEvent = new EventSignal();
-		this._intervalIds = new Set();
-		this._isInitialized = false;
+		this.#intervalIds = new Set();
+		this.#isInitialized = false;
 	}
 
 	public spawn(
@@ -43,7 +43,7 @@ export class TemporaryMountManager {
 		durationTicks: number,
 		mountSpawnEvent = "minecraft:spawn_adult",
 	): Entity | undefined {
-		if (!this._isInitialized) {
+		if (!this.#isInitialized) {
 			this.init();
 		}
 		const mountEntity: Entity = player.dimension.spawnEntity(mountType, player.location, {
@@ -73,7 +73,7 @@ export class TemporaryMountManager {
 			const isExpired: boolean = tickCount >= durationTicks;
 			if (isDismounted || isExpired) {
 				system.clearRun(intervalId);
-				this._intervalIds.delete(intervalId);
+				this.#intervalIds.delete(intervalId);
 				if (mountEntity.isValid) {
 					const event: MountDespawnBeforeEvent = {
 						fromWorldRestart: false,
@@ -89,11 +89,11 @@ export class TemporaryMountManager {
 				}
 			}
 		});
-		this._intervalIds.add(intervalId);
+		this.#intervalIds.add(intervalId);
 		return mountEntity;
 	}
 
-	private entityLoadCleanup = (event: EntityLoadAfterEvent): void => {
+	#entityLoadCleanup = (event: EntityLoadAfterEvent): void => {
 		if (
 			event.entity.isValid &&
 			event.entity.getDynamicProperty(MOUNT_PROPERTY_ID) !== undefined
@@ -104,20 +104,20 @@ export class TemporaryMountManager {
 	};
 
 	public init(): void {
-		if (!this._isInitialized) {
-			world.afterEvents.entityLoad.subscribe(this.entityLoadCleanup);
-			this._isInitialized = true;
+		if (!this.#isInitialized) {
+			world.afterEvents.entityLoad.subscribe(this.#entityLoadCleanup);
+			this.#isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
-		if (this._isInitialized) {
-			world.afterEvents.entityLoad.unsubscribe(this.entityLoadCleanup);
-			for (const id of this._intervalIds) {
+		if (this.#isInitialized) {
+			world.afterEvents.entityLoad.unsubscribe(this.#entityLoadCleanup);
+			for (const id of this.#intervalIds) {
 				system.clearRun(id);
 			}
-			this._intervalIds.clear();
-			this._isInitialized = false;
+			this.#intervalIds.clear();
+			this.#isInitialized = false;
 		}
 	}
 }

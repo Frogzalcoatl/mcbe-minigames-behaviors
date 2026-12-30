@@ -30,31 +30,31 @@ export interface Kit {
 }
 
 export class KitManager {
-	private readonly _entityKits: Map<string, Kit>;
-	private _isInitialized: boolean;
+	readonly #entityKits: Map<string, Kit>;
+	#isInitialized: boolean;
 
 	public constructor() {
-		this._entityKits = new Map<string, Kit>();
-		this._isInitialized = false;
+		this.#entityKits = new Map<string, Kit>();
+		this.#isInitialized = false;
 	}
 
 	public hasEntity(entity: Entity | string): boolean {
 		const id = typeof entity === "string" ? entity : entity.id;
-		return this._entityKits.has(id);
+		return this.#entityKits.has(id);
 	}
 
 	public removeEntity(entity: Entity | string): void {
 		const id = typeof entity === "string" ? entity : entity.id;
-		this._entityKits.delete(id);
+		this.#entityKits.delete(id);
 	}
 
 	public getEntityKit(entity: Entity | string): Kit | undefined {
 		const id = typeof entity === "string" ? entity : entity.id;
-		return this._entityKits.get(id);
+		return this.#entityKits.get(id);
 	}
 
 	public applyKit(entity: Entity, kit: Kit): void {
-		this._entityKits.set(entity.id, kit);
+		this.#entityKits.set(entity.id, kit);
 		const equippable: EntityEquippableComponent | undefined = entity.getComponent(
 			EntityComponentTypes.Equippable,
 		);
@@ -80,44 +80,44 @@ export class KitManager {
 
 	public handleDeath(deadEntity: Entity | null, killer: Entity | null): void {
 		if (deadEntity?.isValid) {
-			const kit: Kit | undefined = this._entityKits.get(deadEntity.id);
+			const kit: Kit | undefined = this.#entityKits.get(deadEntity.id);
 			if (kit?.onDeath) {
 				kit.onDeath(deadEntity, killer ?? undefined);
 			}
 		}
 		if (killer?.isValid) {
-			const kit: Kit | undefined = this._entityKits.get(killer.id);
+			const kit: Kit | undefined = this.#entityKits.get(killer.id);
 			if (kit?.onKill) {
 				kit.onKill(killer, deadEntity ?? undefined);
 			}
 		}
 	}
 
-	private entityDie = (event: EntityDieAfterEvent): void => {
+	#entityDie = (event: EntityDieAfterEvent): void => {
 		if (event.deadEntity.typeId !== MinecraftEntityTypes.Player) {
 			// Non-player entities do not respawn
-			this._entityKits.delete(event.deadEntity.id);
+			this.#entityKits.delete(event.deadEntity.id);
 		}
 	};
 
-	private playerLeave = (event: PlayerLeaveAfterEvent): void => {
-		this._entityKits.delete(event.playerId);
+	#playerLeave = (event: PlayerLeaveAfterEvent): void => {
+		this.#entityKits.delete(event.playerId);
 	};
 
 	public init(): void {
-		if (!this._isInitialized) {
-			world.afterEvents.entityDie.subscribe(this.entityDie);
-			world.afterEvents.playerLeave.subscribe(this.playerLeave);
-			this._isInitialized = true;
+		if (!this.#isInitialized) {
+			world.afterEvents.entityDie.subscribe(this.#entityDie);
+			world.afterEvents.playerLeave.subscribe(this.#playerLeave);
+			this.#isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
-		if (this._isInitialized) {
-			world.afterEvents.entityDie.unsubscribe(this.entityDie);
-			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
-			this._entityKits.clear();
-			this._isInitialized = false;
+		if (this.#isInitialized) {
+			world.afterEvents.entityDie.unsubscribe(this.#entityDie);
+			world.afterEvents.playerLeave.unsubscribe(this.#playerLeave);
+			this.#entityKits.clear();
+			this.#isInitialized = false;
 		}
 	}
 }

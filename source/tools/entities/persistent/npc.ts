@@ -33,51 +33,51 @@ export interface NpcCreationOptions {
 // biome-ignore lint/style/useExportsLast: Running init below
 export class Npc {
 	public onInteract: ((event: NpcInteractEvent) => void) | null;
-	private _skinIndex: number;
-	private _npc: PersistentEntity;
-	private _floatingText: FloatingText;
+	#skinIndex: number;
+	#npc: PersistentEntity;
+	#floatingText: FloatingText;
 
 	public constructor(uniqueId: string, options?: NpcCreationOptions) {
 		this.onInteract = null;
-		this._npc = new PersistentEntity(uniqueId);
-		this._npc.onLoad.subscribe(this.onLoad);
-		this._floatingText = new FloatingText(
+		this.#npc = new PersistentEntity(uniqueId);
+		this.#npc.onLoad.subscribe(this.#onLoad);
+		this.#floatingText = new FloatingText(
 			options?.uniqueIdFloatingText ?? `${uniqueId}_text`,
 			options?.nameTag ?? "",
 		);
-		this._skinIndex = options?.skinIndex ?? 0;
+		this.#skinIndex = options?.skinIndex ?? 0;
 	}
 
 	public get nameTag(): string {
-		return this._floatingText.nameTag;
+		return this.#floatingText.nameTag;
 	}
 
 	public set nameTag(val: string) {
-		this._floatingText.nameTag = val;
+		this.#floatingText.nameTag = val;
 	}
 
 	public get skinIndex(): number | undefined {
-		return this._skinIndex;
+		return this.#skinIndex;
 	}
 
 	public set skinIndex(val: number) {
-		const oldIndex = this._skinIndex;
-		this._skinIndex = val;
-		if (this._npc.entity !== undefined && !this.updateSkinIndex()) {
-			this._skinIndex = oldIndex;
+		const oldIndex = this.#skinIndex;
+		this.#skinIndex = val;
+		if (this.#npc.entity !== undefined && !this.#updateSkinIndex()) {
+			this.#skinIndex = oldIndex;
 		}
 	}
 
 	public get isSpawned(): boolean {
-		return this._npc.isSpawned;
+		return this.#npc.isSpawned;
 	}
 
 	public get isLoaded(): boolean {
-		return this._npc.isLoaded;
+		return this.#npc.isLoaded;
 	}
 
-	private updateSkinIndex(): boolean {
-		const entity = this._npc.entity;
+	#updateSkinIndex(): boolean {
+		const entity = this.#npc.entity;
 		if (entity === undefined) {
 			return false;
 		}
@@ -96,43 +96,43 @@ export class Npc {
 		dimension: Dimension,
 		options?: PersistentEntitySpawnOptions,
 	): boolean {
-		const npc = this._npc.spawn(MinecraftEntityTypes.Npc, location, dimension, options);
+		const npc = this.#npc.spawn(MinecraftEntityTypes.Npc, location, dimension, options);
 		if (npc === undefined) {
 			return false;
 		}
-		Npc._npcIds.set(npc.id, this);
-		this.updateSkinIndex();
+		Npc.#npcIds.set(npc.id, this);
+		this.#updateSkinIndex();
 		const textLocation = { ...location };
 		textLocation.y += 2;
-		this._floatingText.spawn(textLocation, dimension);
+		this.#floatingText.spawn(textLocation, dimension);
 		return true;
 	}
 
 	public remove(): boolean {
-		const npcId = this._npc.entity?.id;
-		const npcResult = this._npc.remove();
+		const npcId = this.#npc.entity?.id;
+		const npcResult = this.#npc.remove();
 		if (npcId !== undefined && npcResult) {
-			Npc._npcIds.delete(npcId);
+			Npc.#npcIds.delete(npcId);
 		}
-		const textResult = this._floatingText.remove();
+		const textResult = this.#floatingText.remove();
 		return npcResult || textResult;
 	}
 
-	private onLoad = (event: PersistentEntityLoadEvent): void => {
-		Npc._npcIds.set(event.entity.id, this);
+	#onLoad = (event: PersistentEntityLoadEvent): void => {
+		Npc.#npcIds.set(event.entity.id, this);
 	};
 
-	private static _npcIds = new Map<string, Npc>();
+	static #npcIds = new Map<string, Npc>();
 
-	private static entityHitEntity = (event: EntityHitEntityAfterEvent): void => {
-		const npc = Npc._npcIds.get(event.hitEntity.id);
+	static #entityHitEntity = (event: EntityHitEntityAfterEvent): void => {
+		const npc = Npc.#npcIds.get(event.hitEntity.id);
 		if (npc !== undefined && npc.onInteract !== null && event.damagingEntity instanceof Player) {
 			npc.onInteract({ npc: npc, player: event.damagingEntity });
 		}
 	};
 
-	private static playerInteractWithEntity = (event: PlayerInteractWithEntityBeforeEvent): void => {
-		const npc = Npc._npcIds.get(event.target.id);
+	static #playerInteractWithEntity = (event: PlayerInteractWithEntityBeforeEvent): void => {
+		const npc = Npc.#npcIds.get(event.target.id);
 		if (npc !== undefined) {
 			if (
 				event.player.isSneaking &&
@@ -150,27 +150,27 @@ export class Npc {
 		}
 	};
 
-	private static entityDie = (event: EntityDieAfterEvent): void => {
-		Npc._npcIds.delete(event.deadEntity.id);
+	static #entityDie = (event: EntityDieAfterEvent): void => {
+		Npc.#npcIds.delete(event.deadEntity.id);
 	};
 
-	private static _isInitialized = false;
+	static #isInitialized = false;
 
 	public static init(): void {
-		if (!Npc._isInitialized) {
-			world.afterEvents.entityHitEntity.subscribe(Npc.entityHitEntity);
-			world.beforeEvents.playerInteractWithEntity.subscribe(Npc.playerInteractWithEntity);
-			world.afterEvents.entityDie.subscribe(Npc.entityDie);
-			Npc._isInitialized = true;
+		if (!Npc.#isInitialized) {
+			world.afterEvents.entityHitEntity.subscribe(Npc.#entityHitEntity);
+			world.beforeEvents.playerInteractWithEntity.subscribe(Npc.#playerInteractWithEntity);
+			world.afterEvents.entityDie.subscribe(Npc.#entityDie);
+			Npc.#isInitialized = true;
 		}
 	}
 
 	public static shutdown(): void {
-		if (Npc._isInitialized) {
-			world.afterEvents.entityHitEntity.unsubscribe(Npc.entityHitEntity);
-			world.beforeEvents.playerInteractWithEntity.unsubscribe(Npc.playerInteractWithEntity);
-			world.afterEvents.entityDie.unsubscribe(Npc.entityDie);
-			Npc._isInitialized = false;
+		if (Npc.#isInitialized) {
+			world.afterEvents.entityHitEntity.unsubscribe(Npc.#entityHitEntity);
+			world.beforeEvents.playerInteractWithEntity.unsubscribe(Npc.#playerInteractWithEntity);
+			world.afterEvents.entityDie.unsubscribe(Npc.#entityDie);
+			Npc.#isInitialized = false;
 		}
 	}
 }

@@ -49,9 +49,9 @@ export class KillTracker {
 	public readonly onHitterSet: EventSignal<KillTrackerSetEvent>;
 	public readonly onHitterClear: EventSignal<KillTrackerClearEvent>;
 	public readonly onRespawn: EventSignal<KillTrackerRespawnEvent>;
-	private readonly _hitMap: Map<string, KillTrackerValue>; // key is entityId
-	private _isInitialized: boolean;
-	private readonly _players: PlayerManager;
+	readonly #hitMap: Map<string, KillTrackerValue>; // key is entityId
+	#isInitialized: boolean;
+	readonly #players: PlayerManager;
 
 	public constructor(hitCooldownTicks: number) {
 		this.hitCooldownTicks = hitCooldownTicks;
@@ -59,64 +59,64 @@ export class KillTracker {
 		this.onHitterSet = new EventSignal();
 		this.onHitterClear = new EventSignal();
 		this.onRespawn = new EventSignal();
-		this._hitMap = new Map();
-		this._isInitialized = false;
-		this._players = new PlayerManager();
-		this._players.onDisconnect.subscribe(this.handleDisconnect);
+		this.#hitMap = new Map();
+		this.#isInitialized = false;
+		this.#players = new PlayerManager();
+		this.#players.onDisconnect.subscribe(this.#handleDisconnect);
 	}
 
 	public get players(): ReadonlyPlayerManager {
-		return this._players;
+		return this.#players;
 	}
 
 	public addPlayer(player: Player): void {
-		const oldTracker = KillTracker._globalPlayers.get(player.id);
+		const oldTracker = KillTracker.#globalPlayers.get(player.id);
 		if (oldTracker !== undefined && oldTracker !== this) {
 			oldTracker.removePlayer(player);
 		}
-		this._players.add(player);
-		KillTracker._globalPlayers.set(player.id, this);
+		this.#players.add(player);
+		KillTracker.#globalPlayers.set(player.id, this);
 		this.init();
 	}
 
 	public removePlayer(player: Player | string): boolean {
-		if (!this._players.remove(player)) {
+		if (!this.#players.remove(player)) {
 			return false;
 		}
 		const id = typeof player === "string" ? player : player.id;
-		KillTracker._globalPlayers.delete(id);
-		const hitMapValue = this._hitMap.get(id);
+		KillTracker.#globalPlayers.delete(id);
+		const hitMapValue = this.#hitMap.get(id);
 		if (hitMapValue !== undefined) {
 			system.clearRun(hitMapValue.timeoutId);
 		}
-		this._hitMap.delete(id);
-		if (this._players.isEmpty) {
+		this.#hitMap.delete(id);
+		if (this.#players.isEmpty) {
 			this.shutdown();
 		}
 		return true;
 	}
 
 	public clearPlayers(): void {
-		for (const p of this._players.getPlayerIds()) {
+		for (const p of this.#players.getPlayerIds()) {
 			this.removePlayer(p);
 		}
-		this._players.shutdown();
-		for (const value of this._hitMap.values()) {
+		this.#players.shutdown();
+		for (const value of this.#hitMap.values()) {
 			// Sanity check
 			system.clearRun(value.timeoutId);
 		}
-		this._hitMap.clear();
+		this.#hitMap.clear();
 	}
 
-	private onTimeoutExpire(playerId: string, expectedExpireTick: number): void {
-		if (!this._players.has(playerId)) {
+	#onTimeoutExpire(playerId: string, expectedExpireTick: number): void {
+		if (!this.#players.has(playerId)) {
 			return;
 		}
-		const value = this._hitMap.get(playerId);
+		const value = this.#hitMap.get(playerId);
 		if (value === undefined || value.expireTick !== expectedExpireTick) {
 			return;
 		}
-		this._hitMap.delete(playerId);
+		this.#hitMap.delete(playerId);
 		this.onHitterClear.triggerEvent({
 			oldHitterId: value.hitterId,
 			playerId,
@@ -124,10 +124,10 @@ export class KillTracker {
 	}
 
 	public setHitter(player: Player, hitter: Entity): void {
-		if (!this._players.has(player)) {
+		if (!this.#players.has(player)) {
 			return;
 		}
-		const oldValue = this._hitMap.get(player.id);
+		const oldValue = this.#hitMap.get(player.id);
 		if (oldValue !== undefined) {
 			system.clearRun(oldValue.timeoutId);
 			if (system.currentTick < oldValue.expireTick && oldValue.hitterId !== hitter.id) {
@@ -138,11 +138,11 @@ export class KillTracker {
 			}
 		}
 		const expireTick: number = system.currentTick + this.hitCooldownTicks;
-		this._hitMap.set(player.id, {
+		this.#hitMap.set(player.id, {
 			expireTick: expireTick,
 			hitterId: hitter.id,
 			timeoutId: system.runTimeout(
-				() => this.onTimeoutExpire(player.id, expireTick),
+				() => this.#onTimeoutExpire(player.id, expireTick),
 				this.hitCooldownTicks,
 			),
 		});
@@ -150,10 +150,10 @@ export class KillTracker {
 	}
 
 	public getHitter(playerId: string): Entity | undefined {
-		if (!this._players.has(playerId)) {
+		if (!this.#players.has(playerId)) {
 			return undefined;
 		}
-		const value = this._hitMap.get(playerId);
+		const value = this.#hitMap.get(playerId);
 		if (value === undefined || system.currentTick >= value.expireTick) {
 			return undefined;
 		}
@@ -166,10 +166,10 @@ export class KillTracker {
 	}
 
 	public hasValidHitter(playerId: string): boolean {
-		if (!this._players.has(playerId)) {
+		if (!this.#players.has(playerId)) {
 			return false;
 		}
-		const value: KillTrackerValue | undefined = this._hitMap.get(playerId);
+		const value: KillTrackerValue | undefined = this.#hitMap.get(playerId);
 		if (value === undefined) {
 			return false;
 		}
@@ -177,10 +177,10 @@ export class KillTracker {
 	}
 
 	public hitterTicksRemaining(playerId: string): number {
-		if (!this._players.has(playerId)) {
+		if (!this.#players.has(playerId)) {
 			return 0;
 		}
-		const value = this._hitMap.get(playerId);
+		const value = this.#hitMap.get(playerId);
 		if (!value) {
 			return 0;
 		}
@@ -188,17 +188,17 @@ export class KillTracker {
 	}
 
 	public simulateDeath(player: Player): void {
-		if (!this._players.has(player)) {
+		if (!this.#players.has(player)) {
 			return;
 		}
-		this.simulateDeathInternal(player.id, player.name);
+		this.#simulateDeathInternal(player.id, player.name);
 	}
 
-	private simulateDeathInternal(playerId: string, playerName: string): void {
-		const oldValue = this._hitMap.get(playerId);
+	#simulateDeathInternal(playerId: string, playerName: string): void {
+		const oldValue = this.#hitMap.get(playerId);
 		if (oldValue !== undefined) {
 			system.clearRun(oldValue.timeoutId);
-			this._hitMap.delete(playerId);
+			this.#hitMap.delete(playerId);
 			if (system.currentTick < oldValue.expireTick) {
 				this.onHitterClear.triggerEvent({ oldHitterId: oldValue.hitterId, playerId: playerId });
 			}
@@ -214,15 +214,15 @@ export class KillTracker {
 		}
 	}
 
-	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
-		this.simulateDeathInternal(event.playerId, event.playerName);
+	#handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
+		this.#simulateDeathInternal(event.playerId, event.playerName);
 		this.removePlayer(event.playerId);
 	};
 
-	private entityHurt = (event: EntityHurtAfterEvent): void => {
+	#entityHurt = (event: EntityHurtAfterEvent): void => {
 		if (
 			event.hurtEntity instanceof Player &&
-			this._players.has(event.hurtEntity) &&
+			this.#players.has(event.hurtEntity) &&
 			event.damageSource.damagingEntity !== undefined &&
 			event.damageSource.damagingEntity.id !== event.hurtEntity.id &&
 			isEntityValid(event.damageSource.damagingEntity)
@@ -231,22 +231,22 @@ export class KillTracker {
 		}
 	};
 
-	private entityDie = (event: EntityDieAfterEvent): void => {
+	#entityDie = (event: EntityDieAfterEvent): void => {
 		if (
 			event.deadEntity instanceof Player === false ||
-			!this._players.has(event.deadEntity) ||
+			!this.#players.has(event.deadEntity) ||
 			!isEntityValid(event.deadEntity)
 		) {
 			return;
 		}
 		let lastHitterId: string | undefined;
-		const value = this._hitMap.get(event.deadEntity.id);
+		const value = this.#hitMap.get(event.deadEntity.id);
 		if (value !== undefined) {
 			if (system.currentTick < value.expireTick) {
 				lastHitterId = value.hitterId;
 			}
 			system.clearRun(value.timeoutId);
-			this._hitMap.delete(event.deadEntity.id);
+			this.#hitMap.delete(event.deadEntity.id);
 		}
 		if (lastHitterId !== undefined) {
 			this.onHitterClear.triggerEvent({
@@ -271,37 +271,37 @@ export class KillTracker {
 		this.onDeath.triggerEvent(deathEvent);
 	};
 
-	private playerSpawn = (event: PlayerSpawnAfterEvent): void => {
-		if (!event.initialSpawn && this._players.has(event.player)) {
+	#playerSpawn = (event: PlayerSpawnAfterEvent): void => {
+		if (!event.initialSpawn && this.#players.has(event.player)) {
 			this.onRespawn.triggerEvent({ player: event.player });
 		}
 	};
 
 	public init(): void {
-		if (!this._isInitialized) {
-			world.afterEvents.entityHurt.subscribe(this.entityHurt);
-			world.afterEvents.entityDie.subscribe(this.entityDie);
-			world.afterEvents.playerSpawn.subscribe(this.playerSpawn);
-			if (!this._players.isEmpty) {
-				this._players.init();
+		if (!this.#isInitialized) {
+			world.afterEvents.entityHurt.subscribe(this.#entityHurt);
+			world.afterEvents.entityDie.subscribe(this.#entityDie);
+			world.afterEvents.playerSpawn.subscribe(this.#playerSpawn);
+			if (!this.#players.isEmpty) {
+				this.#players.init();
 			}
-			this._isInitialized = true;
+			this.#isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
-		if (this._isInitialized) {
-			this._isInitialized = false;
-			world.afterEvents.entityHurt.unsubscribe(this.entityHurt);
-			world.afterEvents.entityDie.unsubscribe(this.entityDie);
-			world.afterEvents.playerSpawn.unsubscribe(this.playerSpawn);
+		if (this.#isInitialized) {
+			this.#isInitialized = false;
+			world.afterEvents.entityHurt.unsubscribe(this.#entityHurt);
+			world.afterEvents.entityDie.unsubscribe(this.#entityDie);
+			world.afterEvents.playerSpawn.unsubscribe(this.#playerSpawn);
 			this.clearPlayers();
 		}
 	}
 
-	private static _globalPlayers = new Map<string, KillTracker>();
+	static #globalPlayers = new Map<string, KillTracker>();
 
 	public static findPlayer(playerId: string): KillTracker | undefined {
-		return KillTracker._globalPlayers.get(playerId);
+		return KillTracker.#globalPlayers.get(playerId);
 	}
 }

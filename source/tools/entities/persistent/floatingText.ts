@@ -3,37 +3,37 @@ import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
 import { PersistentEntity, type PersistentEntityLoadEvent } from "./persistentEntity";
 
 export class FloatingText {
-	private _persistentEntity: PersistentEntity;
-	private _nameTag: string;
+	#persistentEntity: PersistentEntity;
+	#nameTag: string;
 
 	public constructor(persistentEntityId: string, nameTag: string) {
-		this._persistentEntity = new PersistentEntity(persistentEntityId);
-		this._persistentEntity.onLoad.subscribe(this.onLoad);
-		this._nameTag = nameTag;
+		this.#persistentEntity = new PersistentEntity(persistentEntityId);
+		this.#persistentEntity.onLoad.subscribe(this.#onLoad);
+		this.#nameTag = nameTag;
 	}
 
 	public get nameTag(): string {
-		return this._nameTag;
+		return this.#nameTag;
 	}
 
 	public set nameTag(val: string) {
-		this._nameTag = val;
-		const entity = this._persistentEntity.entity;
+		this.#nameTag = val;
+		const entity = this.#persistentEntity.entity;
 		if (entity !== undefined) {
 			entity.nameTag = val;
 		}
 	}
 
 	public get isSpawned(): boolean {
-		return this._persistentEntity.isSpawned;
+		return this.#persistentEntity.isSpawned;
 	}
 
 	public get isLoaded(): boolean {
-		return this._persistentEntity.isLoaded;
+		return this.#persistentEntity.isLoaded;
 	}
 
 	public spawn(location: Vector3, dimension: Dimension): void {
-		const entity = this._persistentEntity.spawn(
+		const entity = this.#persistentEntity.spawn(
 			MinecraftEntityTypes.ArmorStand,
 			location,
 			dimension,
@@ -42,15 +42,15 @@ export class FloatingText {
 			},
 		);
 		if (entity !== undefined) {
-			entity.nameTag = this._nameTag;
+			entity.nameTag = this.#nameTag;
 		}
 	}
 
 	public remove(): boolean {
-		return this._persistentEntity.remove();
+		return this.#persistentEntity.remove();
 	}
 
-	private onLoad = (event: PersistentEntityLoadEvent): void => {
-		event.entity.nameTag = this._nameTag;
+	#onLoad = (event: PersistentEntityLoadEvent): void => {
+		event.entity.nameTag = this.#nameTag;
 	};
 }

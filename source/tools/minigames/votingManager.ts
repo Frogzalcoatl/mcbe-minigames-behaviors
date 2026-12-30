@@ -41,60 +41,60 @@ export interface VotingManagerWinnerResult<T> {
 export class VotingManager<T> {
 	public readonly onVoteSet: EventSignal<VotingManagerSetEvent<T>>;
 	public readonly onVoteRemove: EventSignal<VotingManagerRemoveEvent<T>>;
-	private _displayName: string;
-	private _containerUiSize: number;
-	private _values: VotingManagerValue<T>[];
-	private readonly _votes: Map<string, number>;
-	private readonly _containerUi: ContainerUi;
-	private readonly _containerUiItems: ItemStack[];
+	#displayName: string;
+	#containerUiSize: number;
+	#values: VotingManagerValue<T>[];
+	readonly #votes: Map<string, number>;
+	readonly #containerUi: ContainerUi;
+	readonly #containerUiItems: ItemStack[];
 
 	public constructor(displayName: string, values: VotingManagerValue<T>[] = []) {
 		this.onVoteSet = new EventSignal();
 		this.onVoteRemove = new EventSignal();
-		this._displayName = displayName;
-		this._containerUiSize = 1;
-		this._values = values;
-		this._votes = new Map();
-		this._containerUi = new ContainerUi();
-		this._containerUi.beforeOpen = this.beforeOpen;
-		this._containerUi.onItemSelection = this.onItemSelection;
-		this._containerUiItems = [];
+		this.#displayName = displayName;
+		this.#containerUiSize = 1;
+		this.#values = values;
+		this.#votes = new Map();
+		this.#containerUi = new ContainerUi();
+		this.#containerUi.beforeOpen = this.#beforeOpen;
+		this.#containerUi.onItemSelection = this.#onItemSelection;
+		this.#containerUiItems = [];
 		system.run(() => {
 			this.values = values;
 		});
 	}
 
 	public get votes(): MapIterator<[string, number]> {
-		return this._votes.entries();
+		return this.#votes.entries();
 	}
 
 	public get values(): readonly VotingManagerValue<T>[] {
-		return this._values;
+		return this.#values;
 	}
 
 	public set values(values: VotingManagerValue<T>[]) {
-		this._containerUi.closeAll();
-		this._votes.clear();
-		this._values = values;
-		this.updateContainerUiItems();
-		this._containerUiSize = Math.min(54, Math.max(9, Math.ceil(this._values.length / 9) * 9));
+		this.#containerUi.closeAll();
+		this.#votes.clear();
+		this.#values = values;
+		this.#updateContainerUiItems();
+		this.#containerUiSize = Math.min(54, Math.max(9, Math.ceil(this.#values.length / 9) * 9));
 	}
 
 	public get displayName(): string {
-		return this._displayName;
+		return this.#displayName;
 	}
 
 	public set displayName(val: string) {
-		this._displayName = val;
-		for (const viewer of this._containerUi.getViewers()) {
-			this._containerUi.open(viewer.player, this._containerUiSize, this._displayName);
+		this.#displayName = val;
+		for (const viewer of this.#containerUi.getViewers()) {
+			this.#containerUi.open(viewer.player, this.#containerUiSize, this.#displayName);
 		}
 	}
 
 	public setVote(player: Player, valueIndex: number): void {
-		this._votes.set(player.id, valueIndex);
-		this.updateContainerUiItems();
-		const value = this._values[valueIndex];
+		this.#votes.set(player.id, valueIndex);
+		this.#updateContainerUiItems();
+		const value = this.#values[valueIndex];
 		if (value !== undefined) {
 			this.onVoteSet.triggerEvent({
 				player: player,
@@ -105,15 +105,15 @@ export class VotingManager<T> {
 	}
 
 	// Returns oldVoteIndex or -1
-	private removeVoteInternal(player: Player | string, triggeredByForm: boolean): boolean {
+	#removeVoteInternal(player: Player | string, triggeredByForm: boolean): boolean {
 		const id = typeof player === "string" ? player : player.id;
-		const oldVoteIndex = this._votes.get(id);
+		const oldVoteIndex = this.#votes.get(id);
 		if (oldVoteIndex === undefined) {
 			return false;
 		}
-		this._votes.delete(id);
-		this.updateContainerUiItems();
-		const oldVoteValue = this._values[oldVoteIndex];
+		this.#votes.delete(id);
+		this.#updateContainerUiItems();
+		const oldVoteValue = this.#values[oldVoteIndex];
 		if (oldVoteValue !== undefined) {
 			this.onVoteRemove.triggerEvent({
 				oldVoteIndex,
@@ -126,27 +126,27 @@ export class VotingManager<T> {
 	}
 
 	public removeVote(player: Player | string): boolean {
-		return this.removeVoteInternal(player, false);
+		return this.#removeVoteInternal(player, false);
 	}
 
 	public hasVote(player: Player | string): boolean {
 		const id = typeof player === "string" ? player : player.id;
-		return this._votes.has(id);
+		return this.#votes.has(id);
 	}
 
 	public getSelectedIndex(player: Player): number | undefined {
-		return this._votes.get(player.id);
+		return this.#votes.get(player.id);
 	}
 
 	public clearVotes(): void {
-		this._votes.clear();
-		this._containerUi.closeAll();
-		this.updateContainerUiItems();
+		this.#votes.clear();
+		this.#containerUi.closeAll();
+		this.#updateContainerUiItems();
 	}
 
 	public getVotesForIndex(index: number): number {
 		let amount = 0;
-		for (const [, voteIndex] of this._votes) {
+		for (const [, voteIndex] of this.#votes) {
 			if (voteIndex === index) {
 				amount++;
 			}
@@ -157,7 +157,7 @@ export class VotingManager<T> {
 	public getWinners(): VotingManagerWinnersResult<T> {
 		const votes: number[] = [];
 		let highest = 0;
-		for (const [, voteIndex] of this._votes) {
+		for (const [, voteIndex] of this.#votes) {
 			votes[voteIndex] = (votes[voteIndex] ?? 0) + 1;
 			highest = Math.max(votes[voteIndex], highest);
 		}
@@ -165,7 +165,7 @@ export class VotingManager<T> {
 		for (let i = 0; i < votes.length; i++) {
 			const current = votes[i];
 			if (current !== undefined && current >= highest) {
-				const voteValue = this._values[i];
+				const voteValue = this.#values[i];
 				if (voteValue !== undefined) {
 					winners.push(voteValue);
 				}
@@ -190,24 +190,24 @@ export class VotingManager<T> {
 		return { votes: 0, winner: undefined };
 	}
 
-	private beforeOpen = (event: ContainerUiBeforeOpenEvent): void => {
-		this.updatePlayerContainerUi(event.player, event.container);
+	#beforeOpen = (event: ContainerUiBeforeOpenEvent): void => {
+		this.#updatePlayerContainerUi(event.player, event.container);
 	};
 
-	private onItemSelection = (event: ContainerUiItemSelectEvent): void => {
-		const currentVote = this._votes.get(event.player.id);
+	#onItemSelection = (event: ContainerUiItemSelectEvent): void => {
+		const currentVote = this.#votes.get(event.player.id);
 		if (currentVote !== undefined && currentVote === event.slot) {
-			this.removeVoteInternal(event.player, true);
+			this.#removeVoteInternal(event.player, true);
 		} else {
 			this.setVote(event.player, event.slot);
 		}
-		this.updatePlayerContainerUi(event.player, event.virtualContainer);
+		this.#updatePlayerContainerUi(event.player, event.virtualContainer);
 	};
 
-	private updateContainerUiItems(): void {
-		this._containerUiItems.length = 0;
-		for (let i = 0; i < this._values.length; i++) {
-			const value = this._values[i];
+	#updateContainerUiItems(): void {
+		this.#containerUiItems.length = 0;
+		for (let i = 0; i < this.#values.length; i++) {
+			const value = this.#values[i];
 			if (value === undefined) {
 				continue;
 			}
@@ -216,20 +216,20 @@ export class VotingManager<T> {
 			const votes = this.getVotesForIndex(i);
 			item.setLore(["", `§r§7Votes: §e${votes}`, "", "§r§7Click to Vote!"]);
 			item.nameTag = `§r${value.displayName}`;
-			this._containerUiItems.push(item);
+			this.#containerUiItems.push(item);
 		}
-		const viewers = this._containerUi.getViewers();
+		const viewers = this.#containerUi.getViewers();
 		for (const viewer of viewers) {
-			this.updatePlayerContainerUi(viewer.player, viewer.container);
+			this.#updatePlayerContainerUi(viewer.player, viewer.container);
 		}
 	}
 
-	private updatePlayerContainerUi(player: Player, container: Container): void {
+	#updatePlayerContainerUi(player: Player, container: Container): void {
 		container.clearAll();
-		for (let i = 0; i < this._containerUiItems.length; i++) {
-			container.setItem(i, this._containerUiItems[i]);
+		for (let i = 0; i < this.#containerUiItems.length; i++) {
+			container.setItem(i, this.#containerUiItems[i]);
 		}
-		const voteIndex = this._votes.get(player.id);
+		const voteIndex = this.#votes.get(player.id);
 		if (voteIndex === undefined) {
 			return;
 		}
@@ -244,15 +244,15 @@ export class VotingManager<T> {
 	}
 
 	public openContainerUi(player: Player): void {
-		this._containerUi.open(player, this._containerUiSize, this._displayName);
+		this.#containerUi.open(player, this.#containerUiSize, this.#displayName);
 	}
 
 	public async openForm(player: Player): Promise<void> {
 		const form = new ActionFormData();
 		form.title(`§0${this.displayName}`);
-		const selectedIndex = this._votes.get(player.id);
-		for (let i = 0; i < this._values.length; i++) {
-			const value = this._values[i];
+		const selectedIndex = this.#votes.get(player.id);
+		for (let i = 0; i < this.#values.length; i++) {
+			const value = this.#values[i];
 			if (value === undefined) {
 				let text = "Unknown Value\n0 Votes";
 				if (selectedIndex === i) {
@@ -273,9 +273,9 @@ export class VotingManager<T> {
 		if (!player.isValid || resp.selection === undefined) {
 			return;
 		}
-		const currentVote = this._votes.get(player.id);
+		const currentVote = this.#votes.get(player.id);
 		if (currentVote !== undefined && currentVote === resp.selection) {
-			this.removeVoteInternal(player, true);
+			this.#removeVoteInternal(player, true);
 		} else {
 			this.setVote(player, resp.selection);
 		}

@@ -13,36 +13,36 @@ export interface PlayerManagerDisconnectEvent {
 
 export class PlayerManager {
 	public readonly onDisconnect: EventSignal<PlayerManagerDisconnectEvent>;
-	private readonly _playerIds: Set<string>;
-	private _isInitialized: boolean;
+	readonly #playerIds: Set<string>;
+	#isInitialized: boolean;
 
 	public constructor() {
 		this.onDisconnect = new EventSignal();
-		this._playerIds = new Set();
-		this._isInitialized = false;
+		this.#playerIds = new Set();
+		this.#isInitialized = false;
 	}
 
 	public get size(): number {
-		return this._playerIds.size;
+		return this.#playerIds.size;
 	}
 
 	public get isEmpty(): boolean {
-		return this._playerIds.size === 0;
+		return this.#playerIds.size === 0;
 	}
 
 	public add(player: Player): void {
-		this._playerIds.add(player.id);
-		if (!this._isInitialized) {
+		this.#playerIds.add(player.id);
+		if (!this.#isInitialized) {
 			this.init();
 		}
 	}
 
 	public remove(player: Player | string): boolean {
 		const id: string = typeof player === "string" ? player : player.id;
-		if (!this._playerIds.delete(id)) {
+		if (!this.#playerIds.delete(id)) {
 			return false;
 		}
-		if (this._playerIds.size === 0) {
+		if (this.#playerIds.size === 0) {
 			this.shutdown();
 		}
 		return true;
@@ -50,7 +50,7 @@ export class PlayerManager {
 
 	public has(player: Player | string): boolean {
 		const id: string = typeof player === "string" ? player : player.id;
-		return this._playerIds.has(id);
+		return this.#playerIds.has(id);
 	}
 
 	public clear(): void {
@@ -59,7 +59,7 @@ export class PlayerManager {
 
 	public getAll(): Player[] {
 		const players: Player[] = [];
-		for (const id of this._playerIds) {
+		for (const id of this.#playerIds) {
 			const entity: Entity | undefined = world.getEntity(id);
 			if (entity instanceof Player && isEntityValid(entity)) {
 				players.push(entity);
@@ -69,14 +69,14 @@ export class PlayerManager {
 	}
 
 	public getPlayerIds(): SetIterator<string> {
-		return this._playerIds.values();
+		return this.#playerIds.values();
 	}
 
-	private handleDisconnect = (event: PlayerLeaveAfterEvent): void => {
-		if (!this._playerIds.delete(event.playerId)) {
+	#handleDisconnect = (event: PlayerLeaveAfterEvent): void => {
+		if (!this.#playerIds.delete(event.playerId)) {
 			return;
 		}
-		if (this._playerIds.size === 0) {
+		if (this.#playerIds.size === 0) {
 			this.shutdown();
 		}
 		this.onDisconnect.triggerEvent({ playerId: event.playerId, playerName: event.playerName });
@@ -84,18 +84,18 @@ export class PlayerManager {
 
 	// init is run automatically when first player is added, but still public in case caller needs to run it manually for whatever reason.
 	public init(): void {
-		if (!this._isInitialized) {
-			world.afterEvents.playerLeave.subscribe(this.handleDisconnect);
-			this._isInitialized = true;
+		if (!this.#isInitialized) {
+			world.afterEvents.playerLeave.subscribe(this.#handleDisconnect);
+			this.#isInitialized = true;
 		}
 	}
 
 	// shutdown is run automatically when final player is removed, but still public in case caller wants to run it manually for whatever reason.
 	public shutdown(): void {
-		this._playerIds.clear();
-		if (this._isInitialized) {
-			world.afterEvents.playerLeave.unsubscribe(this.handleDisconnect);
-			this._isInitialized = false;
+		this.#playerIds.clear();
+		if (this.#isInitialized) {
+			world.afterEvents.playerLeave.unsubscribe(this.#handleDisconnect);
+			this.#isInitialized = false;
 		}
 	}
 }

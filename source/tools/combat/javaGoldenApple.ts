@@ -29,15 +29,15 @@ You can always use health boost instead.
 */
 
 export class JavaGoldenApple {
-	private readonly _playerAbsorption: Map<string, Effect>;
-	private _isInitialized: boolean;
+	readonly #playerAbsorption: Map<string, Effect>;
+	#isInitialized: boolean;
 
 	public constructor() {
-		this._playerAbsorption = new Map();
-		this._isInitialized = false;
+		this.#playerAbsorption = new Map();
+		this.#isInitialized = false;
 	}
 
-	private itemStartUse = (event: ItemStartUseAfterEvent): void => {
+	#itemStartUse = (event: ItemStartUseAfterEvent): void => {
 		if (event.itemStack.typeId !== MinecraftItemTypes.GoldenApple) {
 			return;
 		}
@@ -45,17 +45,17 @@ export class JavaGoldenApple {
 			MinecraftEffectTypes.Absorption,
 		);
 		if (playerAbsorption === undefined) {
-			this._playerAbsorption.delete(event.source.id);
+			this.#playerAbsorption.delete(event.source.id);
 		} else {
-			this._playerAbsorption.set(event.source.id, playerAbsorption);
+			this.#playerAbsorption.set(event.source.id, playerAbsorption);
 		}
 	};
 
-	private itemCompleteUse = (event: ItemCompleteUseAfterEvent): void => {
+	#itemCompleteUse = (event: ItemCompleteUseAfterEvent): void => {
 		if (event.itemStack.typeId !== MinecraftItemTypes.GoldenApple) {
 			return;
 		}
-		const oldAbsorption: Effect | undefined = this._playerAbsorption.get(event.source.id);
+		const oldAbsorption: Effect | undefined = this.#playerAbsorption.get(event.source.id);
 		let duration: number;
 		let amplifier: number;
 		if (oldAbsorption === undefined) {
@@ -70,29 +70,29 @@ export class JavaGoldenApple {
 		}
 		event.source.removeEffect(MinecraftEffectTypes.Absorption);
 		event.source.addEffect(MinecraftEffectTypes.Absorption, duration, { amplifier: amplifier });
-		this._playerAbsorption.delete(event.source.id);
+		this.#playerAbsorption.delete(event.source.id);
 	};
 
-	private playerLeave = (event: PlayerLeaveAfterEvent): void => {
-		this._playerAbsorption.delete(event.playerId);
+	#playerLeave = (event: PlayerLeaveAfterEvent): void => {
+		this.#playerAbsorption.delete(event.playerId);
 	};
 
 	public init(): void {
-		if (!this._isInitialized) {
-			world.afterEvents.itemStartUse.subscribe(this.itemStartUse);
-			world.afterEvents.itemCompleteUse.subscribe(this.itemCompleteUse);
-			world.afterEvents.playerLeave.subscribe(this.playerLeave);
-			this._isInitialized = true;
+		if (!this.#isInitialized) {
+			world.afterEvents.itemStartUse.subscribe(this.#itemStartUse);
+			world.afterEvents.itemCompleteUse.subscribe(this.#itemCompleteUse);
+			world.afterEvents.playerLeave.subscribe(this.#playerLeave);
+			this.#isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
-		if (this._isInitialized) {
-			world.afterEvents.itemStartUse.unsubscribe(this.itemStartUse);
-			world.afterEvents.itemCompleteUse.unsubscribe(this.itemCompleteUse);
-			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
-			this._playerAbsorption.clear();
-			this._isInitialized = false;
+		if (this.#isInitialized) {
+			world.afterEvents.itemStartUse.unsubscribe(this.#itemStartUse);
+			world.afterEvents.itemCompleteUse.unsubscribe(this.#itemCompleteUse);
+			world.afterEvents.playerLeave.unsubscribe(this.#playerLeave);
+			this.#playerAbsorption.clear();
+			this.#isInitialized = false;
 		}
 	}
 }

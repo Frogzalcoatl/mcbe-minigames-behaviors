@@ -4,25 +4,25 @@ import { arrRemoveSwap } from "./arrayHelpers";
 // Mirrors behavior of EventSignals in @minecraft/server events, with an added triggerEvent func
 
 export class EventSignal<T> {
-	private _callbacks: ((event: T) => void)[];
+	#callbacks: ((event: T) => void)[];
 
 	public constructor() {
-		this._callbacks = [];
+		this.#callbacks = [];
 	}
 
 	public subscribe(callback: (event: T) => void): void {
-		if (!this._callbacks.includes(callback)) {
-			this._callbacks.push(callback);
+		if (!this.#callbacks.includes(callback)) {
+			this.#callbacks.push(callback);
 		}
 	}
 
 	public unsubscribe(callback: (event: T) => void): void {
-		arrRemoveSwap(this._callbacks, callback);
+		arrRemoveSwap(this.#callbacks, callback);
 	}
 
 	public triggerEvent(event: T): void {
 		// Copy this._callbacks in case caller unsubscribes during this loop
-		for (const callback of [...this._callbacks]) {
+		for (const callback of [...this.#callbacks]) {
 			try {
 				callback(event);
 			} catch (error) {

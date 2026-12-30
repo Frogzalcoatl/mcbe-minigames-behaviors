@@ -6,20 +6,20 @@ import { getDimensionSafe } from "../world/getDimensionSafe";
 
 export class SpectatorManager {
 	public dimensionId: string;
-	private readonly _boundsTracker: BoundsTracker;
+	readonly #boundsTracker: BoundsTracker;
 
 	public constructor(dimensionId: string, from: Vector3, to: Vector3) {
 		this.dimensionId = dimensionId;
-		this._boundsTracker = new BoundsTracker(from, to);
-		this._boundsTracker.outOfBoundsTick.subscribe(this.outOfBoundsTick);
+		this.#boundsTracker = new BoundsTracker(from, to);
+		this.#boundsTracker.outOfBoundsTick.subscribe(this.#outOfBoundsTick);
 	}
 
 	public get players(): ReadonlyPlayerManager {
-		return this._boundsTracker.players;
+		return this.#boundsTracker.players;
 	}
 
 	public get bounds(): Bounds {
-		return this._boundsTracker.bounds;
+		return this.#boundsTracker.bounds;
 	}
 
 	public add(player: Player): boolean {
@@ -28,39 +28,39 @@ export class SpectatorManager {
 			player.sendMessage(`§cUnable to spectate: Invalid dimension ID "${this.dimensionId}"`);
 			return false;
 		}
-		this._boundsTracker.addPlayer(player);
+		this.#boundsTracker.addPlayer(player);
 		player.setGameMode(GameMode.Spectator);
 		if (
 			player.dimension.id !== dimension.id ||
-			!this._boundsTracker.bounds.isInside(player.location)
+			!this.#boundsTracker.bounds.isInside(player.location)
 		) {
-			player.teleport(this._boundsTracker.bounds.getCenter(), { dimension: dimension });
+			player.teleport(this.#boundsTracker.bounds.getCenter(), { dimension: dimension });
 		}
 		return true;
 	}
 
 	public remove(player: Player | string): void {
-		this._boundsTracker.removePlayer(player);
+		this.#boundsTracker.removePlayer(player);
 	}
 
 	public init(): void {
-		this._boundsTracker.init();
+		this.#boundsTracker.init();
 	}
 
 	public shutdown(): void {
-		this._boundsTracker.shutdown();
+		this.#boundsTracker.shutdown();
 	}
 
-	private outOfBoundsTick = (event: OutOfBoundsTickEvent): void => {
+	#outOfBoundsTick = (event: OutOfBoundsTickEvent): void => {
 		const dimension = getDimensionSafe(this.dimensionId);
 		if (dimension === undefined) {
 			world.sendMessage(
 				`§4SpectatorManager Error: §cInvalid dimension ID "${this.dimensionId}"`,
 			);
-			this._boundsTracker.shutdown();
+			this.#boundsTracker.shutdown();
 			return;
 		}
-		const center = this._boundsTracker.bounds.getCenter();
+		const center = this.#boundsTracker.bounds.getCenter();
 		for (const p of event.players) {
 			p.teleport(center, { dimension: dimension });
 		}

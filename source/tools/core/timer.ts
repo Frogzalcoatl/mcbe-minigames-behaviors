@@ -17,45 +17,45 @@ export interface TimerTickEvent {
 
 export class Timer {
 	public readonly onTick: EventSignal<TimerTickEvent>;
-	private _timestampTicks: number;
-	private _intervalTicks: number;
-	private _actions: Heap<TimerAction>;
-	private _intervalId: number | null;
+	#timestampTicks: number;
+	#intervalTicks: number;
+	#actions: Heap<TimerAction>;
+	#intervalId: number | null;
 
 	public constructor(intervalTicks = 20) {
 		this.onTick = new EventSignal();
-		this._timestampTicks = 0;
-		this._intervalTicks = intervalTicks;
-		this._actions = new Heap(timerActionCompare);
-		this._intervalId = null;
+		this.#timestampTicks = 0;
+		this.#intervalTicks = intervalTicks;
+		this.#actions = new Heap(timerActionCompare);
+		this.#intervalId = null;
 	}
 
-	private tick = (): void => {
-		this._timestampTicks += this._intervalTicks;
-		this.onTick.triggerEvent({ timestampTicks: this._timestampTicks });
-		let currentAction = this._actions.top();
-		while (currentAction !== undefined && currentAction.timestampTicks <= this._timestampTicks) {
-			this._actions.extract();
+	#tick = (): void => {
+		this.#timestampTicks += this.#intervalTicks;
+		this.onTick.triggerEvent({ timestampTicks: this.#timestampTicks });
+		let currentAction = this.#actions.top();
+		while (currentAction !== undefined && currentAction.timestampTicks <= this.#timestampTicks) {
+			this.#actions.extract();
 			currentAction.callback(this);
-			currentAction = this._actions.top();
+			currentAction = this.#actions.top();
 		}
 	};
 
 	public start(): void {
 		this.pause();
-		this._intervalId = system.runInterval(this.tick, this._intervalTicks);
+		this.#intervalId = system.runInterval(this.#tick, this.#intervalTicks);
 	}
 
 	public pause(): void {
-		if (this._intervalId !== null) {
-			system.clearRun(this._intervalId);
-			this._intervalId = null;
+		if (this.#intervalId !== null) {
+			system.clearRun(this.#intervalId);
+			this.#intervalId = null;
 		}
 	}
 
 	public reset(): void {
 		this.clearActions();
-		this._timestampTicks = 0;
+		this.#timestampTicks = 0;
 	}
 
 	public shutdown(): void {
@@ -64,47 +64,47 @@ export class Timer {
 	}
 
 	public skipTo(timstampTicks: number): void {
-		let currentAction = this._actions.top();
+		let currentAction = this.#actions.top();
 		while (currentAction !== undefined && currentAction.timestampTicks <= timstampTicks) {
-			this._actions.extract();
-			currentAction = this._actions.top();
+			this.#actions.extract();
+			currentAction = this.#actions.top();
 		}
-		this._timestampTicks = timstampTicks;
+		this.#timestampTicks = timstampTicks;
 	}
 
 	public get intervalTicks(): number {
-		return this._intervalTicks;
+		return this.#intervalTicks;
 	}
 
 	public set intervalTicks(val: number) {
-		const shouldStart = this._intervalId !== null;
+		const shouldStart = this.#intervalId !== null;
 		this.pause();
-		this._intervalTicks = val;
+		this.#intervalTicks = val;
 		if (shouldStart) {
 			this.start();
 		}
 	}
 
 	public get timestampTicks(): number {
-		return this._timestampTicks;
+		return this.#timestampTicks;
 	}
 
 	public addAction(action: TimerAction): void {
-		this._actions.insert(action);
+		this.#actions.insert(action);
 	}
 
 	public addActions(...actions: TimerAction[]): void {
-		if (this._actions.size === 0) {
-			this._actions.build(actions); // More efficient
+		if (this.#actions.size === 0) {
+			this.#actions.build(actions); // More efficient
 		} else {
 			for (const action of actions) {
-				this._actions.insert(action);
+				this.#actions.insert(action);
 			}
 		}
 	}
 
 	public clearActions(): void {
-		this._actions.clear();
+		this.#actions.clear();
 	}
 }
 

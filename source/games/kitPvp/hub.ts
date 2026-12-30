@@ -35,21 +35,21 @@ registerGameTypeInfo(GameType.KitPvpHub, {
 });
 
 export class KitPvpHub extends Game {
-	private static _spawn: TeleportLocation = {
+	static #spawn: TeleportLocation = {
 		facing: { x: 0.5, y: 0, z: -0.5 },
 		pos: { x: 0.5, y: 0, z: 0.5 },
 	};
 
 	public readonly kits: Kit[];
 	public readonly arenaId: string;
-	private readonly _persistentEntities: PersistentEntityManager;
+	readonly #persistentEntities: PersistentEntityManager;
 
 	public constructor(id: string, arenaId: string) {
 		super(id, GameType.KitPvpHub, minigames.dimensions.register(id));
 		this.kits = [];
 		this.arenaId = arenaId;
-		this._persistentEntities = new PersistentEntityManager(() => this.dimension);
-		this.registerNpcs();
+		this.#persistentEntities = new PersistentEntityManager(() => this.dimension);
+		this.#registerNpcs();
 	}
 
 	public join(player: Player): GameJoinResult {
@@ -75,12 +75,12 @@ export class KitPvpHub extends Game {
 		}
 		player.setSpawnPoint({
 			dimension: dimension,
-			x: KitPvpHub._spawn.pos.x,
-			y: KitPvpHub._spawn.pos.y,
-			z: KitPvpHub._spawn.pos.z,
+			x: KitPvpHub.#spawn.pos.x,
+			y: KitPvpHub.#spawn.pos.y,
+			z: KitPvpHub.#spawn.pos.z,
 		});
-		teleportLocation(player, KitPvpHub._spawn, dimension);
-		this._persistentEntities.start(20);
+		teleportLocation(player, KitPvpHub.#spawn, dimension);
+		this.#persistentEntities.start(20);
 		return GameJoinResult.Success;
 	}
 
@@ -104,7 +104,7 @@ export class KitPvpHub extends Game {
 	}
 
 	protected override onShutdown(): void {
-		this._persistentEntities.stop();
+		this.#persistentEntities.stop();
 	}
 
 	protected override onLeave(
@@ -113,11 +113,11 @@ export class KitPvpHub extends Game {
 		_disconnected: boolean,
 	): void {
 		if (this.players.size === 0) {
-			this._persistentEntities.stop();
+			this.#persistentEntities.stop();
 		}
 	}
 
-	private registerNpcs(): void {
+	#registerNpcs(): void {
 		const kitSelect = new Npc(`${this.id}_kit_select`, {
 			nameTag: "§l§eKit Selection§r\n§7Click to Open!",
 		});
@@ -135,17 +135,17 @@ export class KitPvpHub extends Game {
 			event.player.playSound("mob.enderman.portal", { pitch: 0.5, volume: 0.5 });
 		};
 
-		this._persistentEntities.register(kitSelect, (dim) =>
+		this.#persistentEntities.register(kitSelect, (dim) =>
 			kitSelect.spawn({ x: 0.5, y: -1, z: -4.5 }, dim, {
 				facingLocation: { x: 0.5, y: 0, z: 0.5 },
 			}),
 		);
-		this._persistentEntities.register(toHub, (dim) =>
+		this.#persistentEntities.register(toHub, (dim) =>
 			toHub.spawn({ x: -4.5, y: -1, z: -1.5 }, dim, {
 				facingLocation: { x: 0.5, y: 0, z: 0.5 },
 			}),
 		);
-		this._persistentEntities.register(shop, (dim) =>
+		this.#persistentEntities.register(shop, (dim) =>
 			shop.spawn({ x: 5.5, y: -1, z: -1.5 }, dim, {
 				facingLocation: { x: 0.5, y: 0, z: 0.5 },
 			}),

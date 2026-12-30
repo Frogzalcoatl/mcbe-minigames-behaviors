@@ -13,34 +13,34 @@ export interface SimulatedPlayerDisconnectEvent {
 
 export class SimulatedPlayerManager {
 	public readonly namespace: string;
-	private _autoRespawn: boolean;
+	#autoRespawn: boolean;
 
 	public constructor(namespace: string, autoRespawn: boolean) {
 		this.namespace = namespace;
-		this._autoRespawn = false;
+		this.#autoRespawn = false;
 		this.autoRespawn = autoRespawn;
 	}
 
-	private entityDieHandler = (event: EntityDieAfterEvent): void => {
+	#entityDieHandler = (event: EntityDieAfterEvent): void => {
 		if (event.deadEntity instanceof SimulatedPlayer) {
 			event.deadEntity.respawn();
 		}
 	};
 
 	public set autoRespawn(val: boolean) {
-		if (val === this._autoRespawn) {
+		if (val === this.#autoRespawn) {
 			return;
 		}
 		if (val) {
-			world.afterEvents.entityDie.subscribe(this.entityDieHandler);
+			world.afterEvents.entityDie.subscribe(this.#entityDieHandler);
 		} else {
-			world.afterEvents.entityDie.unsubscribe(this.entityDieHandler);
+			world.afterEvents.entityDie.unsubscribe(this.#entityDieHandler);
 		}
-		this._autoRespawn = val;
+		this.#autoRespawn = val;
 	}
 
 	public get autoRespawn(): boolean {
-		return this._autoRespawn;
+		return this.#autoRespawn;
 	}
 
 	// Minecraft automatically handles duplicate names by appending numbers. ex: SimulatedPlayer(2)

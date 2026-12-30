@@ -5,7 +5,7 @@ import {
 	system,
 	world,
 } from "@minecraft/server";
-import { EventSignal } from "../core/eventSignal"
+import { EventSignal } from "../core/eventSignal";
 
 export interface ChatCooldownRejectEvent {
 	readonly message: string;
@@ -25,19 +25,19 @@ export class ChatCooldownManager {
 	public readonly onChatAccept: EventSignal<ChatCooldownAcceptEvent>; // restricted execution
 	public readonly onChatReject: EventSignal<ChatCooldownRejectEvent>; // restricted execution
 	public isBypassed: ((player: Player) => boolean) | null;
-	private readonly _timestamps: Map<string, number>;
-	private _isInitialized: boolean;
+	readonly #timestamps: Map<string, number>;
+	#isInitialized: boolean;
 
 	public constructor(cooldownTicks: number) {
 		this.cooldownTicks = cooldownTicks;
 		this.onChatAccept = new EventSignal();
 		this.onChatReject = new EventSignal();
 		this.isBypassed = null;
-		this._timestamps = new Map();
-		this._isInitialized = false;
+		this.#timestamps = new Map();
+		this.#isInitialized = false;
 	}
 
-	private chatSend = (event: ChatSendBeforeEvent): void => {
+	#chatSend = (event: ChatSendBeforeEvent): void => {
 		if (event.cancel) {
 			// In case event was already cancelled by another callback for whatever reason
 			return;
@@ -47,7 +47,7 @@ export class ChatCooldownManager {
 		const currentTick = system.currentTick;
 		const senderId: string = event.sender.id;
 		if (!bypassed) {
-			const timestamp: number | undefined = this._timestamps.get(senderId);
+			const timestamp: number | undefined = this.#timestamps.get(senderId);
 			if (timestamp !== undefined && timestamp + this.cooldownTicks > currentTick) {
 				event.cancel = true;
 				this.onChatReject.triggerEvent({
@@ -68,28 +68,28 @@ export class ChatCooldownManager {
 			event.cancel = true;
 		}
 		if (!bypassed) {
-			this._timestamps.set(senderId, currentTick);
+			this.#timestamps.set(senderId, currentTick);
 		}
 	};
 
-	private playerLeave = (event: PlayerLeaveAfterEvent): void => {
-		this._timestamps.delete(event.playerId);
+	#playerLeave = (event: PlayerLeaveAfterEvent): void => {
+		this.#timestamps.delete(event.playerId);
 	};
 
 	public init(): void {
-		if (!this._isInitialized) {
-			world.beforeEvents.chatSend.subscribe(this.chatSend);
-			world.afterEvents.playerLeave.subscribe(this.playerLeave);
-			this._isInitialized = true;
+		if (!this.#isInitialized) {
+			world.beforeEvents.chatSend.subscribe(this.#chatSend);
+			world.afterEvents.playerLeave.subscribe(this.#playerLeave);
+			this.#isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
-		if (this._isInitialized) {
-			world.beforeEvents.chatSend.unsubscribe(this.chatSend);
-			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
-			this._timestamps.clear();
-			this._isInitialized = false;
+		if (this.#isInitialized) {
+			world.beforeEvents.chatSend.unsubscribe(this.#chatSend);
+			world.afterEvents.playerLeave.unsubscribe(this.#playerLeave);
+			this.#timestamps.clear();
+			this.#isInitialized = false;
 		}
 	}
 }

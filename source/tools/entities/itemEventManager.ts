@@ -35,18 +35,18 @@ export function itemCooldownsCategory(typeId: string, nameTag?: string): string 
 export class ItemEventManager {
 	public readonly onUseReject: EventSignal<ItemUseRejectEvent>;
 	public readonly onCooldownComplete: EventSignal<ItemCooldownCompleteEvent>;
-	private readonly _itemUse: Map<string, ItemUseEntry>;
-	private readonly _itemSwing: Map<string, ItemSwingHandler>;
-	private readonly _cooldownCompleteIds: Set<number>;
-	private _isInitialized: boolean;
+	readonly #itemUse: Map<string, ItemUseEntry>;
+	readonly #itemSwing: Map<string, ItemSwingHandler>;
+	readonly #cooldownCompleteIds: Set<number>;
+	#isInitialized: boolean;
 
 	public constructor() {
 		this.onUseReject = new EventSignal();
 		this.onCooldownComplete = new EventSignal();
-		this._itemUse = new Map();
-		this._itemSwing = new Map();
-		this._cooldownCompleteIds = new Set();
-		this._isInitialized = false;
+		this.#itemUse = new Map();
+		this.#itemSwing = new Map();
+		this.#cooldownCompleteIds = new Set();
+		this.#isInitialized = false;
 	}
 
 	public registerItemUse(
@@ -55,14 +55,14 @@ export class ItemEventManager {
 		cooldownTicks: number,
 		callback: (event: ItemUseAfterEvent) => void,
 	): void {
-		this._itemUse.set(itemCooldownsCategory(typeId, nameTag ?? undefined), {
+		this.#itemUse.set(itemCooldownsCategory(typeId, nameTag ?? undefined), {
 			callback: callback,
 			cooldownTicks: cooldownTicks,
 		});
 	}
 
 	public unregisterItemUse(typeId: string, nameTag: string | null): boolean {
-		return this._itemUse.delete(itemCooldownsCategory(typeId, nameTag ?? undefined));
+		return this.#itemUse.delete(itemCooldownsCategory(typeId, nameTag ?? undefined));
 	}
 
 	public registerItemSwing(
@@ -70,19 +70,19 @@ export class ItemEventManager {
 		nameTag: string | null,
 		callback: (event: PlayerSwingStartAfterEvent) => void,
 	): void {
-		this._itemSwing.set(itemCooldownsCategory(typeId, nameTag ?? undefined), callback);
+		this.#itemSwing.set(itemCooldownsCategory(typeId, nameTag ?? undefined), callback);
 	}
 
 	public unregisterItemSwing(typeId: string, nameTag: string | null): boolean {
-		return this._itemSwing.delete(itemCooldownsCategory(typeId, nameTag ?? undefined));
+		return this.#itemSwing.delete(itemCooldownsCategory(typeId, nameTag ?? undefined));
 	}
 
-	private itemUse = (event: ItemUseAfterEvent): void => {
+	#itemUseCallback = (event: ItemUseAfterEvent): void => {
 		const category: string = itemCooldownsCategory(
 			event.itemStack.typeId,
 			event.itemStack.nameTag,
 		);
-		const entry: ItemUseEntry | undefined = this._itemUse.get(category);
+		const entry: ItemUseEntry | undefined = this.#itemUse.get(category);
 		if (entry === undefined) {
 			return;
 		}
@@ -100,9 +100,9 @@ export class ItemEventManager {
 						player: event.source,
 					});
 				}
-				this._cooldownCompleteIds.delete(runId);
+				this.#cooldownCompleteIds.delete(runId);
 			}, entry.cooldownTicks);
-			this._cooldownCompleteIds.add(runId);
+			this.#cooldownCompleteIds.add(runId);
 		} else {
 			const rejectEvent: ItemUseRejectEvent = {
 				item: event.itemStack,
@@ -113,11 +113,11 @@ export class ItemEventManager {
 		}
 	};
 
-	private playerSwing = (event: PlayerSwingStartAfterEvent): void => {
+	#playerSwingCallback = (event: PlayerSwingStartAfterEvent): void => {
 		if (event.heldItemStack === undefined) {
 			return;
 		}
-		const callback: ItemSwingHandler | undefined = this._itemSwing.get(
+		const callback: ItemSwingHandler | undefined = this.#itemSwing.get(
 			itemCooldownsCategory(event.heldItemStack.typeId, event.heldItemStack.nameTag),
 		);
 		if (callback !== undefined) {
@@ -126,25 +126,25 @@ export class ItemEventManager {
 	};
 
 	public init(): void {
-		if (!this._isInitialized) {
-			world.afterEvents.itemUse.subscribe(this.itemUse);
-			world.afterEvents.playerSwingStart.subscribe(this.playerSwing, {
+		if (!this.#isInitialized) {
+			world.afterEvents.itemUse.subscribe(this.#itemUseCallback);
+			world.afterEvents.playerSwingStart.subscribe(this.#playerSwingCallback, {
 				heldItemOption: HeldItemOption.AnyItem,
 				swingSource: EntitySwingSource.Attack,
 			});
-			this._isInitialized = true;
+			this.#isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
-		if (this._isInitialized) {
-			world.afterEvents.itemUse.unsubscribe(this.itemUse);
-			world.afterEvents.playerSwingStart.unsubscribe(this.playerSwing);
-			for (const id of this._cooldownCompleteIds) {
+		if (this.#isInitialized) {
+			world.afterEvents.itemUse.unsubscribe(this.#itemUseCallback);
+			world.afterEvents.playerSwingStart.unsubscribe(this.#playerSwingCallback);
+			for (const id of this.#cooldownCompleteIds) {
 				system.clearRun(id);
 			}
-			this._cooldownCompleteIds.clear();
-			this._isInitialized = false;
+			this.#cooldownCompleteIds.clear();
+			this.#isInitialized = false;
 		}
 	}
 }

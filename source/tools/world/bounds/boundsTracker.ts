@@ -19,85 +19,85 @@ export class BoundsTracker {
 	public readonly bounds: Bounds;
 	public readonly outOfBoundsTick: EventSignal<OutOfBoundsTickEvent>;
 	public readonly onReenter: EventSignal<ReenterBoundsEvent>;
-	private readonly _players: PlayerManager;
-	private _outsidePlayerIds: Set<string>;
-	private _intervalTicks: number;
-	private _intervalId: number | null;
+	readonly #players: PlayerManager;
+	#outsidePlayerIds: Set<string>;
+	#intervalTicks: number;
+	#intervalId: number | null;
 
 	public constructor(from: Vector3, to: Vector3) {
 		this.bounds = new Bounds(from.x, from.y, from.z, to.x, to.y, to.z);
-		this._players = new PlayerManager();
-		this._players.onDisconnect.subscribe(this.handleDisconnect);
+		this.#players = new PlayerManager();
+		this.#players.onDisconnect.subscribe(this.#handleDisconnect);
 		this.outOfBoundsTick = new EventSignal();
 		this.onReenter = new EventSignal();
-		this._outsidePlayerIds = new Set();
-		this._intervalTicks = 20;
-		this._intervalId = null;
+		this.#outsidePlayerIds = new Set();
+		this.#intervalTicks = 20;
+		this.#intervalId = null;
 	}
 
 	public get intervalTicks(): number {
-		return this._intervalTicks;
+		return this.#intervalTicks;
 	}
 
 	public set intervalTicks(val: number) {
-		this._intervalTicks = val;
-		if (this._intervalId !== null) {
-			system.clearRun(this._intervalId);
-			this._intervalId = system.runInterval(this.tick, this._intervalTicks);
+		this.#intervalTicks = val;
+		if (this.#intervalId !== null) {
+			system.clearRun(this.#intervalId);
+			this.#intervalId = system.runInterval(this.#tick, this.#intervalTicks);
 		}
 	}
 
 	public get players(): ReadonlyPlayerManager {
-		return this._players;
+		return this.#players;
 	}
 
 	public addPlayer(player: Player): void {
-		this._players.add(player);
+		this.#players.add(player);
 		this.init();
 	}
 
 	public removePlayer(player: Player | string): void {
-		this._players.remove(player);
-		this._outsidePlayerIds.delete(typeof player === "string" ? player : player.id);
-		if (this._players.size === 0) {
+		this.#players.remove(player);
+		this.#outsidePlayerIds.delete(typeof player === "string" ? player : player.id);
+		if (this.#players.size === 0) {
 			this.shutdown();
 		}
 	}
 
 	public clearPlayers(): void {
-		for (const p of this._players.getPlayerIds()) {
+		for (const p of this.#players.getPlayerIds()) {
 			this.removePlayer(p);
 		}
 	}
 
 	public init(): void {
-		this._intervalId ??= system.runInterval(this.tick, this._intervalTicks);
+		this.#intervalId ??= system.runInterval(this.#tick, this.#intervalTicks);
 	}
 
 	public shutdown(): void {
 		this.clearPlayers();
-		this._players.shutdown();
-		this._outsidePlayerIds.clear(); // Sanity check
-		if (this._intervalId !== null) {
-			system.clearRun(this._intervalId);
+		this.#players.shutdown();
+		this.#outsidePlayerIds.clear(); // Sanity check
+		if (this.#intervalId !== null) {
+			system.clearRun(this.#intervalId);
 		}
-		this._intervalId = null;
+		this.#intervalId = null;
 	}
 
-	private tick = (): void => {
+	#tick = (): void => {
 		const players: Player[] = [];
-		for (const p of this._players.getAll()) {
+		for (const p of this.#players.getAll()) {
 			if (!this.bounds.isInside(p.location)) {
 				players.push(p);
-				this._outsidePlayerIds.add(p.id);
-			} else if (this._outsidePlayerIds.delete(p.id)) {
+				this.#outsidePlayerIds.add(p.id);
+			} else if (this.#outsidePlayerIds.delete(p.id)) {
 				this.onReenter.triggerEvent({ player: p });
 			}
 		}
 		this.outOfBoundsTick.triggerEvent({ players: players });
 	};
 
-	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
-		this._outsidePlayerIds.delete(event.playerId);
+	#handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
+		this.#outsidePlayerIds.delete(event.playerId);
 	};
 }

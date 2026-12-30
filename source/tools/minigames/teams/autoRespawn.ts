@@ -9,15 +9,15 @@ import { isEntityValid } from "../../core/entityState";
 import { EliminationManager } from "./eliminationManager";
 
 export class EliminationManagerAutoRespawn {
-	private _isInitialized: boolean;
+	#isInitialized: boolean;
 	public readonly deathTimeTracker: DeathTimeTracker;
 
 	public constructor(deathTimeTracker: DeathTimeTracker) {
-		this._isInitialized = false;
+		this.#isInitialized = false;
 		this.deathTimeTracker = deathTimeTracker;
 	}
 
-	private entityDie = (event: EntityDieAfterEvent): void => {
+	#entityDie = (event: EntityDieAfterEvent): void => {
 		if (!isEntityValid(event.deadEntity) || event.deadEntity instanceof Player === false) {
 			return;
 		}
@@ -27,7 +27,7 @@ export class EliminationManagerAutoRespawn {
 		}
 	};
 
-	private playerSpawn = (event: PlayerSpawnAfterEvent): void => {
+	#playerSpawn = (event: PlayerSpawnAfterEvent): void => {
 		if (event.initialSpawn) {
 			return;
 		}
@@ -41,10 +41,10 @@ export class EliminationManagerAutoRespawn {
 
 	public init(): void {
 		this.deathTimeTracker.init();
-		if (!this._isInitialized) {
-			world.afterEvents.entityDie.subscribe(this.entityDie);
-			world.afterEvents.playerSpawn.subscribe(this.playerSpawn);
-			this._isInitialized = true;
+		if (!this.#isInitialized) {
+			world.afterEvents.entityDie.subscribe(this.#entityDie);
+			world.afterEvents.playerSpawn.subscribe(this.#playerSpawn);
+			this.#isInitialized = true;
 		}
 	}
 
@@ -52,10 +52,10 @@ export class EliminationManagerAutoRespawn {
 		if (shutdownDeathTimeTracker) {
 			this.deathTimeTracker.shutdown();
 		}
-		if (this._isInitialized) {
-			world.afterEvents.entityDie.unsubscribe(this.entityDie);
-			world.afterEvents.playerSpawn.unsubscribe(this.playerSpawn);
-			this._isInitialized = false;
+		if (this.#isInitialized) {
+			world.afterEvents.entityDie.unsubscribe(this.#entityDie);
+			world.afterEvents.playerSpawn.unsubscribe(this.#playerSpawn);
+			this.#isInitialized = false;
 		}
 	}
 }

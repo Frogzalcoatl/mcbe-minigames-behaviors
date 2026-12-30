@@ -54,32 +54,32 @@ export class ContainerUi {
 	public beforeOpen: ((event: ContainerUiBeforeOpenEvent) => void) | null;
 	public onClose: ((event: VirtualContainerCloseAfterEvent) => void) | null;
 	public onItemSelection: ((event: ContainerUiItemSelectEvent) => void) | null;
-	private readonly _viewerIds: Set<string>;
+	readonly #viewerIds: Set<string>;
 
 	public constructor() {
 		this.beforeOpen = null;
 		this.onClose = null;
 		this.onItemSelection = null;
-		this._viewerIds = new Set();
+		this.#viewerIds = new Set();
 	}
 
 	public get viewerIds(): SetIterator<string> {
-		return this._viewerIds.values();
+		return this.#viewerIds.values();
 	}
 
 	public get viewerCount(): number {
-		return this._viewerIds.size;
+		return this.#viewerIds.size;
 	}
 
 	public open(player: Player, size: number, title?: string): void {
-		if (!ContainerUi._isInitialized) {
+		if (!ContainerUi.#isInitialized) {
 			ContainerUi.init();
 		}
-		const previousUiInfo = ContainerUi._currentPlayerUi.get(player.id);
+		const previousUiInfo = ContainerUi.#currentPlayerUi.get(player.id);
 		if (previousUiInfo !== undefined) {
 			// Must wait for previous to close before opening
 			previousUiInfo.ui.close(player);
-			ContainerUi._nextPlayerUi.set(player.id, { ui: this, size: size, title: title });
+			ContainerUi.#nextPlayerUi.set(player.id, { ui: this, size: size, title: title });
 			return;
 		}
 		const options: VirtualContainerOptions = {
@@ -97,12 +97,12 @@ export class ContainerUi {
 		} catch (_error) {
 			return;
 		}
-		ContainerUi._currentPlayerUi.set(player.id, { ui: this, virtualContainer: virtualContainer });
-		this._viewerIds.add(player.id);
+		ContainerUi.#currentPlayerUi.set(player.id, { ui: this, virtualContainer: virtualContainer });
+		this.#viewerIds.add(player.id);
 	}
 
 	public close(player: Player): boolean {
-		const uiInfo = ContainerUi._currentPlayerUi.get(player.id);
+		const uiInfo = ContainerUi.#currentPlayerUi.get(player.id);
 		if (uiInfo === undefined || uiInfo.ui !== this) {
 			return false;
 		}
@@ -110,9 +110,9 @@ export class ContainerUi {
 	}
 
 	public hasViewer(player: Player): ContainerUiViewState {
-		if (this._viewerIds.has(player.id)) {
+		if (this.#viewerIds.has(player.id)) {
 			return ContainerUiViewState.Open;
-		} else if (ContainerUi._nextPlayerUi.get(player.id)?.ui === this) {
+		} else if (ContainerUi.#nextPlayerUi.get(player.id)?.ui === this) {
 			return ContainerUiViewState.AwaitingOpen;
 		} else {
 			return ContainerUiViewState.None;
@@ -120,10 +120,10 @@ export class ContainerUi {
 	}
 
 	public getViewer(player: Player): ContainerUiViewer | undefined {
-		if (!this._viewerIds.has(player.id)) {
+		if (!this.#viewerIds.has(player.id)) {
 			return undefined;
 		}
-		const uiInfo = ContainerUi._currentPlayerUi.get(player.id);
+		const uiInfo = ContainerUi.#currentPlayerUi.get(player.id);
 		if (uiInfo === undefined) {
 			return undefined;
 		}
@@ -132,12 +132,12 @@ export class ContainerUi {
 
 	public getViewers(): ContainerUiViewer[] {
 		const players: ContainerUiViewer[] = [];
-		for (const playerId of this._viewerIds) {
+		for (const playerId of this.#viewerIds) {
 			const player = world.getEntity(playerId);
 			if (player instanceof Player === false) {
 				continue;
 			}
-			const uiInfo = ContainerUi._currentPlayerUi.get(player.id);
+			const uiInfo = ContainerUi.#currentPlayerUi.get(player.id);
 			if (uiInfo === undefined) {
 				continue;
 			}
@@ -147,12 +147,12 @@ export class ContainerUi {
 	}
 
 	public closeAll(): void {
-		for (const playerId of this._viewerIds) {
+		for (const playerId of this.#viewerIds) {
 			const player = world.getEntity(playerId);
 			if (player instanceof Player === false) {
 				continue;
 			}
-			const uiInfo = ContainerUi._currentPlayerUi.get(player.id);
+			const uiInfo = ContainerUi.#currentPlayerUi.get(player.id);
 			if (uiInfo === undefined) {
 				continue;
 			}
@@ -160,32 +160,30 @@ export class ContainerUi {
 		}
 	}
 
-	private static _isInitialized = false;
-	private static readonly _currentPlayerUi = new Map<string, ContainerUiInfo>();
-	private static readonly _nextPlayerUi = new Map<string, NextContainerUiInfo>();
+	static #isInitialized = false;
+	static readonly #currentPlayerUi = new Map<string, ContainerUiInfo>();
+	static readonly #nextPlayerUi = new Map<string, NextContainerUiInfo>();
 
-	private static virtualContainerClose = (event: VirtualContainerCloseAfterEvent): void => {
-		const currentUiInfo = ContainerUi._currentPlayerUi.get(event.player.id);
+	static #virtualContainerClose = (event: VirtualContainerCloseAfterEvent): void => {
+		const currentUiInfo = ContainerUi.#currentPlayerUi.get(event.player.id);
 		if (currentUiInfo !== undefined) {
-			currentUiInfo.ui._viewerIds.delete(event.player.id);
-			ContainerUi._currentPlayerUi.delete(event.player.id);
+			currentUiInfo.ui.#viewerIds.delete(event.player.id);
+			ContainerUi.#currentPlayerUi.delete(event.player.id);
 			if (currentUiInfo.ui.onClose !== null) {
 				currentUiInfo.ui.onClose(event);
 			}
 		}
-		const nextUiInfo = ContainerUi._nextPlayerUi.get(event.player.id);
+		const nextUiInfo = ContainerUi.#nextPlayerUi.get(event.player.id);
 		if (nextUiInfo !== undefined) {
-			ContainerUi._nextPlayerUi.delete(event.player.id);
+			ContainerUi.#nextPlayerUi.delete(event.player.id);
 			if (event.player.isValid && event.reason !== VirtualContainerCloseReason.PlayerLeft) {
 				nextUiInfo.ui.open(event.player, nextUiInfo.size, nextUiInfo.title);
 			}
 		}
 	};
 
-	private static virtualContainerItemChange = (
-		event: VirtualContainerItemChangeAfterEvent,
-	): void => {
-		const currentUiInfo = ContainerUi._currentPlayerUi.get(event.player.id);
+	static #virtualContainerItemChange = (event: VirtualContainerItemChangeAfterEvent): void => {
+		const currentUiInfo = ContainerUi.#currentPlayerUi.get(event.player.id);
 		if (currentUiInfo === undefined) {
 			return;
 		}
@@ -228,32 +226,32 @@ export class ContainerUi {
 	};
 
 	public static closeAll(): void {
-		ContainerUi._nextPlayerUi.clear();
-		for (const [playerId, uiInfo] of ContainerUi._currentPlayerUi) {
-			uiInfo.ui._viewerIds.delete(playerId);
+		ContainerUi.#nextPlayerUi.clear();
+		for (const [playerId, uiInfo] of ContainerUi.#currentPlayerUi) {
+			uiInfo.ui.#viewerIds.delete(playerId);
 			uiInfo.virtualContainer.close();
 		}
-		ContainerUi._currentPlayerUi.clear();
+		ContainerUi.#currentPlayerUi.clear();
 	}
 
 	public static init(): void {
-		if (!ContainerUi._isInitialized) {
-			world.afterEvents.virtualContainerClose.subscribe(ContainerUi.virtualContainerClose);
+		if (!ContainerUi.#isInitialized) {
+			world.afterEvents.virtualContainerClose.subscribe(ContainerUi.#virtualContainerClose);
 			world.afterEvents.virtualContainerItemChange.subscribe(
-				ContainerUi.virtualContainerItemChange,
+				ContainerUi.#virtualContainerItemChange,
 			);
-			ContainerUi._isInitialized = true;
+			ContainerUi.#isInitialized = true;
 		}
 	}
 
 	public static shutdown(): void {
-		if (ContainerUi._isInitialized) {
+		if (ContainerUi.#isInitialized) {
 			ContainerUi.closeAll();
-			world.afterEvents.virtualContainerClose.unsubscribe(ContainerUi.virtualContainerClose);
+			world.afterEvents.virtualContainerClose.unsubscribe(ContainerUi.#virtualContainerClose);
 			world.afterEvents.virtualContainerItemChange.unsubscribe(
-				ContainerUi.virtualContainerItemChange,
+				ContainerUi.#virtualContainerItemChange,
 			);
-			ContainerUi._isInitialized = false;
+			ContainerUi.#isInitialized = false;
 		}
 	}
 }

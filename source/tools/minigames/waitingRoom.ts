@@ -67,13 +67,13 @@ export class WaitingRoom {
 
 	public readonly onCountdownComplete: EventSignal<WaitingRoom>;
 
-	private readonly _players: PlayerManager;
+	readonly #players: PlayerManager;
 
-	private _isDecrementing: boolean;
+	#isDecrementing: boolean;
 
-	private _intervalId: number | null;
+	#intervalId: number | null;
 
-	private _state: WaitingRoomState;
+	#state: WaitingRoomState;
 
 	public constructor(config: WaitingRoomConfig) {
 		this.minPlayers = config.minPlayers;
@@ -86,27 +86,27 @@ export class WaitingRoom {
 		this.onCountdownTick = new EventSignal();
 		this.onCountdownCancelled = new EventSignal();
 		this.onCountdownComplete = new EventSignal();
-		this._players = new PlayerManager();
-		this._players.onDisconnect.subscribe(this.handleDisconnect);
-		this._isDecrementing = false;
-		this._intervalId = null;
-		this._state = WaitingRoomState.Open;
+		this.#players = new PlayerManager();
+		this.#players.onDisconnect.subscribe(this.#handleDisconnect);
+		this.#isDecrementing = false;
+		this.#intervalId = null;
+		this.#state = WaitingRoomState.Open;
 	}
 
 	public get state(): WaitingRoomState {
-		return this._state;
+		return this.#state;
 	}
 
 	public get players(): ReadonlyPlayerManager {
-		return this._players;
+		return this.#players;
 	}
 
-	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
-		if (this._players.size === 0) {
-			this.stopTick();
+	#handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
+		if (this.#players.size === 0) {
+			this.#stopTick();
 			this.secondsRemaining = this.countdownDurationSeconds;
 		}
-		this.updateFullState();
+		this.#updateFullState();
 		this.onPlayerLeave.triggerEvent({
 			playerId: event.playerId,
 			playerName: event.playerName,
@@ -114,33 +114,33 @@ export class WaitingRoom {
 		});
 	};
 
-	private updateFullState(): void {
-		if (this._state === WaitingRoomState.Closed) {
+	#updateFullState(): void {
+		if (this.#state === WaitingRoomState.Closed) {
 			return;
 		}
-		this._state =
-			this._players.size >= this.maxPlayers ? WaitingRoomState.Full : WaitingRoomState.Open;
+		this.#state =
+			this.#players.size >= this.maxPlayers ? WaitingRoomState.Full : WaitingRoomState.Open;
 	}
 
-	private tick = (): void => {
-		this.updateFullState();
-		if (!this._isDecrementing) {
-			if (this._players.size < this.minPlayers) {
+	#tick = (): void => {
+		this.#updateFullState();
+		if (!this.#isDecrementing) {
+			if (this.#players.size < this.minPlayers) {
 				this.onWaitingTick.triggerEvent(this);
 				return;
 			} else {
-				this._isDecrementing = true;
+				this.#isDecrementing = true;
 			}
 		}
-		if (this._players.size < this.minPlayers) {
-			this._isDecrementing = false;
+		if (this.#players.size < this.minPlayers) {
+			this.#isDecrementing = false;
 			this.onCountdownCancelled.triggerEvent(this);
 			return;
 		}
 		if (this.secondsRemaining <= 0) {
-			this.stopTick();
-			this._isDecrementing = false;
-			this._state = WaitingRoomState.Closed;
+			this.#stopTick();
+			this.#isDecrementing = false;
+			this.#state = WaitingRoomState.Closed;
 			this.onCountdownComplete.triggerEvent(this);
 			this.reset();
 			return;
@@ -149,42 +149,42 @@ export class WaitingRoom {
 		this.secondsRemaining--;
 	};
 
-	private startTick(): void {
-		if (this._intervalId === null) {
-			this.tick();
-			this._intervalId = system.runInterval(this.tick, 20);
+	#startTick(): void {
+		if (this.#intervalId === null) {
+			this.#tick();
+			this.#intervalId = system.runInterval(this.#tick, 20);
 		}
 	}
 
-	private stopTick(): void {
-		if (this._intervalId !== null) {
-			system.clearRun(this._intervalId);
-			this._intervalId = null;
+	#stopTick(): void {
+		if (this.#intervalId !== null) {
+			system.clearRun(this.#intervalId);
+			this.#intervalId = null;
 		}
 	}
 
 	public join(player: Player): boolean {
-		if (this._state !== WaitingRoomState.Open || this._players.has(player)) {
+		if (this.#state !== WaitingRoomState.Open || this.#players.has(player)) {
 			return false;
 		}
-		this._players.add(player);
-		this.updateFullState();
+		this.#players.add(player);
+		this.#updateFullState();
 		this.onPlayerJoin.triggerEvent({ player: player, room: this });
-		if (this._intervalId === null) {
-			this.startTick();
+		if (this.#intervalId === null) {
+			this.#startTick();
 		}
 		return true;
 	}
 
 	public leave(playerId: string, playerName: string): void {
-		if (!this._players.remove(playerId)) {
+		if (!this.#players.remove(playerId)) {
 			return;
 		}
-		if (this._players.size === 0) {
-			this.stopTick();
+		if (this.#players.size === 0) {
+			this.#stopTick();
 			this.secondsRemaining = this.countdownDurationSeconds;
 		}
-		this.updateFullState();
+		this.#updateFullState();
 		this.onPlayerLeave.triggerEvent({
 			playerId: playerId,
 			playerName: playerName,
@@ -193,13 +193,13 @@ export class WaitingRoom {
 	}
 
 	public shutdown(): void {
-		this.stopTick();
+		this.#stopTick();
 		this.secondsRemaining = this.countdownDurationSeconds;
-		this._players.shutdown();
+		this.#players.shutdown();
 	}
 
 	public reset(): void {
 		this.shutdown();
-		this._state = WaitingRoomState.Open;
+		this.#state = WaitingRoomState.Open;
 	}
 }

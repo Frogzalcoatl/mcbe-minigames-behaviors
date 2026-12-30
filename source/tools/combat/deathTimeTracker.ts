@@ -8,44 +8,44 @@ import {
 import { isEntityValid } from "../core/entityState";
 
 export class DeathTimeTracker {
-	private readonly _deathTimes: Map<string, number>;
-	private _isInitialized: boolean;
+	readonly #deathTimes: Map<string, number>;
+	#isInitialized: boolean;
 
 	public constructor() {
-		this._deathTimes = new Map();
-		this._isInitialized = false;
+		this.#deathTimes = new Map();
+		this.#isInitialized = false;
 	}
 
-	private entityDie = (event: EntityDieAfterEvent): void => {
+	#entityDie = (event: EntityDieAfterEvent): void => {
 		if (event.deadEntity instanceof Player === false || !isEntityValid(event.deadEntity)) {
 			return;
 		}
-		this._deathTimes.set(event.deadEntity.id, system.currentTick);
+		this.#deathTimes.set(event.deadEntity.id, system.currentTick);
 	};
 
-	private playerLeave = (event: PlayerLeaveAfterEvent): void => {
-		this._deathTimes.delete(event.playerId);
+	#playerLeave = (event: PlayerLeaveAfterEvent): void => {
+		this.#deathTimes.delete(event.playerId);
 	};
 
 	public init(): void {
-		if (!this._isInitialized) {
-			world.afterEvents.entityDie.subscribe(this.entityDie);
-			world.afterEvents.playerLeave.subscribe(this.playerLeave);
-			this._isInitialized = true;
+		if (!this.#isInitialized) {
+			world.afterEvents.entityDie.subscribe(this.#entityDie);
+			world.afterEvents.playerLeave.subscribe(this.#playerLeave);
+			this.#isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
-		if (this._isInitialized) {
-			world.afterEvents.entityDie.unsubscribe(this.entityDie);
-			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
-			this._deathTimes.clear();
-			this._isInitialized = false;
+		if (this.#isInitialized) {
+			world.afterEvents.entityDie.unsubscribe(this.#entityDie);
+			world.afterEvents.playerLeave.unsubscribe(this.#playerLeave);
+			this.#deathTimes.clear();
+			this.#isInitialized = false;
 		}
 	}
 
 	public ticksSinceDeath(playerId: string): number | undefined {
-		const timestamp: number | undefined = this._deathTimes.get(playerId);
+		const timestamp: number | undefined = this.#deathTimes.get(playerId);
 		if (timestamp === undefined) {
 			return undefined;
 		}
