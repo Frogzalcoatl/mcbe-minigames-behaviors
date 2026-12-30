@@ -49,12 +49,12 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 				};
 			}
 			system.run(() => {
-				player.sendMessage(`§dWarping to §e${warpPlayer.name}`);
 				const game = Game.findPlayer(warpPlayer.id);
 				if (game === undefined || game.canJoin(player) === GameJoinResult.Failure) {
 					player.sendMessage(`§cUnable to join ${warpPlayer.name}`);
 					return;
 				}
+				player.sendMessage(`§eWarping to §6${warpPlayer.name}`);
 				game.join(player);
 			});
 			return {

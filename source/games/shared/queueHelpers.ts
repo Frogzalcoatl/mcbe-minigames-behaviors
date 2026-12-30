@@ -75,6 +75,6 @@ export function queueWithPlayersWaiting<T extends Game>(
 			return GameJoinResult.Success;
 		}
 	}
-	player.sendMessage(`§cUnable to queue ${getGameTypeInfo(gameType)?.displayName ?? gameType}`);
+	player.sendMessage(`§cUnable to queue: ${getGameTypeInfo(gameType)?.displayName ?? gameType}`);
 	return GameJoinResult.Failure;
 }

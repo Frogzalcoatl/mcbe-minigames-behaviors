@@ -161,7 +161,7 @@ export class MainHub extends Game {
 					const playerCount = info?.getPlayerCount() ?? 0;
 					const displayName = info?.displayName ?? value.type;
 					const colorCode = info?.colorCode ?? ColorCode.White;
-					funcNpc.nameTag = `§l${colorCode}${displayName}§r\n§7Players: §e${playerCount}§r`;
+					funcNpc.nameTag = `§l${colorCode}${displayName}§r\n§7${playerCount} Player${playerCount !== 1 ? "s" : ""}§r`;
 				},
 			);
 		}
