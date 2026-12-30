@@ -4,6 +4,7 @@
 
 import type { Vector3 } from "@minecraft/server";
 import type { TeleportLocation } from "../../tools/world/locations";
+import type { MinigamesMapInfo } from "../shared/mapInfo";
 import { Duels } from "./duels";
 
 export const DuelsMap = {
@@ -11,13 +12,7 @@ export const DuelsMap = {
 } as const;
 export type DuelsMap = (typeof DuelsMap)[keyof typeof DuelsMap];
 
-export interface DuelsMapInfo {
-	area: {
-		from: Vector3;
-		to: Vector3;
-	};
-	builders: string[];
-	name: string;
+export interface DuelsMapInfo extends MinigamesMapInfo {
 	spawnPoints: {
 		player1: TeleportLocation;
 		player2: TeleportLocation;
@@ -25,7 +20,7 @@ export interface DuelsMapInfo {
 	};
 	structure: {
 		id: string;
-		location: Vector3;
+		relativeLocation: Vector3;
 	};
 }
 
@@ -69,7 +64,7 @@ Duels.maps = {
 		},
 		structure: {
 			id: "frogzalcoatl:duels/mangrove",
-			location: { x: -133, y: -3, z: -68 },
+			relativeLocation: { x: -133, y: -3, z: -68 },
 		},
 	},
 };

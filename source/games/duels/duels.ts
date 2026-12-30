@@ -248,7 +248,11 @@ export class Duels extends Game {
 			return;
 		}
 		this._state = GameState.Resetting;
-		minigames.structures.load(this.map.structure.id, this.map.structure.location, dimension);
+		minigames.structures.load(
+			this.map.structure.id,
+			this.map.structure.relativeLocation,
+			dimension,
+		);
 		this._state = GameState.Open;
 	};
 
