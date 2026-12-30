@@ -82,6 +82,7 @@ export class Duels extends Game {
 	public mode: DuelsMode;
 	public readonly mapVote: VotingManager<DuelsMap>;
 	public readonly modeVote: VotingManager<DuelsMode>;
+	public durationSeconds: number;
 	readonly #tasks: TaskGroup;
 	readonly #waitingRoom: WaitingRoom;
 	readonly #timer: Timer;
@@ -100,6 +101,7 @@ export class Duels extends Game {
 		this.modeVote = new VotingManager("Mode Vote", duelsModeVoteValues);
 		this.modeVote.onVoteSet.subscribe(onVoteSetDefault);
 		this.modeVote.onVoteRemove.subscribe(onVoteRemoveDefault);
+		this.durationSeconds = 20;
 		this.#tasks = new TaskGroup();
 		this.#waitingRoom = new WaitingRoom({
 			countdownDurationSeconds: 15,
@@ -207,13 +209,9 @@ export class Duels extends Game {
 		}
 	}
 
-	protected override onLeave(playerId: string, playerName: string, disconnected: boolean): void {
-		if (
-			disconnected &&
-			this._state === GameState.Active &&
-			this.#eliminations.players.has(playerId)
-		) {
-			this.sendMessage(`§7${playerName}§r§7 disconnected`);
+	protected override onLeave(playerId: string, playerName: string, _disconnected: boolean): void {
+		if (this._state === GameState.Active && this.#eliminations.players.has(playerId)) {
+			this.sendMessage(`§7${playerName}§r§7 left the game`);
 		}
 		this.mapVote.removeVote(playerId);
 		this.modeVote.removeVote(playerId);
@@ -256,6 +254,7 @@ export class Duels extends Game {
 	};
 
 	#outOfTime = (): void => {
+		this._state = GameState.Inactive;
 		const message = `§cGame has run out of time and ended`;
 		for (const p of this.players.getAll()) {
 			p.sendMessage(message);
@@ -267,7 +266,7 @@ export class Duels extends Game {
 	};
 
 	#timerTick = (): void => {
-		const ticksRemaining = 300 * 20 - this.#timer.timestampTicks;
+		const ticksRemaining = this.durationSeconds * 20 - this.#timer.timestampTicks;
 		let actionbar = `§7Time Remaining: §b${formatTimeSeconds(ticksRemaining / 20)}`;
 		for (const p of this.#eliminations.players.getAll()) {
 			p.onScreenDisplay.setActionBar(actionbar);
@@ -339,7 +338,10 @@ export class Duels extends Game {
 
 		this.#timer.reset();
 		this.#timer.start();
-		this.#timer.addAction({ callback: this.#outOfTime, timestampTicks: 300 * 20 });
+		this.#timer.addAction({
+			callback: this.#outOfTime,
+			timestampTicks: this.durationSeconds * 20,
+		});
 		this.#initPlayerRespawn();
 		this._state = GameState.Active;
 
@@ -384,6 +386,7 @@ export class Duels extends Game {
 	}
 
 	#onMatchEnd = (event: EliminationSessionEndEvent): void => {
+		this._state = GameState.Inactive;
 		this.#timer.pause();
 		const winMessage = `§e${event.winners[0]?.name}§r§a won the game!`;
 		const players = this.players.getAll();
