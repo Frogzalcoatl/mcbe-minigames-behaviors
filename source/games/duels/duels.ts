@@ -8,7 +8,6 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
-import { sessionManagerPlacementMessage } from "../../eventHandlers/eliminationSession";
 import {
 	onVoteRemoveDefault,
 	onVoteSetDefault,
@@ -45,6 +44,7 @@ import { type TeleportLocation, teleportLocation } from "../../tools/world/locat
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { queueWithPlayersWaiting } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
+import { SpectatorHubManager } from "../shared/spectatorHub";
 import type { DuelsMap, DuelsMapInfo } from "./maps";
 import { DuelsMode, duelsModeVoteValues } from "./modes";
 
@@ -86,6 +86,7 @@ export class Duels extends Game {
 	readonly #waitingRoom: WaitingRoom;
 	readonly #timer: Timer;
 	readonly #spectators: SpectatorManager;
+	readonly #spectatorHubManager: SpectatorHubManager;
 	readonly #eliminations: EliminationSession;
 	#playerRepawnInitialized: boolean;
 
@@ -114,6 +115,7 @@ export class Duels extends Game {
 			this.map.area.from,
 			this.map.area.to,
 		);
+		this.#spectatorHubManager = new SpectatorHubManager(this.#spectators.players);
 		this.#eliminations = new EliminationSession(this.#tasks);
 		this.#eliminations.killTracker.onDeath.subscribe(this.#onDeath);
 		this.#eliminations.onMatchEnd.subscribe(this.#onMatchEnd);
@@ -134,9 +136,14 @@ export class Duels extends Game {
 		clearEntityEquippable(player);
 		clearEntityEffects(player);
 		this.#spectators.add(player);
+		this.#spectatorHubManager.init();
 	}
 
 	public join(player: Player): GameJoinResult {
+		if (this.#eliminations.players.has(player)) {
+			player.sendMessage("§cAlready in game!");
+			return GameJoinResult.Failure;
+		}
 		const dimension: Dimension | undefined = this.dimension;
 		if (dimension === undefined) {
 			player.sendMessage(`§4Unable to join: §cInvalid dimension ID "${this.dimensionId}"`);
@@ -212,6 +219,9 @@ export class Duels extends Game {
 		this.modeVote.removeVote(playerId);
 		this.#waitingRoom.leave(playerId, playerName);
 		this.#spectators.remove(playerId);
+		if (this.#spectators.players.size === 0) {
+			this.#spectatorHubManager.shutdown();
+		}
 		this.#eliminations.removePlayer(playerId, playerName, true);
 		this.#updateStateBasedOnWaitingRoom();
 	}
@@ -223,6 +233,7 @@ export class Duels extends Game {
 		this.#waitingRoom.shutdown();
 		this.#timer.shutdown();
 		this.#spectators.shutdown();
+		this.#spectatorHubManager.shutdown();
 		this.#eliminations.shutdown();
 		this.#shutdownPlayerRespawn();
 	}
@@ -257,8 +268,12 @@ export class Duels extends Game {
 
 	#timerTick = (): void => {
 		const ticksRemaining = 300 * 20 - this.#timer.timestampTicks;
-		const actionbar = `§7Time Remaining: §b${formatTimeSeconds(ticksRemaining / 20)}`;
-		for (const p of this.players.getAll()) {
+		let actionbar = `§7Time Remaining: §b${formatTimeSeconds(ticksRemaining / 20)}`;
+		for (const p of this.#eliminations.players.getAll()) {
+			p.onScreenDisplay.setActionBar(actionbar);
+		}
+		actionbar = `§eLook up to Return to Hub!§r\n${actionbar}`;
+		for (const p of this.#spectators.players.getAll()) {
 			p.onScreenDisplay.setActionBar(actionbar);
 		}
 	};
@@ -331,8 +346,9 @@ export class Duels extends Game {
 		this.#tasks.timeout(() => {
 			// Playing sound at spawnPoint.pos did not work
 			// Simply using 1 tick delay instead
+			const sound = "note.chime";
 			for (const p of players) {
-				p.playSound("note.chime");
+				p.playSound(sound);
 			}
 		}, 1);
 	};
@@ -369,13 +385,24 @@ export class Duels extends Game {
 
 	#onMatchEnd = (event: EliminationSessionEndEvent): void => {
 		this.#timer.pause();
-		const message = sessionManagerPlacementMessage(event);
-		this.sendMessage(message);
-		for (const p of this.players.getAll()) {
+		const winMessage = `§e${event.winners[0]?.name}§r§a won the game!`;
+		const players = this.players.getAll();
+		for (const p of players) {
+			p.sendMessage(winMessage);
 			if (!this.#spectators.players.has(p)) {
 				this.#addSpectator(p);
 			}
 		}
+		for (const winner of event.winners) {
+			winner.onScreenDisplay.setTitle("§l§gVICTORY!");
+		}
+		this.#tasks.timeout(() => {
+			// timeout for any players teleported due to death
+			const sound = "firework.launch";
+			for (const p of this.players.getAll()) {
+				p.playSound(sound);
+			}
+		}, 5);
 		this.sendMessage("§cReturning to hub in 10 seconds...");
 		this.#tasks.timeout(this.reset, 200);
 	};
