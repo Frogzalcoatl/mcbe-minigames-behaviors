@@ -30,7 +30,7 @@ world.afterEvents.worldLoad.subscribe(() => {
 	const item = new ItemStack(typeId);
 	item.nameTag = nameTag;
 	item.lockMode = ItemLockMode.inventory;
-	minigames.items.cache.add(itemSettings, item);
+	minigames.items.cache.set(itemSettings, item);
 });
 
 export const itemSettings = "frogzalcoatl:settings";

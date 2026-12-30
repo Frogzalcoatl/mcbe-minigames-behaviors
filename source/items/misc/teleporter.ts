@@ -28,7 +28,7 @@ world.afterEvents.worldLoad.subscribe(() => {
 	const item = new ItemStack(typeId);
 	item.nameTag = nameTag;
 	item.lockMode = ItemLockMode.inventory;
-	minigames.items.cache.add(itemTeleporter, item);
+	minigames.items.cache.set(itemTeleporter, item);
 });
 
 export const itemTeleporter = "frogzalcoatl:teleporter";

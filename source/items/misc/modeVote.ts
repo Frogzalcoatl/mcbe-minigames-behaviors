@@ -44,7 +44,7 @@ world.afterEvents.worldLoad.subscribe(() => {
 	const item = new ItemStack(typeId);
 	item.nameTag = nameTag;
 	item.lockMode = ItemLockMode.inventory;
-	minigames.items.cache.add(itemModeVote, item);
+	minigames.items.cache.set(itemModeVote, item);
 });
 
 export const itemModeVote = "frogzalcoatl:mode_vote";

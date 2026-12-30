@@ -28,7 +28,7 @@ world.afterEvents.worldLoad.subscribe(() => {
 	const item = new ItemStack(typeId);
 	item.nameTag = nameTag;
 	item.lockMode = ItemLockMode.inventory;
-	minigames.items.cache.add(itemKitPvpSelect, item);
+	minigames.items.cache.set(itemKitPvpSelect, item);
 });
 
 export const itemKitPvpSelect = "frogzalcoatl:kit_pvp_select";

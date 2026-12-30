@@ -1,4 +1,4 @@
-import type { CommandPermissionLevel } from "@minecraft/server";
+import type { CommandPermissionLevel, ItemStack } from "@minecraft/server";
 import { DeathLocationTracker } from "./tools/combat/deathLocationTracker";
 import { DeathTimeTracker } from "./tools/combat/deathTimeTracker";
 import { JavaGoldenApple } from "./tools/combat/javaGoldenApple";
@@ -8,7 +8,6 @@ import { SimulatedPlayerManager } from "./tools/dev/simulatedPlayers/manager";
 import { ProjectileTracker } from "./tools/entities/projectileTracker";
 import { TemporaryMountManager } from "./tools/entities/temporaryMountManager";
 import { ItemEventManager } from "./tools/items/itemEventManager";
-import { ItemStackCache } from "./tools/items/itemStackCache";
 import { EliminationManagerAutoRespawn } from "./tools/minigames/teams/autoRespawn";
 import { ChatCooldownManager } from "./tools/ui/chatCooldown";
 import { CustomDimensionManager } from "./tools/world/customDimensionManager";
@@ -31,7 +30,10 @@ export class Minigames {
 
 	public readonly dimensions: CustomDimensionManager;
 
-	public readonly items: { readonly events: ItemEventManager; readonly cache: ItemStackCache };
+	public readonly items: {
+		readonly events: ItemEventManager;
+		readonly cache: Map<string, ItemStack>;
+	};
 
 	public readonly chat: ChatCooldownManager;
 
@@ -64,7 +66,7 @@ export class Minigames {
 		this.dimensions = new CustomDimensionManager(config.namespace);
 
 		this.items = {
-			cache: new ItemStackCache(),
+			cache: new Map(),
 			events: new ItemEventManager(),
 		};
 
