@@ -9,15 +9,20 @@ const BLOCK_FLAT = "frogzalcoatl:structure_block/flat";
 type JsonStructureEntry = [string, number, number, number];
 export type StructureSchema = JsonStructureEntry[];
 
-export class StructureSchemaManager {
-	public readonly namespace: string;
-	private readonly _ids: Set<string>;
-	private readonly _schemas: Map<string, StructureSchema>;
+export type StructureSchemaCallback = (
+	location: Vector3,
+	dimension: Dimension,
+	animationMode: StructureAnimationMode,
+	animationSeconds: number,
+) => void;
 
-	public constructor(namespace: string) {
-		this._schemas = new Map<string, StructureSchema>();
-		this._ids = new Set<string>();
-		this.namespace = namespace;
+export class StructureSchemaManager {
+	private readonly _ids: Set<string>;
+	private readonly _data: Map<string, StructureSchema>;
+
+	public constructor() {
+		this._ids = new Set();
+		this._data = new Map();
 	}
 
 	public get ids(): SetIterator<string> {
@@ -28,20 +33,25 @@ export class StructureSchemaManager {
 		for (const s of schemas) {
 			// unknown type is unavoidable when importing from json it seems
 			// makes most sense to simply use type assertion here instead of with every import
-			this._schemas.set(s[0], s[1] as StructureSchema);
+			// biome-ignore plugin: explain here
+			this._data.set(s[0], s[1] as StructureSchema);
 			this._ids.add(s[0]);
 		}
 	}
 
 	public addSchema(id: string, schema: StructureSchema): void {
-		this._schemas.set(id, schema);
+		this._data.set(id, schema);
 		this._ids.add(id);
 	}
 
-	public addIds(...ids: string[]): void {
+	public addIds(ids: string[]): void {
 		for (const id of ids) {
 			this._ids.add(id);
 		}
+	}
+
+	public addId(id: string): void {
+		this._ids.add(id);
 	}
 
 	public hasId(id: string): boolean {
@@ -55,9 +65,9 @@ export class StructureSchemaManager {
 		animationMode: StructureAnimationMode = StructureAnimationMode.None,
 		animationSeconds = 0,
 	): void {
-		const schema: StructureSchema | undefined = this._schemas.get(id);
+		const schema = this._data.get(id);
 		if (schema === undefined) {
-			world.structureManager.place(`${this.namespace}:${id}`, dimension, location, {
+			world.structureManager.place(id, dimension, location, {
 				animationMode: animationMode,
 				animationSeconds: animationSeconds,
 			});
@@ -69,7 +79,7 @@ export class StructureSchemaManager {
 				y: location.y + entry[2],
 				z: location.z + entry[3],
 			};
-			world.structureManager.place(`${this.namespace}:${entry[0]}`, dimension, absLocation, {
+			world.structureManager.place(entry[0], dimension, absLocation, {
 				animationMode: animationMode,
 				animationSeconds: animationSeconds,
 			});
@@ -111,7 +121,7 @@ export class StructureSchemaManager {
 			structureBlockId = BLOCK_NORMAL;
 			structureBlockY = at.y - 1;
 		}
-		const schema: StructureSchema | undefined = this._schemas.get(id);
+		const schema = this._data.get(id);
 		if (schema === undefined) {
 			world.structureManager.place(structureBlockId, dimension, {
 				x: at.x - 1,

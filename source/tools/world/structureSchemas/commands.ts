@@ -20,11 +20,12 @@ import type { StructureSchemaManager } from "./manager";
 
 export function registerStructureCommands(
 	schemaManager: StructureSchemaManager,
+	namespace: string,
 	permissionLevel: CommandPermissionLevel,
 ): void {
 	system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
-		const enumStructureIds: string = `${schemaManager.namespace}:ssm_structure_ids`;
-		const enumAnimationMode: string = `${schemaManager.namespace}:ssm_animation_mode`;
+		const enumStructureIds: string = `${namespace}:ssm_structure_ids`;
+		const enumAnimationMode: string = `${namespace}:ssm_animation_mode`;
 
 		// Added empty string in case ids is empty. Would throw errors if empty
 		event.customCommandRegistry.registerEnum(enumStructureIds, [...schemaManager.ids, ""]);
@@ -37,7 +38,7 @@ export function registerStructureCommands(
 			{
 				description: "Load structure from behavior pack.",
 				mandatoryParameters: [{ name: enumStructureIds, type: CustomCommandParamType.Enum }],
-				name: `${schemaManager.namespace}:load`,
+				name: `${namespace}:load`,
 				optionalParameters: [
 					{ name: "to", type: CustomCommandParamType.Location },
 					{
@@ -110,7 +111,7 @@ export function registerStructureCommands(
 						type: CustomCommandParamType.Enum,
 					},
 				],
-				name: `${schemaManager.namespace}:existingsave`,
+				name: `${namespace}:existingsave`,
 				optionalParameters: [{ name: "at", type: CustomCommandParamType.Location }],
 				permissionLevel: permissionLevel,
 			},
@@ -163,7 +164,7 @@ export function registerStructureCommands(
 					{ name: "from", type: CustomCommandParamType.Location },
 					{ name: "to", type: CustomCommandParamType.Location },
 				],
-				name: `${schemaManager.namespace}:newsave`,
+				name: `${namespace}:newsave`,
 				permissionLevel: permissionLevel,
 			},
 			(

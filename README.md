@@ -100,14 +100,16 @@ Structures built by contributors should be exported to .mcstructure files using 
 	- Do not include structure blocks within the structure's bounds. (Use offset)
 	- Each structure has a maximum size of: (x = 64 Blocks, y = world height, z = 64 Blocks).
 
-4. Click export and save the .mcstructure file(s) to `structures/mg/yourUsernameHere/`.
+4. Click export and save the .mcstructure file(s) to `structures/YourUsernameHere/`.
 	- If a structure exceeds the max size, this pack can map multiple structure files to a single in game structure id.
 	- Create a folder with your intended structure name, then export each file as 1.mcstructure, 2.mcstructure, etc.
+
+5. Your structure's in-game id has a namespace, followed by a relative file path of subfolders. For example, if you saved to ``structures/ghostly/lobbies/kitpvp.mcstructure``, its in-game id would be "``ghostly:lobbies/kitpvp``"
 
 ### Managing Structure Files
 **One file needed:**
 
-1. Determine the structure file's path relative to `structures/mg/` (Example: "ghostly/crates").
+1. Determine the structure's in-game id `structures/`. (See step 5 above for more info)
 
 2. Add that value to the addIds array in: `source/structures/index.ts`.
 
@@ -115,35 +117,35 @@ Structures built by contributors should be exported to .mcstructure files using 
 
 1. Store position offsets of each structure file in a json file at: `source/structures/json/`. The json file should contain an array of: `["structureId", relativeX, relativeY, relativeZ]`
 	
-- When choosing a json file location, try to match the file structure in `structures/mg/` for consistency.
-- structureId should be a file path relative to `structures/mg/`, ignoring the .mcstructure file extension.
+- When choosing a json file location, try to match the file structure in the root `structures/` directory for consistency.
 
 Example:
 ```json
 [
-	["username/structurePath1", 0, 0, 0],
-	["username/structurePath2", 64, 0, 0]
+	["username:subfolder/example/1", 0, 0, 0],
+	["username:subfolder/example/2", 64, 0, 0]
 ]
 ```
 
 2. Import the json file in structures/index.ts. Example Import:
 ```ts
-import usernameMyStructure from "./json/username/myStructure" with { type: "json" };
+import example from "./json/username/subfolder/example.json" with { type: "json" };
 ```
 
 3. Add your structure to the addSchemas map. The key (left value) represents its in game id. Please set this to the structure's relative file path for consistency. Example:
 ```ts
-import usernameMyStructure from "./json/username/myStructure" with { type: "json" };
+import example from "./json/username/subfolder/example.json" with { type: "json" };
 
 tools.structures.addSchemas([
 	// ...
-	["username/myStructure", usernameMyStructure],
+	["username:subfolder/example", example],
 ]);
 ```
 
 ### Loading Structures
 Use the **/load** command. Example:
 ```
-/load "username/myStructure"
+/load "username:subfolder/example"
 ```
 Loads structure with id "username/myStructure" at the user's current position.
+This command should auto complete ids added to the StructureSchemaManager before world startup.

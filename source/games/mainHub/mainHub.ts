@@ -103,7 +103,7 @@ export class MainHub extends Game {
 			y: this.spawn.pos.y - 22,
 			z: this.spawn.pos.z - 29,
 		};
-		minigames.structures.load("frogzalcoatl/lobby/frogland", loadPos, dimension);
+		minigames.structures.load("frogzalcoatl:lobby/frogland", loadPos, dimension);
 	}
 
 	protected override onShutdown(): void {

@@ -136,7 +136,7 @@ export class KitPvpArena extends Game {
 			);
 			return;
 		}
-		minigames.structures.load("ghostly/kitPvp", { x: 128, y: 0, z: 128 }, dimension);
+		minigames.structures.load("ghostly:kitPvp", { x: 128, y: 0, z: 128 }, dimension);
 	}
 
 	protected override onShutdown(): void {

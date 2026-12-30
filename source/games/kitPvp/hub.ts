@@ -97,7 +97,7 @@ export class KitPvpHub extends Game {
 			return;
 		}
 		minigames.structures.load(
-			"frogzalcoatl/lobby/darkHouse",
+			"frogzalcoatl:lobby/darkHouse",
 			{ x: -23, y: -6, z: -21 },
 			dimension,
 		);

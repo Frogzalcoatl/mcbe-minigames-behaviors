@@ -68,7 +68,7 @@ Duels.maps = {
 			},
 		},
 		structure: {
-			id: "frogzalcoatl/duels/mangrove",
+			id: "frogzalcoatl:duels/mangrove",
 			location: { x: -133, y: -3, z: -68 },
 		},
 	},

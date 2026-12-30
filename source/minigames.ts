@@ -53,8 +53,12 @@ export class Minigames {
 	public constructor(config: MinigamesConfig) {
 		this.namespace = config.namespace;
 
-		this.structures = new StructureSchemaManager(config.namespace);
-		registerStructureCommands(this.structures, config.commandPermissions.structures);
+		this.structures = new StructureSchemaManager();
+		registerStructureCommands(
+			this.structures,
+			config.namespace,
+			config.commandPermissions.structures,
+		);
 
 		this.dimensions = new CustomDimensionManager(config.namespace);
 
