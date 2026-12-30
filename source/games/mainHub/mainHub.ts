@@ -35,11 +35,11 @@ registerGameTypeInfo(GameType.MainHub, {
 	getPlayerCount(): number {
 		return Game.playerCountByType(GameType.MainHub);
 	},
-	icon: "textures/items/ender_eye.png",
-	iconItemType: MinecraftItemTypes.EnderEye,
+	icon: "textures/items/compass_item.png",
+	iconItemType: MinecraftItemTypes.Compass,
 	isPublic: true,
 	queue: queueRandomFromDiffGameType,
-	async settingsUi(viewer: Player): Promise<void> {
+	settingsUi(viewer: Player): void {
 		settingsTemplateReset(viewer, GameType.MainHub);
 	},
 });

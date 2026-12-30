@@ -22,8 +22,8 @@ registerGameTypeInfo(GameType.KitPvpArena, {
 			Game.playerCountByType(GameType.KitPvpArena) + Game.playerCountByType(GameType.KitPvpHub)
 		);
 	},
-	icon: "textures/items/blaze_powder.png",
-	iconItemType: MinecraftItemTypes.BlazePowder,
+	icon: "textures/items/diamond_chestplate.png",
+	iconItemType: MinecraftItemTypes.DiamondChestplate,
 	isPublic: false,
 	onHub(player: Player, _displayIndex?: number): GameJoinResult {
 		const arena = Game.findPlayer(player.id);
@@ -44,7 +44,7 @@ registerGameTypeInfo(GameType.KitPvpArena, {
 		// Simply queue into kit pvp hub instead
 		return queueGameType(GameType.KitPvpHub, player);
 	},
-	async settingsUi(viewer: Player): Promise<void> {
+	settingsUi(viewer: Player): void {
 		settingsTemplateReset(viewer, GameType.KitPvpArena);
 	},
 });

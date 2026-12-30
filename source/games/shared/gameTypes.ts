@@ -27,7 +27,7 @@ export interface GameTypeInfo {
 	modeVote?: (player: Player, game: Game) => void;
 	onHub?: (player: Player, displayIndex?: number) => GameJoinResult;
 	queue: (player: Player, games: readonly Game[]) => GameJoinResult;
-	settingsUi?: (viewer: Player) => Promise<void>;
+	settingsUi?: (viewer: Player) => Promise<void> | void;
 }
 export const gameTypeInfoKeys: (keyof GameTypeInfo)[] = [
 	"displayName",
@@ -101,10 +101,10 @@ export function dummyGameTypeInfo(type: string): GameTypeInfo {
 	};
 }
 
-export function gameTypeItemIcon(type: GameType | string, colorCode = ""): ItemStack {
+export function gameTypeItemIcon(type: GameType | string): ItemStack {
 	const info = gameTypeInfo.get(type);
 	const item = new ItemStack(info?.iconItemType ?? MinecraftItemTypes.IronSword);
-	item.nameTag = `§r${colorCode}${info?.displayName ?? type}`;
+	item.nameTag = `§r${info?.colorCode ?? ""}${info?.displayName ?? type}`;
 	item.lockMode = ItemLockMode.inventory;
 	return item;
 }

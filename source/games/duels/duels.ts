@@ -53,8 +53,8 @@ registerGameTypeInfo(GameType.Duels, {
 	getPlayerCount(): number {
 		return Game.playerCountByType(GameType.Duels);
 	},
-	icon: "textures/items/iron_sword.png",
-	iconItemType: MinecraftItemTypes.IronSword,
+	icon: "textures/items/fishing_rod_uncast.png",
+	iconItemType: MinecraftItemTypes.FishingRod,
 	isPublic: true,
 	mapVote(player: Player, game: Game): void {
 		if (game instanceof Duels === false) {
@@ -71,7 +71,7 @@ registerGameTypeInfo(GameType.Duels, {
 	queue: function queue(player: Player, games: readonly Game[]): GameJoinResult {
 		return queueWithPlayersWaiting(player, games, GameType.Duels);
 	},
-	async settingsUi(viewer: Player): Promise<void> {
+	settingsUi(viewer: Player): void {
 		settingsTemplateReset(viewer, GameType.Duels);
 	},
 });

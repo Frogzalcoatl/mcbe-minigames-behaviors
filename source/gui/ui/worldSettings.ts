@@ -57,7 +57,7 @@ function container(player: Player): void {
 			const playerCount = info.getPlayerCount();
 			const item = new ItemStack(info.iconItemType);
 			item.lockMode = ItemLockMode.inventory;
-			item.nameTag = `§r§3${info.displayName}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
+			item.nameTag = `§r${info.colorCode}${info.displayName}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
 			item.setLore(["", "§r§7Click to view Settings!"]);
 			event.container.setItem(i, item);
 		}

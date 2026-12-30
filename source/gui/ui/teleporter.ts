@@ -10,7 +10,6 @@ import {
 	getGameTypeInfo,
 	queueGameType,
 } from "../../games/shared/gameTypes";
-import { ColorCode } from "../../tools/core/colorCodes";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
@@ -58,10 +57,10 @@ containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent):
 	instancesItem.nameTag = "§r§aView Instances";
 	instancesItem.setLore(["", "§r§7Click to View!"]);
 	for (const [slot, gameType] of gameTypeSlots) {
-		const item = gameTypeItemIcon(gameType, ColorCode.DarkAqua);
+		const item = gameTypeItemIcon(gameType);
 		const info = getGameTypeInfo(gameType);
 		const playerCount = info?.getPlayerCount() ?? 0;
-		item.nameTag = `§r§3${item.nameTag}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
+		item.nameTag = `§r${info?.colorCode ?? ""}${item.nameTag}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
 		item.setLore(["", "§r§aClick to join!"]);
 		event.container.setItem(slot, item);
 		event.container.setItem(slot + 9, instancesItem);

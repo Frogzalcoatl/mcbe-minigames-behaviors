@@ -25,11 +25,11 @@ registerGameTypeInfo(GameType.KitPvpHub, {
 			Game.playerCountByType(GameType.KitPvpArena) + Game.playerCountByType(GameType.KitPvpHub)
 		);
 	},
-	icon: "textures/items/blaze_powder.png",
-	iconItemType: MinecraftItemTypes.BlazePowder,
+	icon: "textures/items/diamond_chestplate.png",
+	iconItemType: MinecraftItemTypes.DiamondChestplate,
 	isPublic: true,
 	queue: queueRandomFromDiffGameType,
-	async settingsUi(viewer: Player): Promise<void> {
+	settingsUi(viewer: Player): void {
 		settingsTemplateReset(viewer, GameType.KitPvpHub);
 	},
 });

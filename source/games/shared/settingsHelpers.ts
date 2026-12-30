@@ -91,7 +91,7 @@ function settingsTemplateResetContainer(viewer: Player, type: GameType, info: Ga
 			if (game === undefined) {
 				continue;
 			}
-			item.nameTag = `§r§3${game.id}`;
+			item.nameTag = `§r${info.colorCode}${game.id}`;
 			event.container.setItem(i, item);
 		}
 	};

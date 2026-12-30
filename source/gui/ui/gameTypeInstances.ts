@@ -70,7 +70,7 @@ function container(player: Player, type: GameType, onClose?: (player: Player) =>
 		item.lockMode = ItemLockMode.inventory;
 		for (let i = 0; i < Math.min(games.length, event.container.size); i++) {
 			const game = games[i];
-			item.nameTag = `§r§3${game?.id ?? "§cUnknown Instance"} §7(${game?.players.size ?? 0} Player${game?.players.size !== 1 ? "s" : ""})`;
+			item.nameTag = `§r${info.colorCode}${game?.id ?? "§cUnknown Instance"} §7(${game?.players.size ?? 0} Player${game?.players.size !== 1 ? "s" : ""})`;
 			const lore: string[] = [
 				`§r§7State: ${gameStateFormatted(game?.state ?? GameState.Inactive)}`,
 				"",
