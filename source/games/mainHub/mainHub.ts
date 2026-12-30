@@ -143,7 +143,7 @@ export class MainHub extends Game {
 					},
 					pos: { x: -18.5, y: -1.5, z: 2.5 },
 				},
-				skinIndex: 0,
+				skinIndex: 34,
 				type: GameType.KitPvpHub,
 			},
 		];
@@ -172,6 +172,9 @@ export class MainHub extends Game {
 		const profilesNpc = new Npc(`${this.id}_profiles`, {
 			nameTag: "§l§3Profiles§r\n§7Click to Open!§r",
 		});
+
+		preferencesNpc.skinIndex = 55;
+		profilesNpc.skinIndex = 19;
 
 		preferencesNpc.onInteract = (event: NpcInteractEvent): void => {
 			uiPreferences(event.player);

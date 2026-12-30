@@ -135,6 +135,10 @@ export class KitPvpHub extends Game {
 			event.player.playSound("mob.enderman.portal", { pitch: 0.5, volume: 0.5 });
 		};
 
+		kitSelect.skinIndex = 34;
+		toHub.skinIndex = 24;
+		shop.skinIndex = 33;
+
 		this.#persistentEntities.register(kitSelect, (dim) =>
 			kitSelect.spawn({ x: 0.5, y: -1, z: -4.5 }, dim, {
 				facingLocation: { x: 0.5, y: 0, z: 0.5 },
