@@ -217,7 +217,8 @@ export class Duels extends Game {
 		this.modeVote.removeVote(playerId);
 		this.#waitingRoom.leave(playerId, playerName);
 		this.#spectators.remove(playerId);
-		if (this.#spectators.players.size === 0) {
+		this.#spectatorHubManager.clearPlayerData(playerId);
+		if (this.#spectatorHubManager.players.size === 0) {
 			this.#spectatorHubManager.shutdown();
 		}
 		this.#eliminations.removePlayer(playerId, playerName, true);

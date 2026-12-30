@@ -15,6 +15,10 @@ export class SpectatorHubManager {
 		this.#intervalId = null;
 	}
 
+	public clearPlayerData(playerId: string): boolean {
+		return this.#lookUpDuration.delete(playerId);
+	}
+
 	public tick = (): void => {
 		const sound = "note.cow_bell";
 		for (const p of this.players.getAll()) {
