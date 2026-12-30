@@ -120,9 +120,16 @@ export class KitPvpHub extends Game {
 	#registerNpcs(): void {
 		const kitSelect = new Npc(`${this.id}_kit_select`, {
 			nameTag: "§l§eKit Selection§r\n§7Click to Open!",
+			skinIndex: 34,
 		});
-		const toHub = new Npc(`${this.id}_hub`, { nameTag: "§l§3Hub§r\n§7Click to Return!" });
-		const shop = new Npc(`${this.id}_shop`, { nameTag: "§l§6Kit Shop§r\n§7Click to Open!" });
+		const toHub = new Npc(`${this.id}_hub`, {
+			nameTag: "§l§3Hub§r\n§7Click to Return!",
+			skinIndex: 24,
+		});
+		const shop = new Npc(`${this.id}_shop`, {
+			nameTag: "§l§6Kit Shop§r\n§7Click to Open!",
+			skinIndex: 33,
+		});
 
 		kitSelect.onInteract = (event: NpcInteractEvent): void => {
 			uiKitPvpSelect(event.player);
@@ -134,10 +141,6 @@ export class KitPvpHub extends Game {
 			event.player.sendMessage(`§6Under construction...`);
 			event.player.playSound("mob.enderman.portal", { pitch: 0.5, volume: 0.5 });
 		};
-
-		kitSelect.skinIndex = 34;
-		toHub.skinIndex = 24;
-		shop.skinIndex = 33;
 
 		this.#persistentEntities.register(kitSelect, (dim) =>
 			kitSelect.spawn({ x: 0.5, y: -1, z: -4.5 }, dim, {

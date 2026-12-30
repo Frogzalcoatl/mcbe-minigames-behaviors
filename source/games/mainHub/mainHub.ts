@@ -168,13 +168,12 @@ export class MainHub extends Game {
 
 		const preferencesNpc = new Npc(`${this.id}_preferences`, {
 			nameTag: "§l§ePreferences§r\n§7Click to Open!§r",
+			skinIndex: 55,
 		});
 		const profilesNpc = new Npc(`${this.id}_profiles`, {
 			nameTag: "§l§3Profiles§r\n§7Click to Open!§r",
+			skinIndex: 19,
 		});
-
-		preferencesNpc.skinIndex = 55;
-		profilesNpc.skinIndex = 19;
 
 		preferencesNpc.onInteract = (event: NpcInteractEvent): void => {
 			uiPreferences(event.player);
