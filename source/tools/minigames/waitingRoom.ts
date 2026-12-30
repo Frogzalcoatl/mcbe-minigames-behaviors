@@ -135,6 +135,7 @@ export class WaitingRoom {
 		if (this.#players.size < this.minPlayers) {
 			this.#isDecrementing = false;
 			this.onCountdownCancelled.triggerEvent(this);
+			this.secondsRemaining = this.countdownDurationSeconds;
 			return;
 		}
 		if (this.secondsRemaining <= 0) {
@@ -182,6 +183,7 @@ export class WaitingRoom {
 		}
 		if (this.#players.size === 0) {
 			this.#stopTick();
+			this.#isDecrementing = false;
 			this.secondsRemaining = this.countdownDurationSeconds;
 		}
 		this.#updateFullState();
