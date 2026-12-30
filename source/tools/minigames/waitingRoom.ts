@@ -69,9 +69,9 @@ export class WaitingRoom {
 
 	private readonly _players: PlayerManager;
 
-	private _waitingIntervalId: number | null;
+	private _isDecrementing: boolean;
 
-	private _countdownIntervalId: number | null;
+	private _intervalId: number | null;
 
 	private _state: WaitingRoomState;
 
@@ -88,8 +88,8 @@ export class WaitingRoom {
 		this.onCountdownComplete = new EventSignal();
 		this._players = new PlayerManager();
 		this._players.onDisconnect.subscribe(this.handleDisconnect);
-		this._waitingIntervalId = null;
-		this._countdownIntervalId = null;
+		this._isDecrementing = false;
+		this._intervalId = null;
 		this._state = WaitingRoomState.Open;
 	}
 
@@ -103,8 +103,7 @@ export class WaitingRoom {
 
 	private handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
 		if (this._players.size === 0) {
-			this.stopCountdownTick();
-			this.stopWaitingTick();
+			this.stopTick();
 			this.secondsRemaining = this.countdownDurationSeconds;
 		}
 		this.updateFullState();
@@ -115,30 +114,6 @@ export class WaitingRoom {
 		});
 	};
 
-	private stopWaitingTick(): void {
-		if (this._waitingIntervalId !== null) {
-			system.clearRun(this._waitingIntervalId);
-			this._waitingIntervalId = null;
-		}
-	}
-
-	private startWaitingTick(): void {
-		this.stopWaitingTick();
-		this._waitingIntervalId = system.runInterval(this.waitingTick, 20);
-	}
-
-	private stopCountdownTick(): void {
-		if (this._countdownIntervalId !== null) {
-			system.clearRun(this._countdownIntervalId);
-			this._countdownIntervalId = null;
-		}
-	}
-
-	private startCountdownTick(): void {
-		this.stopCountdownTick();
-		this._countdownIntervalId = system.runInterval(this.countdownTick, 20);
-	}
-
 	private updateFullState(): void {
 		if (this._state === WaitingRoomState.Closed) {
 			return;
@@ -147,29 +122,24 @@ export class WaitingRoom {
 			this._players.size >= this.maxPlayers ? WaitingRoomState.Full : WaitingRoomState.Open;
 	}
 
-	private waitingTick = (): void => {
+	private tick = (): void => {
 		this.updateFullState();
-		if (this._players.size >= this.minPlayers) {
-			this.stopWaitingTick();
-			this.startCountdownTick();
-		} else {
-			this.onWaitingTick.triggerEvent(this);
-		}
-	};
-
-	private countdownTick = (): void => {
-		this.updateFullState();
-		if (this._players.size < this.minPlayers) {
-			this.secondsRemaining = this.countdownDurationSeconds;
-			this.stopCountdownTick();
-			this.onCountdownCancelled.triggerEvent(this);
-			if (this._players.size > 0) {
-				this.startWaitingTick();
+		if (!this._isDecrementing) {
+			if (this._players.size < this.minPlayers) {
+				this.onWaitingTick.triggerEvent(this);
+				return;
+			} else {
+				this._isDecrementing = true;
 			}
+		}
+		if (this._players.size < this.minPlayers) {
+			this._isDecrementing = false;
+			this.onCountdownCancelled.triggerEvent(this);
 			return;
 		}
 		if (this.secondsRemaining <= 0) {
-			this.stopCountdownTick();
+			this.stopTick();
+			this._isDecrementing = false;
 			this._state = WaitingRoomState.Closed;
 			this.onCountdownComplete.triggerEvent(this);
 			this.reset();
@@ -179,6 +149,20 @@ export class WaitingRoom {
 		this.secondsRemaining--;
 	};
 
+	private startTick(): void {
+		if (this._intervalId === null) {
+			this.tick();
+			this._intervalId = system.runInterval(this.tick, 20);
+		}
+	}
+
+	private stopTick(): void {
+		if (this._intervalId !== null) {
+			system.clearRun(this._intervalId);
+			this._intervalId = null;
+		}
+	}
+
 	public join(player: Player): boolean {
 		if (this._state !== WaitingRoomState.Open || this._players.has(player)) {
 			return false;
@@ -186,8 +170,8 @@ export class WaitingRoom {
 		this._players.add(player);
 		this.updateFullState();
 		this.onPlayerJoin.triggerEvent({ player: player, room: this });
-		if (this._waitingIntervalId === null && this._countdownIntervalId === null) {
-			this.startWaitingTick();
+		if (this._intervalId === null) {
+			this.startTick();
 		}
 		return true;
 	}
@@ -197,8 +181,7 @@ export class WaitingRoom {
 			return;
 		}
 		if (this._players.size === 0) {
-			this.stopCountdownTick();
-			this.stopWaitingTick();
+			this.stopTick();
 			this.secondsRemaining = this.countdownDurationSeconds;
 		}
 		this.updateFullState();
@@ -210,10 +193,9 @@ export class WaitingRoom {
 	}
 
 	public shutdown(): void {
-		this.stopCountdownTick();
-		this.stopWaitingTick();
-		this._players.shutdown();
+		this.stopTick();
 		this.secondsRemaining = this.countdownDurationSeconds;
+		this._players.shutdown();
 	}
 
 	public reset(): void {
