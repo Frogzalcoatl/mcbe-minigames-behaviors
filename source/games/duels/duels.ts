@@ -100,7 +100,7 @@ export class Duels extends Game {
 		this.modeVote = new VotingManager("Mode Vote", duelsModeVoteValues);
 		this.modeVote.onVoteSet.subscribe(onVoteSetDefault);
 		this.modeVote.onVoteRemove.subscribe(onVoteRemoveDefault);
-		this.durationSeconds = 20;
+		this.durationSeconds = 300;
 		this.#tasks = new TaskGroup();
 		this.#waitingRoom = new WaitingRoom({
 			countdownDurationSeconds: 15,
@@ -385,19 +385,9 @@ export class Duels extends Game {
 	}
 
 	#onMatchEnd = (event: EliminationSessionEndEvent): void => {
-		this._state = GameState.Inactive;
+		this._state = GameState.Ending;
 		this.#timer.pause();
-		const winMessage = `§e${event.winners[0]?.name}§r§a won the game!`;
-		const players = this.players.getAll();
-		for (const p of players) {
-			p.sendMessage(winMessage);
-			if (!this.#spectators.players.has(p)) {
-				this.#addSpectator(p);
-			}
-		}
-		for (const winner of event.winners) {
-			winner.onScreenDisplay.setTitle("§l§gVICTORY!");
-		}
+		this.#tasks.timeout(this.reset, 200);
 		this.#tasks.timeout(() => {
 			// timeout for any players teleported due to death
 			const sound = "firework.launch";
@@ -405,8 +395,35 @@ export class Duels extends Game {
 				p.playSound(sound);
 			}
 		}, 5);
-		this.sendMessage("§cReturning to hub in 10 seconds...");
-		this.#tasks.timeout(this.reset, 200);
+
+		const players = this.players.getAll();
+
+		for (const p of players) {
+			if (event.winners.findIndex((w) => w.id === p.id) === -1) {
+				p.onScreenDisplay.setTitle("§c§lGAME OVER!");
+			}
+		}
+		for (const winner of event.winners) {
+			winner.onScreenDisplay.setTitle("§l§gVICTORY!");
+		}
+
+		for (const p of players) {
+			if (!this.#spectators.players.has(p)) {
+				this.#addSpectator(p);
+			}
+		}
+
+		let winMessage: string;
+		if (event.winners.length === 0) {
+			winMessage = `§aThe match was a tie!`;
+		} else {
+			winMessage = `§e${event.winners[0]?.name}§r§a won the game!`;
+		}
+		const returnMessage = "§cReturning to hub in 10 seconds...";
+		for (const p of players) {
+			p.sendMessage(winMessage);
+			p.sendMessage(returnMessage);
+		}
 	};
 
 	public static maps: Record<DuelsMap, DuelsMapInfo>;
