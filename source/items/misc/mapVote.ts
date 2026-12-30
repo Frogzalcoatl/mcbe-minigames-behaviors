@@ -4,6 +4,7 @@ import {
 	type ItemUseAfterEvent,
 	type Player,
 	type PlayerSwingStartAfterEvent,
+	world,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
@@ -27,17 +28,23 @@ function form(player: Player): void {
 	info.mapVote(player, currentGame);
 }
 
-minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
+minigames.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	form(event.source);
 });
 
-minigames.items.registerItemSwing(typeId, nameTag, (event: PlayerSwingStartAfterEvent): void => {
-	form(event.player);
-});
+minigames.items.events.registerItemSwing(
+	typeId,
+	nameTag,
+	(event: PlayerSwingStartAfterEvent): void => {
+		form(event.player);
+	},
+);
 
-export function itemMapVote(): ItemStack {
+world.afterEvents.worldLoad.subscribe(() => {
 	const item = new ItemStack(typeId);
 	item.nameTag = nameTag;
 	item.lockMode = ItemLockMode.inventory;
-	return item;
-}
+	minigames.items.cache.add(itemMapVote, item);
+});
+
+export const itemMapVote = "frogzalcoatl:map_vote";

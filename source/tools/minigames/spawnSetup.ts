@@ -1,6 +1,8 @@
 import {
 	EntityComponentTypes,
+	type EntityEquippableComponent,
 	type EntityHealthComponent,
+	type EntityInventoryComponent,
 	GameMode,
 	type Player,
 } from "@minecraft/server";
@@ -12,11 +14,16 @@ import {
 	MAX_EFFECT_DURATION,
 } from "../entities/componentUtils";
 
+export interface SpawnSetupForHubValue {
+	equippable: EntityEquippableComponent | undefined;
+	inventory: EntityInventoryComponent | undefined;
+}
+
 // Sets up player to join hub (weakness, adventure mode, clear items, etc)
-export function spawnSetupForHub(player: Player): void {
+export function spawnSetupForHub(player: Player): SpawnSetupForHubValue {
 	spawnSetupForPvp(player);
-	clearEntityInventory(player);
-	clearEntityEquippable(player);
+	const inventory = clearEntityInventory(player);
+	const equippable = clearEntityEquippable(player);
 	player.addEffect(MinecraftEffectTypes.Weakness, MAX_EFFECT_DURATION, {
 		amplifier: 255,
 		showParticles: false,
@@ -34,6 +41,10 @@ export function spawnSetupForHub(player: Player): void {
 		showParticles: false,
 	});
 	player.setGameMode(GameMode.Adventure);
+	return {
+		equippable: equippable,
+		inventory: inventory,
+	};
 }
 
 export function spawnSetupForPvp(player: Player): void {

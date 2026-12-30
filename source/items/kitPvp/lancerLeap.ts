@@ -6,7 +6,7 @@ import { entityLeap } from "../../tools/entities/leap";
 const typeId: string = MinecraftItemTypes.Feather;
 const nameTag: string = "§rLancer Leap §7(Use)";
 
-minigames.items.registerItemUse(typeId, nameTag, 60, (event: ItemUseAfterEvent): void => {
+minigames.items.events.registerItemUse(typeId, nameTag, 60, (event: ItemUseAfterEvent): void => {
 	entityLeap(event.source, 4, 0.5);
 	event.source.dimension.playSound("mob.horse.land", event.source.location);
 });

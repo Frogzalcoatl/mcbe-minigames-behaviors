@@ -68,11 +68,11 @@ export class MainHub extends Game {
 			EntityComponentTypes.Inventory,
 		);
 		if (inventory !== undefined) {
-			inventory.container.setItem(2, itemPreferences());
-			inventory.container.setItem(4, itemTeleporter());
-			inventory.container.setItem(6, itemProfiles());
+			inventory.container.setItem(2, minigames.items.cache.get(itemPreferences));
+			inventory.container.setItem(4, minigames.items.cache.get(itemTeleporter));
+			inventory.container.setItem(6, minigames.items.cache.get(itemProfiles));
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-				inventory.container.setItem(0, itemSettings());
+				inventory.container.setItem(0, minigames.items.cache.get(itemSettings));
 			}
 		}
 		player.setSpawnPoint({

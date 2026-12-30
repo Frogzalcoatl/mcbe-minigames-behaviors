@@ -9,18 +9,17 @@ import {
 	kitArmorLockMode,
 	kitInventoryLockMode,
 } from "../../../tools/combat/kitManager";
-import {
-	applyEnchant,
-	giveItemToEntity,
-	setDurability,
-} from "../../../tools/entities/componentUtils";
+import { giveItemToEntity } from "../../../tools/entities/componentUtils";
+import { applyEnchant, setDurability } from "../../../tools/items/componentUtils";
 
-function onKill(kitUser: Entity, _dead?: Entity): void {
-	const rabbitBuff: ItemStack = itemRabbitGoldenCarrot();
-	rabbitBuff.lockMode = ItemLockMode.inventory;
-	giveItemToEntity(kitUser, rabbitBuff);
-	if (kitUser instanceof Player) {
-		kitUser.sendMessage("§7+1 Golden Carrot");
+function onKill(killerKit: Kit, killer: Entity, _dead?: Entity): void {
+	const rabbitBuff = killerKit.inventory[2]?.item;
+	if (rabbitBuff === undefined) {
+		return;
+	}
+	giveItemToEntity(killer, rabbitBuff, 1);
+	if (killer instanceof Player) {
+		killer.sendMessage("§7+1 Golden Carrot");
 	}
 }
 

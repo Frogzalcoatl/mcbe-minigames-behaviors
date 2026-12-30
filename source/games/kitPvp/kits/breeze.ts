@@ -8,18 +8,17 @@ import {
 	kitArmorLockMode,
 	kitInventoryLockMode,
 } from "../../../tools/combat/kitManager";
-import {
-	applyEnchant,
-	giveItemToEntity,
-	setDurability,
-} from "../../../tools/entities/componentUtils";
+import { giveItemToEntity } from "../../../tools/entities/componentUtils";
+import { applyEnchant, setDurability } from "../../../tools/items/componentUtils";
 
-function onKill(kitUser: Entity, _dead?: Entity): void {
-	const windCharges = new ItemStack(MinecraftItemTypes.WindCharge, 1);
-	windCharges.lockMode = ItemLockMode.inventory;
-	giveItemToEntity(kitUser, windCharges);
-	if (kitUser instanceof Player) {
-		kitUser.sendMessage("§7+1 Wind Charge");
+function onKill(killerKit: Kit, killer: Entity, _dead?: Entity): void {
+	const windCharge = killerKit.inventory[1]?.item;
+	if (windCharge === undefined) {
+		return;
+	}
+	giveItemToEntity(killer, windCharge, 1);
+	if (killer instanceof Player) {
+		killer.sendMessage("§7+1 Wind Charge");
 	}
 }
 

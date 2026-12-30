@@ -66,11 +66,11 @@ export class KitPvpHub extends Game {
 		});
 		const inventory = player.getComponent(EntityComponentTypes.Inventory);
 		if (inventory !== undefined) {
-			inventory.container.setItem(2, itemPreferences());
-			inventory.container.setItem(4, itemTeleporter());
-			inventory.container.setItem(6, itemKitPvpSelect());
+			inventory.container.setItem(2, minigames.items.cache.get(itemPreferences));
+			inventory.container.setItem(4, minigames.items.cache.get(itemTeleporter));
+			inventory.container.setItem(6, minigames.items.cache.get(itemKitPvpSelect));
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-				inventory.container.setItem(0, itemSettings());
+				inventory.container.setItem(0, minigames.items.cache.get(itemSettings));
 			}
 		}
 		player.setSpawnPoint({

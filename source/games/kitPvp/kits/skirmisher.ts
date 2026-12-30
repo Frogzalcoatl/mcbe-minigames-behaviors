@@ -7,18 +7,17 @@ import {
 	kitArmorLockMode,
 	kitInventoryLockMode,
 } from "../../../tools/combat/kitManager";
-import {
-	applyEnchant,
-	giveItemToEntity,
-	setDurability,
-} from "../../../tools/entities/componentUtils";
+import { giveItemToEntity } from "../../../tools/entities/componentUtils";
+import { applyEnchant, setDurability } from "../../../tools/items/componentUtils";
 
-function onKill(kitUser: Entity, _dead?: Entity): void {
-	const arrows = new ItemStack(MinecraftItemTypes.Arrow, 4);
-	arrows.lockMode = ItemLockMode.inventory;
-	giveItemToEntity(kitUser, arrows);
-	if (kitUser instanceof Player) {
-		kitUser.sendMessage("§7+4 Arrow");
+function onKill(killerKit: Kit, killer: Entity, _dead?: Entity): void {
+	const arrows = killerKit.inventory[6]?.item;
+	if (arrows === undefined) {
+		return;
+	}
+	giveItemToEntity(killer, arrows, 4);
+	if (killer instanceof Player) {
+		killer.sendMessage("§7+4 Arrow");
 	}
 }
 

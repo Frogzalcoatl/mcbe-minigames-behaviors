@@ -14,24 +14,28 @@ import {
 	kitArmorLockMode,
 	kitInventoryLockMode,
 } from "../../../tools/combat/kitManager";
-import { applyEnchant, giveItem, setDurability } from "../../../tools/entities/componentUtils";
+import { applyEnchant, giveItem, setDurability } from "../../../tools/items/componentUtils";
 
-function onKill(kitUser: Entity, _dead?: Entity): void {
-	const inventory: EntityInventoryComponent | undefined = kitUser.getComponent(
+function onKill(killerKit: Kit, killer: Entity, _dead?: Entity): void {
+	const inventory: EntityInventoryComponent | undefined = killer.getComponent(
 		EntityComponentTypes.Inventory,
 	);
 	if (inventory === undefined) {
 		return;
 	}
-	const snowballs = new ItemStack(MinecraftItemTypes.Snowball, 2);
-	snowballs.lockMode = ItemLockMode.inventory;
-	const iceBomb = new ItemStack("minecraft:ice_bomb");
-	iceBomb.lockMode = ItemLockMode.inventory;
-	giveItem(inventory.container, snowballs);
-	giveItem(inventory.container, iceBomb);
-	if (kitUser instanceof Player) {
-		kitUser.sendMessage("§7+2 Snowball");
-		kitUser.sendMessage("§7+1 Ice Bomb");
+	const snowballs = killerKit.inventory[1]?.item;
+	if (snowballs !== undefined) {
+		giveItem(inventory.container, snowballs, 2);
+		if (killer instanceof Player) {
+			killer.sendMessage("§7+2 Snowball");
+		}
+	}
+	const iceBomb = killerKit.inventory[2]?.item;
+	if (iceBomb !== undefined) {
+		giveItem(inventory.container, iceBomb, 1);
+		if (killer instanceof Player) {
+			killer.sendMessage("§7+1 Ice Bomb");
+		}
 	}
 }
 

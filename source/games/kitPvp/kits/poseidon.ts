@@ -16,24 +16,28 @@ import {
 	kitArmorLockMode,
 	kitInventoryLockMode,
 } from "../../../tools/combat/kitManager";
-import { applyEnchant, giveItem, setDurability } from "../../../tools/entities/componentUtils";
+import { applyEnchant, giveItem, setDurability } from "../../../tools/items/componentUtils";
 
-function onKill(kitUser: Entity, _dead?: Entity): void {
-	const inventory: EntityInventoryComponent | undefined = kitUser.getComponent(
+function onKill(killerKit: Kit, killer: Entity, _dead?: Entity): void {
+	const inventory: EntityInventoryComponent | undefined = killer.getComponent(
 		EntityComponentTypes.Inventory,
 	);
 	if (inventory === undefined) {
 		return;
 	}
-	const buff = itemPoseidonBuff();
-	buff.lockMode = ItemLockMode.inventory;
-	const lightning: ItemStack = itemLightning();
-	lightning.lockMode = ItemLockMode.inventory;
-	giveItem(inventory.container, buff);
-	giveItem(inventory.container, lightning);
-	if (kitUser instanceof Player) {
-		kitUser.sendMessage("§7+1 Poseidon Buff");
-		kitUser.sendMessage("§7+1 Lightning");
+	const buff = killerKit.inventory[1]?.item;
+	if (buff !== undefined) {
+		giveItem(inventory.container, buff, 1);
+		if (killer instanceof Player) {
+			killer.sendMessage("§7+1 Poseidon Buff");
+		}
+	}
+	const lightning = killerKit.inventory[2]?.item;
+	if (lightning !== undefined) {
+		giveItem(inventory.container, lightning, 1);
+		if (killer instanceof Player) {
+			killer.sendMessage("§7+1 Lightning");
+		}
 	}
 }
 

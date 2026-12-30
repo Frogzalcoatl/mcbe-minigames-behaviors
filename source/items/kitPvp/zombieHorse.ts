@@ -15,7 +15,7 @@ const nameTag: string = "§r§dZombie Horse §7(Use)";
 const horseRideDurationTicks: number = 20 * 8;
 
 // 15 second cooldown
-minigames.items.registerItemUse(typeId, nameTag, 300, (event: ItemUseAfterEvent): void => {
+minigames.items.events.registerItemUse(typeId, nameTag, 300, (event: ItemUseAfterEvent): void => {
 	const entity: Entity | undefined = minigames.temporaryMounts.spawn(
 		MinecraftEntityTypes.ZombieHorse,
 		event.source,

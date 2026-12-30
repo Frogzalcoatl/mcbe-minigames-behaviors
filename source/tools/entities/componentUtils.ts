@@ -1,11 +1,6 @@
 /** biome-ignore-all lint/style/useExportsLast: Helper functions in between exports. */
 
 import {
-	type Container,
-	type Dimension,
-	type Enchantment,
-	type EnchantmentType,
-	EnchantmentTypes,
 	type Entity,
 	EntityComponentTypes,
 	type EntityEquippableComponent,
@@ -14,48 +9,20 @@ import {
 	type EntityRideableComponent,
 	type EntityRidingComponent,
 	EquipmentSlot,
-	ItemComponentTypes,
-	type ItemDurabilityComponent,
-	type ItemEnchantableComponent,
 	type ItemStack,
-	type Vector3,
 } from "@minecraft/server";
+import { giveItem, type SpawnOverflowInfo } from "../items/componentUtils";
 
 export const MAX_EFFECT_DURATION: number = 2e7;
 
-export function removeItem(container: Container, item: ItemStack, amount: number): void {
-	if (amount <= 0) {
-		return;
-	}
-	const itemIndex = container.find(item);
-	if (itemIndex === undefined) {
-		return;
-	}
-	const inventoryItem = container.getItem(itemIndex);
-	if (inventoryItem === undefined) {
-		return;
-	}
-	if (inventoryItem.amount < amount) {
-		container.setItem(itemIndex);
-		removeItem(container, item, amount - inventoryItem.amount);
-	} else if (inventoryItem.amount === amount) {
-		container.setItem(itemIndex);
-	} else {
-		inventoryItem.amount -= amount;
-		container.setItem(itemIndex, inventoryItem);
-	}
-}
-
-export function decrementMainhandItem(entity: Entity): void {
-	const equippable: EntityEquippableComponent | undefined = entity.getComponent(
-		EntityComponentTypes.Equippable,
-	);
+export function decrementMainhandItem(entity: Entity): EntityEquippableComponent | undefined {
+	const equippable = entity.getComponent(EntityComponentTypes.Equippable);
 	if (equippable === undefined) {
-		return;
+		return undefined;
 	}
-	const mainhandItem: ItemStack | undefined = equippable.getEquipment(EquipmentSlot.Mainhand);
+	const mainhandItem = equippable.getEquipment(EquipmentSlot.Mainhand);
 	if (mainhandItem === undefined) {
-		return;
+		return undefined;
 	}
 	if (mainhandItem.amount === 1) {
 		equippable.setEquipment(EquipmentSlot.Mainhand);
@@ -63,40 +30,7 @@ export function decrementMainhandItem(entity: Entity): void {
 		mainhandItem.amount--;
 		equippable.setEquipment(EquipmentSlot.Mainhand, mainhandItem);
 	}
-}
-
-export interface SpawnOverflowInfo {
-	dimension: Dimension;
-	location: Vector3;
-}
-
-// spawnOverflowItems: When true, spawns item as entity if container is full
-export function giveItem(
-	container: Container,
-	item: ItemStack,
-	amount: number = item.amount,
-	spawnOverflow?: SpawnOverflowInfo,
-): void {
-	const savedAmount: number = item.amount;
-	while (amount > 0) {
-		item.amount = Math.min(item.maxAmount, amount);
-		const overflow: ItemStack | undefined = container.addItem(item);
-		if (overflow === undefined) {
-			amount -= item.amount;
-			continue;
-		}
-		amount -= item.amount - overflow.amount;
-		if (spawnOverflow === undefined) {
-			break;
-		}
-		if (spawnOverflow.dimension.isChunkLoaded(spawnOverflow.location)) {
-			spawnOverflow.dimension.spawnItem(overflow, spawnOverflow.location);
-			amount -= overflow.amount;
-		} else {
-			break;
-		}
-	}
-	item.amount = savedAmount;
+	return equippable;
 }
 
 export function giveItemToEntity(
@@ -104,10 +38,8 @@ export function giveItemToEntity(
 	item: ItemStack,
 	amount: number = item.amount,
 	spawnOverflow = true,
-): void {
-	const inventory: EntityInventoryComponent | undefined = entity.getComponent(
-		EntityComponentTypes.Inventory,
-	);
+): EntityInventoryComponent | undefined {
+	const inventory = entity.getComponent(EntityComponentTypes.Inventory);
 	let spawnOverflowInfo: SpawnOverflowInfo | undefined;
 	if (spawnOverflow) {
 		spawnOverflowInfo = {
@@ -118,12 +50,11 @@ export function giveItemToEntity(
 	if (inventory !== undefined) {
 		giveItem(inventory.container, item, amount, spawnOverflowInfo);
 	}
+	return inventory;
 }
 
-export function clearEntityEquippable(entity: Entity): void {
-	const equippable: EntityEquippableComponent | undefined = entity.getComponent(
-		EntityComponentTypes.Equippable,
-	);
+export function clearEntityEquippable(entity: Entity): EntityEquippableComponent | undefined {
+	const equippable = entity.getComponent(EntityComponentTypes.Equippable);
 	if (equippable !== undefined) {
 		equippable.setEquipment(EquipmentSlot.Head, undefined);
 		equippable.setEquipment(EquipmentSlot.Chest, undefined);
@@ -131,56 +62,15 @@ export function clearEntityEquippable(entity: Entity): void {
 		equippable.setEquipment(EquipmentSlot.Feet, undefined);
 		equippable.setEquipment(EquipmentSlot.Offhand, undefined);
 	}
+	return equippable;
 }
 
-export function clearEntityInventory(entity: Entity): void {
-	const inventory: EntityInventoryComponent | undefined = entity.getComponent(
-		EntityComponentTypes.Inventory,
-	);
+export function clearEntityInventory(entity: Entity): EntityInventoryComponent | undefined {
+	const inventory = entity.getComponent(EntityComponentTypes.Inventory);
 	if (inventory !== undefined) {
 		inventory.container.clearAll();
 	}
-}
-
-export function applyEnchant(item: ItemStack, id: string, level = 1): void {
-	const enchantable: ItemEnchantableComponent | undefined = item.getComponent(
-		ItemComponentTypes.Enchantable,
-	);
-	if (enchantable === undefined) {
-		return;
-	}
-	const enchantType: EnchantmentType | undefined = EnchantmentTypes.get(id);
-	if (enchantType === undefined) {
-		return;
-	}
-	const enchantment: Enchantment = {
-		level: level,
-		type: enchantType,
-	};
-	enchantable.addEnchantment(enchantment);
-}
-
-export function setDurability(item: ItemStack, value: number | "unbreakable" | "max"): void {
-	const durabilityComponent: ItemDurabilityComponent | undefined = item.getComponent(
-		ItemComponentTypes.Durability,
-	);
-	if (durabilityComponent === undefined) {
-		return;
-	}
-	if (value === "unbreakable") {
-		durabilityComponent.unbreakable = true;
-		return;
-	}
-	durabilityComponent.unbreakable = false;
-	if (value === "max" || value > durabilityComponent.maxDurability) {
-		durabilityComponent.damage = 0;
-		return;
-	}
-	if (value < 0) {
-		return;
-	}
-	durabilityComponent.unbreakable = false;
-	durabilityComponent.damage = durabilityComponent.maxDurability - value;
+	return inventory;
 }
 
 export function clearEntityEffects(entity: Entity): void {
@@ -189,12 +79,10 @@ export function clearEntityEffects(entity: Entity): void {
 	}
 }
 
-export function changeEntityHealth(entity: Entity, by: number): void {
-	const health: EntityHealthComponent | undefined = entity.getComponent(
-		EntityComponentTypes.Health,
-	);
+export function changeEntityHealth(entity: Entity, by: number): EntityHealthComponent | undefined {
+	const health = entity.getComponent(EntityComponentTypes.Health);
 	if (health === undefined) {
-		return;
+		return undefined;
 	}
 	const newValue = health.currentValue + by;
 	if (newValue > health.effectiveMax) {
@@ -204,19 +92,22 @@ export function changeEntityHealth(entity: Entity, by: number): void {
 	} else {
 		health.setCurrentValue(newValue);
 	}
+	return health;
 }
 
-export function ejectFromMount(entity: Entity): void {
+export function ejectFromMount(entity: Entity): boolean {
 	const riding: EntityRidingComponent | undefined = entity.getComponent(
 		EntityComponentTypes.Riding,
 	);
 	if (riding === undefined || !riding.entityRidingOn.isValid) {
-		return;
+		return false;
 	}
 	const rideable: EntityRideableComponent | undefined = riding.entityRidingOn.getComponent(
 		EntityComponentTypes.Rideable,
 	);
-	if (rideable !== undefined) {
-		rideable.ejectRider(entity);
+	if (rideable === undefined) {
+		return false;
 	}
+	rideable.ejectRider(entity);
+	return true;
 }

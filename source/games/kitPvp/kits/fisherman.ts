@@ -8,18 +8,17 @@ import {
 	kitArmorLockMode,
 	kitInventoryLockMode,
 } from "../../../tools/combat/kitManager";
-import {
-	applyEnchant,
-	giveItemToEntity,
-	setDurability,
-} from "../../../tools/entities/componentUtils";
+import { giveItemToEntity } from "../../../tools/entities/componentUtils";
+import { applyEnchant, setDurability } from "../../../tools/items/componentUtils";
 
-function onKill(kitUser: Entity, _dead?: Entity): void {
-	const pufferFish: ItemStack = itemPufferfishProjectile();
-	pufferFish.lockMode = ItemLockMode.inventory;
-	giveItemToEntity(kitUser, pufferFish);
-	if (kitUser instanceof Player) {
-		kitUser.sendMessage("§7+1 Pufferfish");
+function onKill(killerKit: Kit, killer: Entity, _dead?: Entity): void {
+	const pufferFish = killerKit.inventory[2]?.item;
+	if (pufferFish === undefined) {
+		return;
+	}
+	giveItemToEntity(killer, pufferFish, 1);
+	if (killer instanceof Player) {
+		killer.sendMessage("§7+1 Pufferfish");
 	}
 }
 

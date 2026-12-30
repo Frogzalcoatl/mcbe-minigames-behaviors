@@ -1,6 +1,5 @@
 import {
 	type Dimension,
-	EntityComponentTypes,
 	type Player,
 	PlayerPermissionLevel,
 	type PlayerSpawnAfterEvent,
@@ -163,14 +162,13 @@ export class Duels extends Game {
 			return GameJoinResult.Spectate;
 		}
 
-		spawnSetupForHub(player);
-		const inventory = player.getComponent(EntityComponentTypes.Inventory);
-		if (inventory !== undefined) {
-			inventory.container.setItem(8, itemLeaveGame());
-			inventory.container.setItem(3, itemModeVote());
-			inventory.container.setItem(5, itemMapVote());
+		const components = spawnSetupForHub(player);
+		if (components.inventory !== undefined) {
+			components.inventory.container.setItem(8, minigames.items.cache.get(itemLeaveGame));
+			components.inventory.container.setItem(3, minigames.items.cache.get(itemModeVote));
+			components.inventory.container.setItem(5, minigames.items.cache.get(itemMapVote));
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-				inventory.container.setItem(0, itemSettings());
+				components.inventory.container.setItem(0, minigames.items.cache.get(itemSettings));
 			}
 		}
 

@@ -8,7 +8,7 @@ const typeId: string = MinecraftItemTypes.FireCharge;
 const nameTag: string = "§rBlaze Fireball";
 const blazeFireballSpeed: number = 4;
 
-minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
+minigames.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	if (event.source.getGameMode() !== GameMode.Creative) {
 		decrementMainhandItem(event.source);
 	}

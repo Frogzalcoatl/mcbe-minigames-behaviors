@@ -5,9 +5,10 @@ import { JavaGoldenApple } from "./tools/combat/javaGoldenApple";
 import { KitManager } from "./tools/combat/kitManager";
 import { registerSimulatedPlayerCommands } from "./tools/dev/simulatedPlayers/commands";
 import { SimulatedPlayerManager } from "./tools/dev/simulatedPlayers/manager";
-import { ItemEventManager } from "./tools/entities/itemEventManager";
 import { ProjectileTracker } from "./tools/entities/projectileTracker";
 import { TemporaryMountManager } from "./tools/entities/temporaryMountManager";
+import { ItemEventManager } from "./tools/items/itemEventManager";
+import { ItemStackCache } from "./tools/items/itemStackCache";
 import { EliminationManagerAutoRespawn } from "./tools/minigames/teams/autoRespawn";
 import { ChatCooldownManager } from "./tools/ui/chatCooldown";
 import { CustomDimensionManager } from "./tools/world/customDimensionManager";
@@ -30,7 +31,7 @@ export class Minigames {
 
 	public readonly dimensions: CustomDimensionManager;
 
-	public readonly items: ItemEventManager;
+	public readonly items: { readonly events: ItemEventManager; readonly cache: ItemStackCache };
 
 	public readonly chat: ChatCooldownManager;
 
@@ -62,7 +63,10 @@ export class Minigames {
 
 		this.dimensions = new CustomDimensionManager(config.namespace);
 
-		this.items = new ItemEventManager();
+		this.items = {
+			cache: new ItemStackCache(),
+			events: new ItemEventManager(),
+		};
 
 		this.chat = new ChatCooldownManager(config.chatCooldownTicks);
 
@@ -89,7 +93,7 @@ export class Minigames {
 
 	public init(): void {
 		this.dimensions.init();
-		this.items.init();
+		this.items.events.init();
 		this.chat.init();
 		this.javaGoldenApple.init();
 		this.deathLocations.init();
@@ -101,8 +105,7 @@ export class Minigames {
 	}
 
 	public shutdown(): void {
-		// No shutdown method on this.dimensions
-		this.items.shutdown();
+		this.items.events.shutdown();
 		this.chat.shutdown();
 		this.javaGoldenApple.shutdown();
 		this.deathLocations.shutdown();

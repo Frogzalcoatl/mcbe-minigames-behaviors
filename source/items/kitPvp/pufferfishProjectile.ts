@@ -58,7 +58,7 @@ world.afterEvents.entityLoad.subscribe((event) => {
 	}
 });
 
-minigames.items.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
+minigames.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	if (event.source.getGameMode() !== GameMode.Creative) {
 		decrementMainhandItem(event.source);
 	}

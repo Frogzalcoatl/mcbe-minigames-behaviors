@@ -45,6 +45,7 @@ const playerHeads: ItemStack[] = [];
 const playerIds: string[] = [];
 const containerSize = 54;
 const title = "All Profiles";
+let updateFlagged = false;
 
 function updatePlayerHeads(): void {
 	playerHeads.length = 0;
@@ -96,9 +97,19 @@ function updateAllViewers(): void {
 	}
 }
 
+function flagUpdate(): void {
+	if (!updateFlagged) {
+		system.run(() => {
+			updatePlayerHeads();
+			updateAllViewers();
+			updateFlagged = false;
+		});
+		updateFlagged = true;
+	}
+}
+
 world.afterEvents.playerLeave.subscribe((_event: PlayerLeaveAfterEvent) => {
-	updatePlayerHeads();
-	updateAllViewers();
+	flagUpdate();
 });
 
 /*
@@ -112,8 +123,7 @@ world.afterEvents.playerJoin.subscribe((_event: PlayerJoinAfterEvent) => {
 
 world.afterEvents.playerSpawn.subscribe((event: PlayerSpawnAfterEvent) => {
 	if (event.initialSpawn) {
-		updatePlayerHeads();
-		updateAllViewers();
+		flagUpdate();
 	}
 });
 

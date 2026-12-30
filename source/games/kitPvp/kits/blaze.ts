@@ -9,19 +9,17 @@ import {
 	kitArmorLockMode,
 	kitInventoryLockMode,
 } from "../../../tools/combat/kitManager";
-import {
-	applyEnchant,
-	giveItemToEntity,
-	setDurability,
-} from "../../../tools/entities/componentUtils";
+import { giveItemToEntity } from "../../../tools/entities/componentUtils";
+import { applyEnchant, setDurability } from "../../../tools/items/componentUtils";
 
-function onKill(kitUser: Entity, _dead?: Entity): void {
-	const fireballs: ItemStack = itemBlazeFireball();
-	fireballs.lockMode = ItemLockMode.inventory;
-	fireballs.amount = 4;
-	giveItemToEntity(kitUser, fireballs);
-	if (kitUser instanceof Player) {
-		kitUser.sendMessage("§7+4 Fireball");
+function onKill(killerKit: Kit, killer: Entity, _dead?: Entity): void {
+	const fireballs = killerKit.inventory[1]?.item;
+	if (fireballs === undefined) {
+		return;
+	}
+	giveItemToEntity(killer, fireballs, 4);
+	if (killer instanceof Player) {
+		killer.sendMessage("§7+4 Fireball");
 	}
 }
 
@@ -42,7 +40,7 @@ export function getKitBlaze(): Kit {
 	const goldenSword = new ItemStack(MinecraftItemTypes.GoldenSword);
 	setDurability(goldenSword, "unbreakable");
 	applyEnchant(goldenSword, MinecraftEnchantmentTypes.Sharpness, 3);
-	const fireballs: ItemStack = itemBlazeFireball();
+	const fireballs = itemBlazeFireball();
 	fireballs.amount = 8;
 	const fireStick = itemFireStick();
 	kit.inventory = [

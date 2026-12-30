@@ -11,7 +11,7 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftEntityTypes } from "@minecraft/vanilla-data";
-import { applyEnchant, setDurability } from "../entities/componentUtils";
+import { applyEnchant, setDurability } from "../items/componentUtils";
 
 export type KitInventory = { item: ItemStack; slot: number }[];
 
@@ -25,8 +25,8 @@ export interface Kit {
 	leggings?: ItemStack;
 	name: string;
 	offhand?: ItemStack;
-	onDeath?: (kitUser: Entity, killer?: Entity) => void;
-	onKill?: (kitUser: Entity, dead?: Entity) => void;
+	onDeath?: (deadKit: Kit, dead: Entity, killer?: Entity) => void;
+	onKill?: (killerKit: Kit, killer: Entity, dead?: Entity) => void;
 }
 
 export class KitManager {
@@ -82,13 +82,13 @@ export class KitManager {
 		if (deadEntity?.isValid) {
 			const kit: Kit | undefined = this.#entityKits.get(deadEntity.id);
 			if (kit?.onDeath) {
-				kit.onDeath(deadEntity, killer ?? undefined);
+				kit.onDeath(kit, deadEntity, killer ?? undefined);
 			}
 		}
 		if (killer?.isValid) {
 			const kit: Kit | undefined = this.#entityKits.get(killer.id);
 			if (kit?.onKill) {
-				kit.onKill(killer, deadEntity ?? undefined);
+				kit.onKill(kit, killer, deadEntity ?? undefined);
 			}
 		}
 	}
