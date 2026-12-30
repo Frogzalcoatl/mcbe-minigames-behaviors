@@ -33,7 +33,6 @@ export class StructureSchemaManager {
 		for (const s of schemas) {
 			// unknown type is unavoidable when importing from json it seems
 			// makes most sense to simply use type assertion here instead of with every import
-			// biome-ignore plugin: explain here
 			this.#data.set(s[0], s[1] as StructureSchema);
 			this.#ids.add(s[0]);
 		}
