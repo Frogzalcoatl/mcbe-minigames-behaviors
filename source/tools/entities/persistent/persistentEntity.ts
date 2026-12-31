@@ -8,6 +8,7 @@ import {
 	type Vector3,
 	world,
 } from "@minecraft/server";
+import { isEntityValid } from "../../core/entityState";
 import { EventSignal } from "../../core/eventSignal";
 import { teleportLocation } from "../../world/locations";
 
@@ -163,6 +164,9 @@ export class PersistentEntity {
 	}
 
 	static #entityDie = (event: EntityDieAfterEvent): void => {
+		if (!isEntityValid(event.deadEntity)) {
+			return;
+		}
 		const uniqueId = event.deadEntity.getDynamicProperty(
 			PersistentEntity.#entityUniqueIdProperty,
 		);
