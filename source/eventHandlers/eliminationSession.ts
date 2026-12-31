@@ -21,7 +21,7 @@ function getPositionList(
 	return list.slice(0, list.length - 2);
 }
 
-export function sessionManagerPlacementMessage(event: EliminationSessionEndEvent): string {
+export function eliminationSessionPlacementMessage(event: EliminationSessionEndEvent): string {
 	let message = "§a==============================";
 	let firstPlace = "";
 	let secondPlace = "";
