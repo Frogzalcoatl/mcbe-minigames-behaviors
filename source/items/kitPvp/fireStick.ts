@@ -12,6 +12,9 @@ const typeId: string = MinecraftItemTypes.BlazeRod;
 const nameTag: string = "§r§eFire Stick";
 
 world.afterEvents.entityHitEntity.subscribe((event: EntityHitEntityAfterEvent) => {
+	if (!(event.damagingEntity.isValid && event.hitEntity.isValid)) {
+		return;
+	}
 	const equippable: EntityEquippableComponent | undefined = event.damagingEntity.getComponent(
 		EntityComponentTypes.Equippable,
 	);
@@ -22,11 +25,7 @@ world.afterEvents.entityHitEntity.subscribe((event: EntityHitEntityAfterEvent) =
 	if (mainhandItem === undefined) {
 		return;
 	}
-	if (
-		mainhandItem.typeId === typeId &&
-		mainhandItem.nameTag === nameTag &&
-		event.hitEntity.isValid
-	) {
+	if (mainhandItem.typeId === typeId && mainhandItem.nameTag === nameTag) {
 		event.hitEntity.setOnFire(10, false);
 	}
 });
