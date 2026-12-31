@@ -58,7 +58,7 @@ function updatePlayerHeads(): void {
 		}
 		const item = new ItemStack(MinecraftItemTypes.PlayerHead);
 		item.lockMode = ItemLockMode.inventory;
-		item.nameTag = `§r§3${player.name}`;
+		item.nameTag = `§r§3${player.name.slice(0, 255)}`;
 		item.setLore(["", "§r§7Click to view Profile!"]);
 		playerHeads.push(item);
 		playerIds.push(player.id);

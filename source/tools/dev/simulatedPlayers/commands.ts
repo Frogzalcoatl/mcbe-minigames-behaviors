@@ -70,7 +70,7 @@ export function registerSimulatedPlayerCommands(
 						y: pos.y,
 						z: pos.z,
 					};
-					manager.spawn(location, amount, name, gameMode);
+					manager.spawn(location, amount, name.slice(0, 255), gameMode);
 				});
 				return {
 					message: `Spawning ${amount} simulated player${amount !== 1 ? "s" : ""}`,
