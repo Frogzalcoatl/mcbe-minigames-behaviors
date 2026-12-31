@@ -38,7 +38,9 @@ export function eliminationSessionPlacementMessage(event: EliminationSessionEndE
 	thirdPlace = getPositionList(event, 3);
 	message += `\n§l§e1st§r§7 - §r${firstPlace}\n`;
 	message += `\n§l§g2nd§r§7 - §r${secondPlace}\n`;
-	message += `\n§l§63rd§r§7 - §r${thirdPlace}\n`;
+	if (thirdPlace.length > 0) {
+		message += `\n§l§63rd§r§7 - §r${thirdPlace}\n`;
+	}
 	message += "§a==============================";
 	return message;
 }
