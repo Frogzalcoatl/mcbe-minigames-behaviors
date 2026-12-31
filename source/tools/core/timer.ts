@@ -36,7 +36,9 @@ export class Timer {
 		let currentAction = this.#actions.top();
 		while (currentAction !== undefined && currentAction.timestampTicks <= this.#timestampTicks) {
 			this.#actions.extract();
-			currentAction.callback(this);
+			if (currentAction.timestampTicks === this.#timestampTicks) {
+				currentAction.callback(this);
+			}
 			currentAction = this.#actions.top();
 		}
 	};
