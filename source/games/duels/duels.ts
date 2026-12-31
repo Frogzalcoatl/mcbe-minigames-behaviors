@@ -338,7 +338,7 @@ export class Duels extends Game {
 			teleportLocation(player, spawnPoint, dimension);
 		}
 
-		if (this.#eliminations.players.size <= this.#waitingRoom.minPlayers) {
+		if (this.#eliminations.players.size < this.#waitingRoom.minPlayers) {
 			this.sendMessage("§cUnable to start game: Not enough players");
 			this.reset();
 			return;

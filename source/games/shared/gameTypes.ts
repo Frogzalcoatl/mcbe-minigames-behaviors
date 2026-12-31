@@ -13,6 +13,7 @@ export const GameType = {
 	KitPvpHub: "kit",
 	KitPvpArena: "kit-arena",
 	Duels: "duels",
+	SkyWars: "sky",
 } as const;
 export type GameType = (typeof GameType)[keyof typeof GameType];
 

@@ -46,9 +46,10 @@ async function form(player: Player): Promise<void> {
 const containerUi = new ContainerUi();
 
 const gameTypeSlots = new Map<number, GameType>([
-	[11, GameType.MainHub],
-	[13, GameType.KitPvpHub],
-	[15, GameType.Duels],
+	[10, GameType.MainHub],
+	[12, GameType.KitPvpHub],
+	[14, GameType.Duels],
+	[16, GameType.SkyWars],
 ]);
 
 containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {

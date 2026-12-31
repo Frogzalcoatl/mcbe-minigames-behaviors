@@ -121,33 +121,25 @@ export class MainHub extends Game {
 	}
 
 	#registerNpcs(): void {
-		const gameNpcData: { type: GameType; location: TeleportLocation; skinIndex: number }[] = [
+		const gameNpcData: { type: GameType; location: Vector3; skinIndex: number }[] = [
 			{
-				location: {
-					facing: {
-						x: -17,
-						y: -1.5,
-						z: 0.5,
-					},
-					pos: { x: -18.5, y: -1.5, z: 0.5 },
-				},
+				location: { x: -18.5, y: -1.5, z: -1.5 },
+				skinIndex: 15,
+				type: GameType.SkyWars,
+			},
+			{
+				location: { x: -18.5, y: -1.5, z: 0.5 },
 				skinIndex: 38,
 				type: GameType.Duels,
 			},
 			{
-				location: {
-					facing: {
-						x: -17,
-						y: -1.5,
-						z: 2.5,
-					},
-					pos: { x: -18.5, y: -1.5, z: 2.5 },
-				},
+				location: { x: -18.5, y: -1.5, z: 2.5 },
 				skinIndex: 34,
 				type: GameType.KitPvpHub,
 			},
 		];
 
+		const gameNpcFacing = { x: 0.5, y: 0, z: 0.5 };
 		for (const value of gameNpcData) {
 			const npc = new Npc(`${this.id}_${value.type}_npc`, { skinIndex: value.skinIndex });
 			npc.onInteract = (event: NpcInteractEvent): void => {
@@ -155,7 +147,7 @@ export class MainHub extends Game {
 			};
 			this.#persistentEntities.register(
 				npc,
-				(dim) => npc.spawn(value.location.pos, dim, { facingLocation: value.location.facing }),
+				(dim) => npc.spawn(value.location, dim, { facingLocation: gameNpcFacing }),
 				(funcNpc: Npc) => {
 					const info = getGameTypeInfo(value.type);
 					const playerCount = info?.getPlayerCount() ?? 0;
