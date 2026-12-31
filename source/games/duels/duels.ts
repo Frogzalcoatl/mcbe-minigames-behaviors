@@ -21,7 +21,6 @@ import { deathLocationTeleport } from "../../tools/combat/deathLocationTracker";
 import { deathMessageFromEvent } from "../../tools/combat/deathMessages";
 import type { KillTrackerDeathEvent } from "../../tools/combat/killTracker";
 import type { Kit } from "../../tools/combat/kitManager";
-import type { ReadonlyPlayerManager } from "../../tools/core/playerManager";
 import { TaskGroup } from "../../tools/core/taskGroup";
 import { Timer } from "../../tools/core/timer";
 import {
@@ -109,7 +108,7 @@ export class Duels extends Game {
 		});
 		defaultWaitingRoomSubscribe(this.#waitingRoom);
 		this.#waitingRoom.onCountdownComplete.subscribe(this.#onCountdownComplete);
-		this.#timer = new Timer(20);
+		this.#timer = new Timer();
 		this.#timer.onTick.subscribe(this.#timerTick);
 		this.#spectators = new SpectatorManager(
 			this.dimensionId,
@@ -124,20 +123,20 @@ export class Duels extends Game {
 		this.#playerRepawnInitialized = false;
 	}
 
-	public get spectators(): ReadonlyPlayerManager {
-		return this.#spectators.players;
-	}
-
-	public get maxPlayers(): number {
-		return this.#waitingRoom.maxPlayers;
-	}
-
 	#addSpectator(player: Player): void {
 		clearEntityInventory(player);
 		clearEntityEquippable(player);
 		clearEntityEffects(player);
 		this.#spectators.add(player);
 		this.#spectatorHubManager.init();
+	}
+
+	#updateStateBasedOnWaitingRoom(): void {
+		if (this.#waitingRoom.state === WaitingRoomState.Closed) {
+			return;
+		}
+		this._state =
+			this.#waitingRoom.state === WaitingRoomState.Open ? GameState.Open : GameState.Full;
 	}
 
 	public join(player: Player): GameJoinResult {
@@ -200,15 +199,14 @@ export class Duels extends Game {
 		}
 	}
 
-	#updateStateBasedOnWaitingRoom(): void {
-		if (this.#waitingRoom.state !== WaitingRoomState.Closed) {
-			this._state =
-				this.#waitingRoom.state === WaitingRoomState.Open ? GameState.Open : GameState.Full;
-		}
-	}
-
-	protected override onLeave(playerId: string, playerName: string, _disconnected: boolean): void {
-		if (this._state === GameState.Active && this.#eliminations.players.has(playerId)) {
+	protected override onLeave(playerId: string, playerName: string, disconnected: boolean): void {
+		if (
+			!disconnected &&
+			this._state === GameState.Active &&
+			this.#eliminations.players.has(playerId)
+		) {
+			// !disconnected since its not guaranteed that eliminations.players hasnt already had its playerLeave event signal triggered.
+			// Players would see the yellow leave message sent by the world anyways
 			this.sendMessage(`§7${playerName}§r§7 left the game`);
 		}
 		this.mapVote.removeVote(playerId);
@@ -266,6 +264,12 @@ export class Duels extends Game {
 				this.#addSpectator(p);
 			}
 		}
+		this.#tasks.timeout(() => {
+			const hubMessage = "§cReturning to hub in 10 seconds";
+			for (const p of this.players.getAll()) {
+				p.sendMessage(hubMessage);
+			}
+		}, 5);
 		this.#tasks.timeout(this.reset, 200);
 	};
 
@@ -324,17 +328,17 @@ export class Duels extends Game {
 				continue;
 			}
 			if (spawnPoint === undefined) {
+				this.#addSpectator(player);
 				player.sendMessage(
 					`§cUnable to spawn in game: Invalid spawn point at index ${i % spawnPoints.length}`,
 				);
-				this.#addSpectator(player);
 				continue;
 			}
 			this.#eliminations.addPlayer(player);
 			teleportLocation(player, spawnPoint, dimension);
 		}
 
-		if (this.#eliminations.players.size <= 1) {
+		if (this.#eliminations.players.size <= this.#waitingRoom.minPlayers) {
 			this.sendMessage("§cUnable to start game: Not enough players");
 			this.reset();
 			return;
