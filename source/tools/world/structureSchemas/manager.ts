@@ -138,4 +138,41 @@ export class StructureSchemaManager {
 			world.structureManager.place(structureBlockId, dimension, location);
 		}
 	}
+
+	public getSize(id: string): Vector3 {
+		const schema = this.#data.get(id);
+		if (schema === undefined) {
+			return world.structureManager.get(id)?.size ?? { x: 0, y: 0, z: 0 };
+		}
+		let i = 0;
+		let current = schema[i];
+		if (current === undefined) {
+			return { x: 0, y: 0, z: 0 };
+		}
+		let minX = current[1];
+		let minY = current[2];
+		let minZ = current[3];
+		let maxX = minX;
+		let maxY = minY;
+		let maxZ = minZ;
+		while (current !== undefined) {
+			const structure = world.structureManager.get(current[0]);
+			if (structure === undefined) {
+				continue;
+			}
+			minX = Math.min(minX, current[1]);
+			minY = Math.min(minY, current[2]);
+			minZ = Math.min(minZ, current[3]);
+			maxX = Math.max(maxX, current[1] + structure.size.x);
+			maxY = Math.max(maxY, current[2] + structure.size.y);
+			maxZ = Math.max(maxZ, current[3] + structure.size.z);
+			i++;
+			current = schema[i];
+		}
+		return {
+			x: maxX - minX,
+			y: maxY - minY,
+			z: maxZ - minZ,
+		};
+	}
 }
