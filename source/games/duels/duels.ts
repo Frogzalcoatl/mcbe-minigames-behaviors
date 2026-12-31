@@ -3,6 +3,7 @@ import {
 	type Player,
 	PlayerPermissionLevel,
 	type PlayerSpawnAfterEvent,
+	StructureAnimationMode,
 	world,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
@@ -39,6 +40,7 @@ import { VotingManager } from "../../tools/minigames/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom";
 import { formatTimeSeconds } from "../../tools/ui/textFormatting";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
+import type { TickingAreaLoadEvent } from "../../tools/world/tickingAreaQueue";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { queueWithPlayersWaiting } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
@@ -234,6 +236,25 @@ export class Duels extends Game {
 		this.#shutdownPlayerRespawn();
 	}
 
+	#tickingAreaLoad = (event: TickingAreaLoadEvent): void => {
+		const dimension = this.dimension;
+		if (dimension === undefined) {
+			event.cancel = true;
+			return;
+		}
+		minigames.structures.load(
+			this.map.structure.id,
+			this.map.structure.relativeLocation,
+			dimension,
+			StructureAnimationMode.Blocks,
+			5,
+		);
+	};
+
+	#tickingAreaOnRemove = (): void => {
+		this._state = GameState.Open;
+	};
+
 	public reset = (): void => {
 		for (const p of this.players.getAll()) {
 			sendToHub(p);
@@ -247,12 +268,12 @@ export class Duels extends Game {
 			return;
 		}
 		this._state = GameState.Resetting;
-		minigames.structures.load(
-			this.map.structure.id,
-			this.map.structure.relativeLocation,
-			dimension,
+		minigames.tickingAreas.queue(
+			this.#tickingAreaLoad,
+			this.#tickingAreaOnRemove,
+			[{ dimension, from: this.map.area.from, to: this.map.area.to }],
+			100,
 		);
-		this._state = GameState.Open;
 	};
 
 	#outOfTime = (): void => {

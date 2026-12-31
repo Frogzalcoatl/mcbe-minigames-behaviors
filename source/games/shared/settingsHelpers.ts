@@ -24,7 +24,6 @@ function resetAll(instances: readonly Game[], info: GameTypeInfo): void {
 	for (const game of instances) {
 		game.reset();
 	}
-	world.sendMessage(`§aFinished resetting all ${info.displayName} instances!`);
 	return;
 }
 
@@ -34,7 +33,6 @@ function resetInstance(viewer: Player, instance: Game | undefined, info: GameTyp
 	} else {
 		world.sendMessage(`§6Resetting ${info.displayName} instance: §e${instance.id}`);
 		instance.reset();
-		world.sendMessage(`§aFinished resetting: §e${instance.id}`);
 	}
 }
 

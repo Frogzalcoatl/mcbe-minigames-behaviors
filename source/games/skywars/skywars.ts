@@ -4,10 +4,11 @@ import {
 	type Player,
 	PlayerPermissionLevel,
 	type PlayerSpawnAfterEvent,
+	StructureAnimationMode,
 	type Vector3,
 	world,
 } from "@minecraft/server";
-import { MinecraftItemTypes } from "@minecraft/vanilla-data";
+import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import { eliminationSessionPlacementMessage } from "../../eventHandlers/eliminationSession";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
@@ -34,6 +35,7 @@ import { SpectatorManager } from "../../tools/minigames/spectatorManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom";
 import { formatTimeSeconds } from "../../tools/ui/textFormatting";
 import { teleportLocation } from "../../tools/world/locations";
+import type { TickingAreaLoadEvent } from "../../tools/world/tickingAreaQueue";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { queueWithPlayersWaiting } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
@@ -201,6 +203,36 @@ export class SkyWars extends Game {
 		this.#shutdownPlayerRespawn();
 	}
 
+	#tickingAreaOnLoad = (event: TickingAreaLoadEvent): void => {
+		const dimension = this.dimension;
+		if (dimension === undefined) {
+			event.cancel = true;
+			return;
+		}
+		const entities = dimension.getEntities();
+		for (const e of entities) {
+			if (e.typeId !== MinecraftEntityTypes.Player) {
+				e.remove();
+			}
+		}
+		minigames.structures.load(
+			this.map.waitingRoomStructure.id,
+			this.map.waitingRoomStructure.relativeLocation,
+			dimension,
+		);
+		minigames.structures.load(
+			this.map.mapStructure.id,
+			this.map.mapStructure.relativeLocation,
+			dimension,
+			StructureAnimationMode.Blocks,
+			10,
+		);
+	};
+
+	#tickingAreaOnRemove = (): void => {
+		this._state = GameState.Open;
+	};
+
 	public reset = (): void => {
 		for (const p of this.players.getAll()) {
 			sendToHub(p);
@@ -214,17 +246,12 @@ export class SkyWars extends Game {
 			return;
 		}
 		this._state = GameState.Resetting;
-		minigames.structures.load(
-			this.map.mapStructure.id,
-			this.map.mapStructure.relativeLocation,
-			dimension,
+		minigames.tickingAreas.queue(
+			this.#tickingAreaOnLoad,
+			this.#tickingAreaOnRemove,
+			[{ dimension, from: this.map.area.from, to: this.map.area.to }],
+			600,
 		);
-		minigames.structures.load(
-			this.map.waitingRoomStructure.id,
-			this.map.waitingRoomStructure.relativeLocation,
-			dimension,
-		);
-		this._state = GameState.Open;
 	};
 
 	#outOfTime = (): void => {

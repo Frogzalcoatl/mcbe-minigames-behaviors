@@ -13,6 +13,7 @@ import { ChatCooldownManager } from "./tools/ui/chatCooldown";
 import { CustomDimensionManager } from "./tools/world/customDimensionManager";
 import { registerStructureCommands } from "./tools/world/structureSchemas/commands";
 import { StructureSchemaManager } from "./tools/world/structureSchemas/manager";
+import { TickingAreaQueue } from "./tools/world/tickingAreaQueue";
 
 export interface MinigamesConfig {
 	chatCooldownTicks: number;
@@ -34,6 +35,8 @@ export class Minigames {
 		readonly events: ItemEventManager;
 		readonly cache: Map<string, ItemStack>;
 	};
+
+	public readonly tickingAreas: TickingAreaQueue;
 
 	public readonly chat: ChatCooldownManager;
 
@@ -69,6 +72,8 @@ export class Minigames {
 			cache: new Map(),
 			events: new ItemEventManager(),
 		};
+
+		this.tickingAreas = new TickingAreaQueue();
 
 		this.chat = new ChatCooldownManager(config.chatCooldownTicks);
 
