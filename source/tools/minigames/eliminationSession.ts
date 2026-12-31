@@ -37,11 +37,13 @@ export class EliminationSession {
 
 	public init(): void {
 		this.killTracker.init();
+		this.#endGameTriggered = false;
 	}
 
 	public shutdown(): void {
 		this.killTracker.shutdown();
 		this.#placements.length = 0;
+		this.#endGameTriggered = false;
 	}
 
 	public addPlayer(player: Player): void {
