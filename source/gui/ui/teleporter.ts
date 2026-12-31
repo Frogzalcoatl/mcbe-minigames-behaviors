@@ -31,11 +31,11 @@ async function form(player: Player): Promise<void> {
 			info.icon,
 		);
 	}
-	const resp: ActionFormResponse = await showFormSafeAction(form, player);
+	const resp = await showFormSafeAction(form, player);
 	if (!player.isValid || resp.selection === undefined) {
 		return;
 	}
-	const selectedType: GameType | undefined = gameTypes[resp.selection];
+	const selectedType = gameTypes[resp.selection];
 	if (selectedType === undefined) {
 		player.sendMessage(`§cUnable to get selected game type at index ${resp.selection}`);
 		return;
