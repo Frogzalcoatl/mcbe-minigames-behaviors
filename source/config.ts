@@ -8,6 +8,7 @@ export const minigames = new Minigames({
 		simulatedPlayers: CommandPermissionLevel.Admin,
 		structures: CommandPermissionLevel.Admin,
 	},
+	debugMode: true,
 	namespace: "mg",
 });
 minigames.init();

@@ -1,4 +1,11 @@
-import { system, type TickingAreaOptions, type VectorXZ, world } from "@minecraft/server";
+/** biome-ignore-all lint/style/useNamingConvention: enum style */
+import {
+	PlayerPermissionLevel,
+	system,
+	type TickingAreaOptions,
+	type VectorXZ,
+	world,
+} from "@minecraft/server";
 import { Heap } from "../core/heap";
 
 function tickingAreaJobCompare(a: TickingAreaJob, b: TickingAreaJob): number {
@@ -14,33 +21,50 @@ function tickingAreaChunkCount(from: VectorXZ, to: VectorXZ): number {
 }
 
 interface TickingAreaJob {
-	endTick: number;
-	onLoad: (event: TickingAreaLoadEvent) => void;
-	onRemove: () => void;
-	tickingAreas: { id: string; chunkCount: number }[];
-}
-
-interface QueuedTickingAreaJob {
-	chunkCountTotal: number;
+	callbacks: TickingAreaQueueCallbacks;
+	chunkCount: number;
 	durationTicks: number;
-	onLoad: (event: TickingAreaLoadEvent) => void;
-	onRemove: () => void;
-	tickingAreas: { options: TickingAreaOptions; chunkCount: number }[];
+	endTick: number;
+	tickingAreaId: string;
+	tickingAreaOptions: TickingAreaOptions;
 }
 
-export interface TickingAreaLoadEvent {
+export const TickingAreaQueueFailureReason = {
+	InvalidChunkCount: 0,
+	LoadFailure: 1,
+} as const;
+export type TickingAreaQueueFailureReason =
+	(typeof TickingAreaQueueFailureReason)[keyof typeof TickingAreaQueueFailureReason];
+
+export interface TickingAreaQueueLoadEvent {
 	cancel: boolean;
 }
 
+export interface TickingAreaQueueFailureEvent {
+	chunkCount: number;
+	reason: TickingAreaQueueFailureReason;
+	tickingAreaId?: string;
+}
+
+export interface TickingAreaQueueCallbacks {
+	onCompletion?: () => void;
+	onFailure?: (event: TickingAreaQueueFailureEvent) => void;
+	onLoad: (event: TickingAreaQueueLoadEvent) => void;
+}
+
 export class TickingAreaQueue {
+	public debugInfo: boolean;
 	#intervalId: number | null;
 	readonly #activeJobs: Heap<TickingAreaJob>;
-	readonly #queuedJobs: QueuedTickingAreaJob[];
+	readonly #loadingJobs: Set<TickingAreaJob>;
+	readonly #queuedJobs: TickingAreaJob[];
 	#chunkCount: number;
 
-	public constructor() {
+	public constructor(debugInfo = false) {
+		this.debugInfo = debugInfo;
 		this.#intervalId = null;
 		this.#activeJobs = new Heap(tickingAreaJobCompare);
+		this.#loadingJobs = new Set();
 		this.#queuedJobs = [];
 		this.#chunkCount = 0;
 	}
@@ -51,12 +75,20 @@ export class TickingAreaQueue {
 
 	#updateActiveJobs(): void {
 		let job = this.#activeJobs.top();
-		while (job !== undefined && job.endTick <= system.currentTick) {
-			for (const tickingArea of job.tickingAreas) {
-				this.#removeTickingArea(tickingArea.id, tickingArea.chunkCount);
+		if (this.debugInfo) {
+			const actionbar = `active: ${this.#activeJobs.size}\nloading: ${this.#loadingJobs.size}\nqueued: ${this.#queuedJobs.length}\nchunks: ${this.#chunkCount}/${world.tickingAreaManager.maxChunkCount}\nticksRemaining: ${(job?.endTick ?? system.currentTick) - system.currentTick}`;
+			for (const p of world.getAllPlayers()) {
+				if (p.playerPermissionLevel === PlayerPermissionLevel.Operator) {
+					p.onScreenDisplay.setActionBar(actionbar);
+				}
 			}
+		}
+		while (job !== undefined && job.endTick <= system.currentTick) {
+			this.#removeTickingArea(job.tickingAreaId, job.chunkCount);
 			this.#activeJobs.extract();
-			job.onRemove();
+			if (job.callbacks.onCompletion !== undefined) {
+				job.callbacks.onCompletion();
+			}
 			job = this.#activeJobs.top();
 		}
 		if (this.#activeJobs.size === 0 && this.#queuedJobs.length === 0) {
@@ -64,9 +96,9 @@ export class TickingAreaQueue {
 		}
 	}
 
-	#getNextJob(): QueuedTickingAreaJob | undefined {
+	#getNextJob(): TickingAreaJob | undefined {
 		for (const job of this.#queuedJobs) {
-			if (job.chunkCountTotal > world.tickingAreaManager.maxChunkCount - this.#chunkCount) {
+			if (job.chunkCount > world.tickingAreaManager.maxChunkCount - this.#chunkCount) {
 				continue;
 			}
 			return job;
@@ -87,53 +119,35 @@ export class TickingAreaQueue {
 		return true;
 	}
 
-	#runJob(queuedJob: QueuedTickingAreaJob): void {
-		this.#chunkCount += queuedJob.chunkCountTotal;
-		const activeJob: TickingAreaJob = {
-			endTick: 0,
-			onLoad: queuedJob.onLoad,
-			onRemove: queuedJob.onRemove,
-			tickingAreas: [],
-		};
-		let callbacksCompleted = 0;
-		for (const tickingArea of queuedJob.tickingAreas) {
-			// biome-ignore lint/nursery/noMisusedPromises: dih
-			system.run(async () => {
-				const id = this.#randomId();
-				await world.tickingAreaManager.createTickingArea(id, tickingArea.options);
-				callbacksCompleted++;
-				completionCheck(id, tickingArea.chunkCount);
-			});
+	async #runJob(job: TickingAreaJob): Promise<void> {
+		this.#chunkCount += job.chunkCount;
+		job.tickingAreaId = this.#randomId();
+		this.#loadingJobs.add(job);
+		await world.tickingAreaManager.createTickingArea(job.tickingAreaId, job.tickingAreaOptions);
+		if (!world.tickingAreaManager.hasTickingArea(job.tickingAreaId)) {
+			this.#chunkCount -= job.chunkCount;
+			if (job.callbacks.onFailure !== undefined) {
+				job.callbacks.onFailure({
+					chunkCount: job.chunkCount,
+					reason: TickingAreaQueueFailureReason.LoadFailure,
+					tickingAreaId: job.tickingAreaId,
+				});
+			}
+			this.#loadingJobs.delete(job);
+			return;
 		}
-		let shouldCancel = false;
-		const completionCheck = (id: string, chunkCount: number): void => {
-			if (world.tickingAreaManager.hasTickingArea(id)) {
-				activeJob.tickingAreas.push({ chunkCount, id });
-			} else {
-				shouldCancel = true;
-			}
-			if (callbacksCompleted !== queuedJob.tickingAreas.length) {
-				return;
-			}
-			if (shouldCancel) {
-				for (const tickingArea of activeJob.tickingAreas) {
-					this.#removeTickingArea(tickingArea.id, tickingArea.chunkCount);
-				}
-				return;
-			}
-			activeJob.endTick = system.currentTick + queuedJob.durationTicks;
-			const event: TickingAreaLoadEvent = {
-				cancel: false,
-			};
-			activeJob.onLoad(event);
-			if (event.cancel) {
-				for (const tickingArea of activeJob.tickingAreas) {
-					this.#removeTickingArea(tickingArea.id, tickingArea.chunkCount);
-				}
-				return;
-			}
-			this.#activeJobs.insert(activeJob);
+		job.endTick = system.currentTick + job.durationTicks;
+		const event: TickingAreaQueueLoadEvent = {
+			cancel: false,
 		};
+		job.callbacks.onLoad(event);
+		if (event.cancel) {
+			this.#removeTickingArea(job.tickingAreaId, job.chunkCount);
+			this.#loadingJobs.delete(job);
+			return;
+		}
+		this.#loadingJobs.delete(job);
+		this.#activeJobs.insert(job);
 	}
 
 	#updateQueuedJobs(): void {
@@ -162,32 +176,29 @@ export class TickingAreaQueue {
 	}
 
 	public queue(
-		onLoad: (event: TickingAreaLoadEvent) => void,
-		onRemove: () => void,
-		tickingAreas: TickingAreaOptions[],
+		tickingAreaOptions: TickingAreaOptions,
 		durationTicks: number,
-	): void {
-		const queuedJob: QueuedTickingAreaJob = {
-			chunkCountTotal: 0,
+		callbacks: TickingAreaQueueCallbacks,
+	): boolean {
+		const job: TickingAreaJob = {
+			callbacks,
+			chunkCount: tickingAreaChunkCount(tickingAreaOptions.from, tickingAreaOptions.to),
 			durationTicks,
-			onLoad,
-			onRemove,
-			tickingAreas: [],
+			endTick: 0,
+			tickingAreaId: "",
+			tickingAreaOptions,
 		};
-		for (const options of tickingAreas) {
-			queuedJob.tickingAreas.push({
-				chunkCount: tickingAreaChunkCount(options.from, options.to),
-				options,
-			});
+		if (job.chunkCount > world.tickingAreaManager.maxChunkCount) {
+			if (job.callbacks.onFailure !== undefined) {
+				job.callbacks.onFailure({
+					chunkCount: job.chunkCount,
+					reason: TickingAreaQueueFailureReason.InvalidChunkCount,
+				});
+			}
+			return false;
 		}
-		queuedJob.chunkCountTotal = queuedJob.tickingAreas.reduce((pv, cv) => pv + cv.chunkCount, 0);
-		if (queuedJob.chunkCountTotal > world.tickingAreaManager.maxChunkCount) {
-			world.sendMessage(
-				`§4Invalid Ticking Area Job:§c ${queuedJob.chunkCountTotal} chunks exceeds max (${world.tickingAreaManager.maxChunkCount})`,
-			);
-			return;
-		}
-		this.#queuedJobs.push(queuedJob);
+		this.#queuedJobs.push(job);
 		this.init();
+		return true;
 	}
 }

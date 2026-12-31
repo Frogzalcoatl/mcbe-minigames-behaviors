@@ -21,6 +21,7 @@ export interface MinigamesConfig {
 		structures: CommandPermissionLevel;
 		simulatedPlayers: CommandPermissionLevel;
 	};
+	debugMode: boolean;
 	namespace: string;
 }
 
@@ -73,7 +74,7 @@ export class Minigames {
 			events: new ItemEventManager(),
 		};
 
-		this.tickingAreas = new TickingAreaQueue();
+		this.tickingAreas = new TickingAreaQueue(config.debugMode);
 
 		this.chat = new ChatCooldownManager(config.chatCooldownTicks);
 

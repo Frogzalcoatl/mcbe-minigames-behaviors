@@ -158,14 +158,6 @@ export abstract class Game {
 		}
 	}
 
-	protected get _shouldReset(): boolean {
-		return world.getDynamicProperty(`${Game.#dynamicPropertyPrefix}${this.id}`) === true;
-	}
-
-	protected set _shouldReset(val: boolean) {
-		world.setDynamicProperty(`${Game.#dynamicPropertyPrefix}${this.id}`, val ? val : undefined);
-	}
-
 	static #globalPlayerIds = new Map<string, Game>();
 
 	public static findPlayer(playerId: string): Game | undefined {
@@ -195,6 +187,4 @@ export abstract class Game {
 		}
 		return count;
 	}
-
-	static #dynamicPropertyPrefix = "frogzalcoatl:should_reset_";
 }

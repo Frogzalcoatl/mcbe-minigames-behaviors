@@ -3,36 +3,24 @@
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
 import type { Vector3 } from "@minecraft/server";
+import type { GameMapData } from "../../tools/minigames/gameMapManager";
 import type { TeleportLocation } from "../../tools/world/locations";
-import type { MinigamesMapInfo } from "../shared/mapInfo";
 import { SkyWars } from "./skywars";
 
 export const SkyWarsMap = {
-	Exotic: 1,
+	Exotic: 0,
 } as const;
 export type SkyWarsMap = (typeof SkyWarsMap)[keyof typeof SkyWarsMap];
 
-export interface SkyWarsMapInfo extends MinigamesMapInfo {
-	mapSpawnpoints: Vector3[];
-	mapStructure: {
-		id: string;
-		relativeLocation: Vector3;
-	};
-	waitingRoomSpawn: TeleportLocation;
-	waitingRoomStructure: {
-		id: string;
-		relativeLocation: Vector3;
-	};
+export interface SkyWarsMapData extends GameMapData {
+	readonly spawnPoints: Vector3[];
+	readonly waitingRoomSpawn: TeleportLocation;
 }
 
-SkyWars.maps = {
-	[SkyWarsMap.Exotic]: {
-		area: {
-			from: { x: 96, y: 128, z: 96 },
-			to: { x: -96, y: -96, z: -96 },
-		},
+SkyWars.maps = [
+	{
 		builders: ["Frogzalcoatl"],
-		mapSpawnpoints: [
+		spawnPoints: [
 			{ x: 10, y: -55, z: 46 },
 			{ x: -10, y: -55, z: -46 },
 			{ x: -10, y: -55, z: 46 },
@@ -51,14 +39,17 @@ SkyWars.maps = {
 			{ x: 29, y: -55, z: 43 },
 		],
 		name: "Exotic",
-		mapStructure: {
-			id: "frogzalcoatl:skywars/exotic",
-			relativeLocation: { x: -63, y: -64, z: -63 },
-		},
+		structures: [
+			{
+				id: "frogzalcoatl:skywars/exotic",
+				relativePos: { x: -63, y: -64, z: -63 },
+			},
+			{
+				id: "frogzalcoatl:skywars/waitingArea",
+				relativePos: { x: -9, y: -2, z: -9 },
+			},
+		],
 		waitingRoomSpawn: { pos: { x: 0.5, y: 0, z: 0.5 }, facing: { x: 1.5, y: 0, z: 0.5 } },
-		waitingRoomStructure: {
-			id: "frogzalcoatl:skywars/waitingArea",
-			relativeLocation: { x: -9, y: -2, z: -9 },
-		},
+		pos: { x: 0, y: 0, z: 0 },
 	},
-};
+];

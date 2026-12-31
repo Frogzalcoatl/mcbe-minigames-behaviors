@@ -2,34 +2,25 @@
 /** biome-ignore-all lint/style/useExportsLast: Exported type declared at top and used below */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
-import type { Vector3 } from "@minecraft/server";
+import type { GameMapData } from "../../tools/minigames/gameMapManager";
 import type { TeleportLocation } from "../../tools/world/locations";
-import type { MinigamesMapInfo } from "../shared/mapInfo";
 import { Duels } from "./duels";
 
 export const DuelsMap = {
-	Mangrove: 1,
+	Mangrove: 0,
 } as const;
 export type DuelsMap = (typeof DuelsMap)[keyof typeof DuelsMap];
 
-export interface DuelsMapInfo extends MinigamesMapInfo {
+export interface DuelsMapData extends GameMapData {
 	spawnPoints: {
 		player1: TeleportLocation;
 		player2: TeleportLocation;
 		waitingRoom: TeleportLocation;
 	};
-	structure: {
-		id: string;
-		relativeLocation: Vector3;
-	};
 }
 
-Duels.maps = {
-	[DuelsMap.Mangrove]: {
-		area: {
-			from: { x: -135, y: -32, z: -70 },
-			to: { x: 40, y: 64, z: 70 },
-		},
+Duels.maps = [
+	{
 		builders: ["Frogzalcoatl"],
 		name: "Mangrove",
 		spawnPoints: {
@@ -62,9 +53,12 @@ Duels.maps = {
 				pos: { x: 0.5, y: 0, z: 0.5 },
 			},
 		},
-		structure: {
-			id: "frogzalcoatl:duels/mangrove",
-			relativeLocation: { x: -133, y: -3, z: -68 },
-		},
+		structures: [
+			{
+				id: "frogzalcoatl:duels/mangrove",
+				relativePos: { x: -133, y: -3, z: -68 },
+			},
+		],
+		pos: { x: 0, y: 0, z: 0 },
 	},
-};
+];
