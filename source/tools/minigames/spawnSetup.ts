@@ -24,19 +24,7 @@ export function spawnSetupForHub(player: Player): SpawnSetupForHubValue {
 	spawnSetupForPvp(player);
 	const inventory = clearEntityInventory(player);
 	const equippable = clearEntityEquippable(player);
-	player.addEffect(MinecraftEffectTypes.Weakness, MAX_EFFECT_DURATION, {
-		amplifier: 255,
-		showParticles: false,
-	});
-	player.addEffect(MinecraftEffectTypes.FireResistance, MAX_EFFECT_DURATION, {
-		amplifier: 255,
-		showParticles: false,
-	});
-	player.addEffect(MinecraftEffectTypes.WaterBreathing, MAX_EFFECT_DURATION, {
-		amplifier: 255,
-		showParticles: false,
-	});
-	player.addEffect(MinecraftEffectTypes.Resistance, MAX_EFFECT_DURATION, {
+	player.addEffect(MinecraftEffectTypes.InstantHealth, MAX_EFFECT_DURATION, {
 		amplifier: 255,
 		showParticles: false,
 	});
