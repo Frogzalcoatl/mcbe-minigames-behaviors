@@ -28,10 +28,6 @@ export interface ItemCooldownCompleteEvent {
 	player: Player;
 }
 
-export function itemCooldownsCategory(typeId: string, nameTag?: string): string {
-	return `${typeId}:${nameTag ?? "default"}`;
-}
-
 export class ItemEventManager {
 	public readonly onUseReject: EventSignal<ItemUseRejectEvent>;
 	public readonly onCooldownComplete: EventSignal<ItemCooldownCompleteEvent>;
@@ -55,14 +51,14 @@ export class ItemEventManager {
 		cooldownTicks: number,
 		callback: (event: ItemUseAfterEvent) => void,
 	): void {
-		this.#itemUse.set(itemCooldownsCategory(typeId, nameTag ?? undefined), {
+		this.#itemUse.set(ItemEventManager.cooldownCategory(typeId, nameTag ?? undefined), {
 			callback: callback,
 			cooldownTicks: cooldownTicks,
 		});
 	}
 
 	public unregisterItemUse(typeId: string, nameTag: string | null): boolean {
-		return this.#itemUse.delete(itemCooldownsCategory(typeId, nameTag ?? undefined));
+		return this.#itemUse.delete(ItemEventManager.cooldownCategory(typeId, nameTag ?? undefined));
 	}
 
 	public registerItemSwing(
@@ -70,15 +66,20 @@ export class ItemEventManager {
 		nameTag: string | null,
 		callback: (event: PlayerSwingStartAfterEvent) => void,
 	): void {
-		this.#itemSwing.set(itemCooldownsCategory(typeId, nameTag ?? undefined), callback);
+		this.#itemSwing.set(
+			ItemEventManager.cooldownCategory(typeId, nameTag ?? undefined),
+			callback,
+		);
 	}
 
 	public unregisterItemSwing(typeId: string, nameTag: string | null): boolean {
-		return this.#itemSwing.delete(itemCooldownsCategory(typeId, nameTag ?? undefined));
+		return this.#itemSwing.delete(
+			ItemEventManager.cooldownCategory(typeId, nameTag ?? undefined),
+		);
 	}
 
 	#itemUseCallback = (event: ItemUseAfterEvent): void => {
-		const category: string = itemCooldownsCategory(
+		const category: string = ItemEventManager.cooldownCategory(
 			event.itemStack.typeId,
 			event.itemStack.nameTag,
 		);
@@ -118,7 +119,7 @@ export class ItemEventManager {
 			return;
 		}
 		const callback: ItemSwingHandler | undefined = this.#itemSwing.get(
-			itemCooldownsCategory(event.heldItemStack.typeId, event.heldItemStack.nameTag),
+			ItemEventManager.cooldownCategory(event.heldItemStack.typeId, event.heldItemStack.nameTag),
 		);
 		if (callback !== undefined) {
 			callback(event);
@@ -146,5 +147,9 @@ export class ItemEventManager {
 			this.#cooldownCompleteIds.clear();
 			this.#isInitialized = false;
 		}
+	}
+
+	public static cooldownCategory(typeId: string, nameTag?: string): string {
+		return `${typeId}:${nameTag ?? "default"}`;
 	}
 }
