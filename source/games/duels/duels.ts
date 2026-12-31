@@ -220,6 +220,7 @@ export class Duels extends Game {
 			this.#spectatorHubManager.shutdown();
 		}
 		this.#eliminations.removePlayer(playerId, playerName, true);
+		minigames.kits.untrackEntity(playerId);
 		this.#updateStateBasedOnWaitingRoom();
 	}
 
@@ -362,6 +363,7 @@ export class Duels extends Game {
 		const result = deathMessageFromEvent(event);
 		this.sendMessage(result.deathMessage);
 		minigames.kits.handleDeath(result.deadPlayer ?? null, result.killer);
+		minigames.kits.untrackEntity(event.deadPlayerId);
 	};
 
 	#playerRespawn = (event: PlayerSpawnAfterEvent): void => {

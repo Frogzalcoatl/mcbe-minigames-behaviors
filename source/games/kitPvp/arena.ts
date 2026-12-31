@@ -120,7 +120,7 @@ export class KitPvpArena extends Game {
 			}
 		}
 		this.killTracker.removePlayer(playerId);
-		minigames.kits.removeEntity(playerId);
+		minigames.kits.untrackEntity(playerId);
 	}
 
 	public reset(): void {

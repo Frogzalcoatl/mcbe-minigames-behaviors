@@ -43,7 +43,7 @@ export class KitManager {
 		return this.#entityKits.has(id);
 	}
 
-	public removeEntity(entity: Entity | string): void {
+	public untrackEntity(entity: Entity | string): void {
 		const id = typeof entity === "string" ? entity : entity.id;
 		this.#entityKits.delete(id);
 	}
