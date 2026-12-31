@@ -11,6 +11,10 @@ export class CustomDimensionManager {
 		this.#isInitialized = false;
 	}
 
+	public getAll(): SetIterator<string> {
+		return this.#dimensionIds.values();
+	}
+
 	// Returns full dimenison id
 	public register(id: string): string {
 		const fullId = id.includes(":") ? id : `${this.namespace}:${id}`;
@@ -22,7 +26,6 @@ export class CustomDimensionManager {
 		for (const id of this.#dimensionIds) {
 			event.dimensionRegistry.registerCustomDimension(id);
 		}
-		this.#dimensionIds.clear(); // ids are no longer needed
 	};
 
 	public init(): void {
