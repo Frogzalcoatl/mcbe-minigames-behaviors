@@ -5,6 +5,7 @@ import {
 	PlayerPermissionLevel,
 	type PlayerSpawnAfterEvent,
 	StructureAnimationMode,
+	system,
 	type Vector3,
 	world,
 } from "@minecraft/server";
@@ -94,9 +95,16 @@ export class SkyWars extends Game {
 		this.#eliminations = new EliminationSession(this.#tasks);
 		this.#eliminations.killTracker.onDeath.subscribe(this.#onDeath);
 		this.#eliminations.onMatchEnd.subscribe(this.#onMatchEnd);
-		this._state = GameState.Open;
 		this.#playerRepawnInitialized = false;
 		this.#hubNpc = new Npc(`${this.id}_hub`, { skinIndex: 32 });
+		this._state = GameState.Inactive;
+		system.run(() => {
+			if (this._shouldReset) {
+				this.reset();
+			} else {
+				this._state = GameState.Open;
+			}
+		});
 	}
 
 	#addSpectator(player: Player): void {
@@ -231,6 +239,7 @@ export class SkyWars extends Game {
 
 	#tickingAreaOnRemove = (): void => {
 		this._state = GameState.Open;
+		this._shouldReset = false;
 	};
 
 	public reset = (): void => {
@@ -343,6 +352,7 @@ export class SkyWars extends Game {
 		});
 		this.#initPlayerRespawn();
 		this._state = GameState.Active;
+		this._shouldReset = true;
 
 		this.#tasks.timeout(() => {
 			const sound = "note.chime";
