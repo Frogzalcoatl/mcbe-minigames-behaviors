@@ -21,7 +21,6 @@ export interface FrogLandConfig {
 		structures: CommandPermissionLevel;
 		simulatedPlayers: CommandPermissionLevel;
 	};
-	debugMode: boolean;
 	namespace: string;
 }
 
@@ -74,7 +73,7 @@ export class FrogLand {
 			events: new ItemEventManager(),
 		};
 
-		this.tickingAreas = new TickingAreaQueue(config.debugMode);
+		this.tickingAreas = new TickingAreaQueue();
 
 		this.chat = new ChatCooldownManager(config.chatCooldownTicks);
 

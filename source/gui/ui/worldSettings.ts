@@ -4,9 +4,11 @@ import {
 	type Player,
 	PlayerPermissionLevel,
 	system,
+	type VirtualContainerCloseAfterEvent,
 } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
+import { frogland } from "../../config";
 import { dummyGameTypeInfo, GameType, getGameTypeInfo } from "../../games/shared/gameTypes";
 import {
 	ContainerUi,
@@ -37,7 +39,9 @@ async function form(player: Player): Promise<void> {
 	const resetGamesIndex = 1;
 	form.button("Dimensions", "textures/blocks/endframe_top.png");
 	const dimensionIndex = 2;
-	const gameTypesStartingIndex = 3;
+	form.button("Ticking Area Info", "textures/items/clock_item.png");
+	const tickingAreaIndex = 3;
+	const gameTypesStartingIndex = 4;
 	const gameTypes = Object.values(GameType);
 	for (const type of gameTypes) {
 		const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
@@ -61,6 +65,9 @@ async function form(player: Player): Promise<void> {
 		case dimensionIndex:
 			uiDimensions(player, openThisOnClose);
 			break;
+		case tickingAreaIndex:
+			player.sendMessage(frogland.tickingAreas.debugInfo());
+			break;
 		default: {
 			const selectedType: GameType | undefined =
 				gameTypes[resp.selection - gameTypesStartingIndex];
@@ -80,10 +87,11 @@ function container(player: Player): void {
 	const gameInstancesIndex = 0;
 	const resetGamesIndex = 1;
 	const dimensionsIndex = 2;
+	const tickingAreaIndex = 3;
 	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
 		const gameInstancesItem = new ItemStack(MinecraftItemTypes.Paper);
 		gameInstancesItem.lockMode = ItemLockMode.inventory;
-		gameInstancesItem.nameTag = "§r§aView Instances";
+		gameInstancesItem.nameTag = "§r§aGame Instances";
 		gameInstancesItem.setLore(["", "§r§7Click to View!"]);
 		event.container.setItem(gameInstancesIndex, gameInstancesItem);
 
@@ -98,6 +106,11 @@ function container(player: Player): void {
 		dimensionsItem.nameTag = "§r§dDimensions";
 		dimensionsItem.setLore(["", "§r§7Click to View!"]);
 		event.container.setItem(dimensionsIndex, dimensionsItem);
+
+		const tickingAreaItem = new ItemStack(MinecraftItemTypes.Clock);
+		tickingAreaItem.lockMode = ItemLockMode.inventory;
+		tickingAreaItem.nameTag = "§r§eTicking Areas";
+		event.container.setItem(tickingAreaIndex, tickingAreaItem);
 
 		for (let i = gameTypePadding; i < 54; i++) {
 			const type = gameTypes[i - gameTypePadding];
@@ -132,7 +145,25 @@ function container(player: Player): void {
 			}
 		}
 	};
+	ui.onClose = (_event: VirtualContainerCloseAfterEvent): void => {
+		system.clearRun(intervalId);
+	};
 	ui.open(player, 54, "World Settings");
+	const intervalId = system.runInterval(() => {
+		const info = frogland.tickingAreas.debugInfo().split("\n");
+		for (let i = 0; i < info.length; i++) {
+			info[i] = `§r${info[i]}`;
+		}
+		info.unshift("");
+		for (const v of ui.getViewers()) {
+			const item = v.container.getItem(tickingAreaIndex);
+			if (item === undefined) {
+				continue;
+			}
+			item.setLore(info);
+			v.container.setItem(tickingAreaIndex, item);
+		}
+	}, 5);
 }
 
 export function uiWorldSettings(player: Player): void {

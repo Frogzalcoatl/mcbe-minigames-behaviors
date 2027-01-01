@@ -8,7 +8,6 @@ export const frogland = new FrogLand({
 		simulatedPlayers: CommandPermissionLevel.Admin,
 		structures: CommandPermissionLevel.Admin,
 	},
-	debugMode: true,
 	namespace: "fl",
 });
 frogland.init();

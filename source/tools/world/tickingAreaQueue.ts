@@ -1,11 +1,5 @@
 /** biome-ignore-all lint/style/useNamingConvention: enum style */
-import {
-	PlayerPermissionLevel,
-	system,
-	type TickingAreaOptions,
-	type VectorXZ,
-	world,
-} from "@minecraft/server";
+import { system, type TickingAreaOptions, type VectorXZ, world } from "@minecraft/server";
 import { Heap } from "../core/heap";
 
 function tickingAreaJobCompare(a: TickingAreaJob, b: TickingAreaJob): number {
@@ -53,15 +47,13 @@ export interface TickingAreaQueueCallbacks {
 }
 
 export class TickingAreaQueue {
-	public debugInfo: boolean;
 	#intervalId: number | null;
 	readonly #activeJobs: Heap<TickingAreaJob>;
 	readonly #loadingJobs: Set<TickingAreaJob>;
 	readonly #queuedJobs: TickingAreaJob[];
 	#chunkCount: number;
 
-	public constructor(debugInfo = false) {
-		this.debugInfo = debugInfo;
+	public constructor() {
 		this.#intervalId = null;
 		this.#activeJobs = new Heap(tickingAreaJobCompare);
 		this.#loadingJobs = new Set();
@@ -73,16 +65,12 @@ export class TickingAreaQueue {
 		return this.#chunkCount;
 	}
 
+	public debugInfo(): string {
+		return `active: ${this.#activeJobs.size}\nloading: ${this.#loadingJobs.size}\nqueued: ${this.#queuedJobs.length}\ntrackedChunks: ${this.#chunkCount}/${world.tickingAreaManager.maxChunkCount}\nworldChunks: ${world.tickingAreaManager.chunkCount}\nticksRemaining: ${(this.#activeJobs.top()?.endTick ?? system.currentTick) - system.currentTick}`;
+	}
+
 	#updateActiveJobs(): void {
 		let job = this.#activeJobs.top();
-		if (this.debugInfo) {
-			const actionbar = `active: ${this.#activeJobs.size}\nloading: ${this.#loadingJobs.size}\nqueued: ${this.#queuedJobs.length}\nchunks: ${this.#chunkCount}/${world.tickingAreaManager.maxChunkCount}\nticksRemaining: ${(job?.endTick ?? system.currentTick) - system.currentTick}`;
-			for (const p of world.getAllPlayers()) {
-				if (p.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-					p.onScreenDisplay.setActionBar(actionbar);
-				}
-			}
-		}
 		while (job !== undefined && job.endTick <= system.currentTick) {
 			if (job.callbacks.onCompletion !== undefined) {
 				job.callbacks.onCompletion();

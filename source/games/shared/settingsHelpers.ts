@@ -19,8 +19,8 @@ import {
 import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { type GameType, type GameTypeInfo, getGameTypeInfo } from "./gameTypes";
 
-function resetAll(instances: readonly Game[], info: GameTypeInfo): void {
-	world.sendMessage(`§6Resetting all ${info.displayName} instances!`);
+function resetAll(viewer: Player, instances: readonly Game[], info: GameTypeInfo): void {
+	world.sendMessage(`§e${viewer.name}: §6Resetting all ${info.displayName} instances!`);
 	for (const game of instances) {
 		game.reset(true);
 	}
@@ -31,7 +31,9 @@ function resetInstance(viewer: Player, instance: Game | undefined, info: GameTyp
 	if (instance === undefined) {
 		viewer.sendMessage("§cNo valid instance selected");
 	} else {
-		world.sendMessage(`§6Resetting ${info.displayName} instance: §e${instance.id}`);
+		world.sendMessage(
+			`§e${viewer.name}: §6Resetting ${info.displayName} instance "${instance.id}"`,
+		);
 		instance.reset(true);
 	}
 }
@@ -62,7 +64,7 @@ async function settingsTemplateResetForm(
 		return;
 	}
 	if (result.selection === allIndex) {
-		resetAll(instances, info);
+		resetAll(viewer, instances, info);
 		return;
 	}
 	resetInstance(viewer, instances[result.selection - gamesStartingIndex], info);
@@ -100,7 +102,7 @@ function settingsTemplateResetContainer(viewer: Player, type: GameType, info: Ga
 		ui.onClose = null;
 		event.virtualContainer.close(event.player);
 		if (event.slot === selectAllSlot) {
-			resetAll(instances, info);
+			resetAll(viewer, instances, info);
 			return;
 		}
 		resetInstance(viewer, instances[event.slot - gamesStartingSlot], info);
