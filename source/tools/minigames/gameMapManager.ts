@@ -43,6 +43,7 @@ export class GameMapManager<MapData extends GameMapData> {
 	public onLoadStartFailure: ((reason: GameMapFailureReason) => void) | null;
 	public onLoadStartSuccess: ((dimension: Dimension, map: MapData) => void) | null;
 	public onLoadCompletion: (() => void) | null;
+	public generationSpeedMultiplier: number;
 	#game: Game;
 	#selectedMapIndex: number;
 	#mapList: readonly MapData[];
@@ -59,6 +60,7 @@ export class GameMapManager<MapData extends GameMapData> {
 		this.onLoadStartFailure = null;
 		this.onLoadStartSuccess = null;
 		this.onLoadCompletion = null;
+		this.generationSpeedMultiplier = 1;
 		this.#game = game;
 		this.#selectedMapIndex = 0;
 		this.#mapList = mapList;
@@ -89,7 +91,7 @@ export class GameMapManager<MapData extends GameMapData> {
 
 	#getDurationTicks(map: MapData): number {
 		let durationTicks = 0;
-		const divisor = map.structures.length * 1000;
+		const divisor = map.structures.length * 2000 * Math.abs(this.generationSpeedMultiplier);
 		for (const structure of map.structures) {
 			const sizeVector = this.#structureSchemaManager.getSize(structure.id);
 			const size = sizeVector.x * sizeVector.y * sizeVector.z;
