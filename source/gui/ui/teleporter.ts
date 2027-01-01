@@ -1,5 +1,5 @@
 import { ItemLockMode, ItemStack, type Player } from "@minecraft/server";
-import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
+import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import {
 	dummyGameTypeInfo,
