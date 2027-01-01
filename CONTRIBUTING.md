@@ -13,7 +13,14 @@ This project uses [sunshinekitsune's scripting template](https://github.com/suns
 You need the following utilities installed: [pnpm](https://pnpm.io/), [node LTS](https://nodejs.org/en/download), [vscode](https://code.visualstudio.com/)
 
 ## Setup
-1. Clone the repository.
+
+1. Locate your Minecraft development behavior packs directory.
+
+	Press ``Windows + R`` and paste the appropriate directory path for your Minecraft version into File Explorer.
+	* Minecraft Bedrock ``%appdata%\Minecraft Bedrock\users\shared\games\com.mojang\development_behavior_packs``
+	* Minecraft Preview ``%appdata%\Minecraft Bedrock Preview\users\shared\games\com.mojang\development_behavior_packs``
+
+2. Clone the repository.
 
 	Open a terminal and clone this repository.
 	```sh
@@ -21,23 +28,23 @@ You need the following utilities installed: [pnpm](https://pnpm.io/), [node LTS]
 	cd mcbe-minigames-behaviors
 	```
 
-2. Install dependencies.
+3. Install dependencies.
 
 	Install the required Node packages.
 	```sh
 	pnpm install
 	```
 
-3. Open your IDE.
+4. Open your IDE.
 
 	After installing the packages, open the folder in VSCode.
 	* If you have already opened VSCode, restart so Biome can initialize properly.
 
-4. Install the recommended extensions.
+5. Install the recommended extensions.
 
 	In the bottom right of VSCode, it should ask you to install some extensions. Click yes!
 
-5. Done! You are ready.
+6. Done! You are ready.
 
 ## Commands
 - ``pnpm run watch`` Cleans the output directory and automatically recompiles scripts when files are modified. Use this while developing.
