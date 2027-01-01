@@ -15,8 +15,8 @@ function tickingAreaJobCompare(a: TickingAreaJob, b: TickingAreaJob): number {
 function tickingAreaChunkCount(from: VectorXZ, to: VectorXZ): number {
 	const minX = Math.floor(Math.min(from.x, to.x) / 16);
 	const minZ = Math.floor(Math.min(from.z, to.z) / 16);
-	const maxX = Math.ceil(Math.max(from.x, to.x) / 16);
-	const maxZ = Math.ceil(Math.max(from.z, to.z) / 16);
+	const maxX = Math.floor(Math.max(from.x, to.x) / 16);
+	const maxZ = Math.floor(Math.max(from.z, to.z) / 16);
 	return (maxX - minX + 1) * (maxZ - minZ + 1);
 }
 
