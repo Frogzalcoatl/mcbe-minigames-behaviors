@@ -41,6 +41,7 @@ import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom
 import { formatTimeSeconds } from "../../tools/ui/textFormatting";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
+import { froglandMapMessage } from "../shared/mapData";
 import { queueWithPlayersWaiting } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
 import { SpectatorHubManager } from "../shared/spectatorHub";
@@ -322,6 +323,7 @@ export class SkyWars extends Game {
 			y: map.pos.y + map.facingLocation.y,
 			z: map.pos.z + map.facingLocation.z,
 		};
+		const mapMessage = froglandMapMessage(map);
 		const actionbar = "§cFight!";
 		const randomSpawnpointIndex = Math.floor(Math.random() * map.spawnPoints.length);
 		for (let i = 0; i < players.length; i++) {
@@ -351,6 +353,7 @@ export class SkyWars extends Game {
 				},
 				{ dimension, facingLocation },
 			);
+			player.sendMessage(mapMessage);
 			player.onScreenDisplay.setActionBar(actionbar);
 		}
 		this.mapManager.setMapDirty(this.mapManager.selectedMapIndex);

@@ -2,8 +2,8 @@
 /** biome-ignore-all lint/style/useExportsLast: Exported type declared at top and used below */
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
-import type { GameMapData } from "../../tools/minigames/gameMapManager";
 import type { TeleportLocation } from "../../tools/world/locations";
+import type { FrogLandMapData } from "../shared/mapData";
 import { Duels } from "./duels";
 
 export const DuelsMap = {
@@ -11,7 +11,7 @@ export const DuelsMap = {
 } as const;
 export type DuelsMap = (typeof DuelsMap)[keyof typeof DuelsMap];
 
-export interface DuelsMapData extends GameMapData {
+export interface DuelsMapData extends FrogLandMapData {
 	readonly spawnPoints: TeleportLocation[];
 }
 

@@ -3,7 +3,7 @@
 /** biome-ignore-all assist/source/useSortedKeys: enum style */
 
 import type { Vector3 } from "@minecraft/server";
-import type { GameMapData } from "../../tools/minigames/gameMapManager";
+import type { FrogLandMapData } from "../shared/mapData";
 import { SkyWars } from "./skywars";
 
 export const SkyWarsMap = {
@@ -11,7 +11,7 @@ export const SkyWarsMap = {
 } as const;
 export type SkyWarsMap = (typeof SkyWarsMap)[keyof typeof SkyWarsMap];
 
-export interface SkyWarsMapData extends GameMapData {
+export interface SkyWarsMapData extends FrogLandMapData {
 	readonly facingLocation: Vector3;
 	readonly spawnPoints: Vector3[];
 }

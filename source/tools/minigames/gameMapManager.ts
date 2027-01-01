@@ -6,8 +6,6 @@ import type { TickingAreaQueue, TickingAreaQueueLoadEvent } from "../world/ticki
 import type { Game } from "./game";
 
 export interface GameMapData {
-	readonly builders: string[];
-	readonly name: string;
 	readonly pos: Vector3;
 	readonly structures: { id: string; relativePos: Vector3 }[];
 }

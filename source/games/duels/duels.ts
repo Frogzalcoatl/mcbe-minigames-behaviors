@@ -46,6 +46,7 @@ import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom
 import { formatTimeSeconds } from "../../tools/ui/textFormatting";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
+import { froglandMapMessage } from "../shared/mapData";
 import { queueWithPlayersWaiting } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
 import { SpectatorHubManager } from "../shared/spectatorHub";
@@ -302,7 +303,7 @@ export class Duels extends Game {
 		if (dimension !== undefined) {
 			minigames.structures.load(
 				"frogzalcoatl:duels/waitingRoom",
-				{ x: -15, y: -2, z: -11 },
+				{ x: -13, y: -3, z: -12 },
 				dimension,
 			);
 		}
@@ -364,6 +365,7 @@ export class Duels extends Game {
 		this.mode = modeVoteResult.winner?.value ?? DuelsMode.Normal;
 		const kit = Duels.kits.get(this.mode);
 
+		const mapMessage = froglandMapMessage(map);
 		const modeMessage = `Mode: §e${duelsModeVoteValues[this.mode]?.displayName} §r§7(${modeVoteResult.votes} Vote${modeVoteResult.votes !== 1 ? "s" : ""})`;
 		const actionbar = "§cFight!";
 		for (let i = 0; i < players.length; i++) {
@@ -402,6 +404,7 @@ export class Duels extends Game {
 					},
 				},
 			);
+			player.sendMessage(mapMessage);
 			player.sendMessage(modeMessage);
 			player.onScreenDisplay.setActionBar(actionbar);
 		}
