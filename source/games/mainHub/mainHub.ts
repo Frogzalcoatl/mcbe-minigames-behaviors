@@ -75,13 +75,13 @@ export class MainHub extends Game {
 				inventory.container.setItem(0, minigames.items.cache.get(itemSettings));
 			}
 		}
+		teleportLocation(player, this.spawn, dimension);
 		player.setSpawnPoint({
 			dimension: dimension,
 			x: this.spawn.pos.x,
 			y: this.spawn.pos.y,
 			z: this.spawn.pos.z,
 		});
-		teleportLocation(player, this.spawn, dimension);
 		this.#persistentEntities.start(20);
 		return GameJoinResult.Success;
 	}

@@ -13,6 +13,7 @@ import { PersistentEntityManager } from "../../tools/entities/persistent/persist
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
+import { hubNpcCreationOptions } from "../shared/constants";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
@@ -127,10 +128,7 @@ export class KitPvpHub extends Game {
 			nameTag: "§l§eKit Selection§r\n§7Click to Open!",
 			skinIndex: 34,
 		});
-		const toHub = new Npc(`${this.id}_hub`, {
-			nameTag: "§l§3Hub§r\n§7Click to Return!",
-			skinIndex: 24,
-		});
+		const toHub = new Npc(`${this.id}_hub`, hubNpcCreationOptions);
 		const shop = new Npc(`${this.id}_shop`, {
 			nameTag: "§l§6Kit Shop§r\n§7Click to Open!",
 			skinIndex: 33,

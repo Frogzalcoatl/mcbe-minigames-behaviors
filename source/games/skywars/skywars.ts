@@ -24,7 +24,8 @@ import {
 	clearEntityEquippable,
 	clearEntityInventory,
 } from "../../tools/entities/componentUtils";
-import { Npc } from "../../tools/entities/persistent/npc";
+import { Npc, type NpcInteractEvent } from "../../tools/entities/persistent/npc";
+import { PersistentEntityManager } from "../../tools/entities/persistent/persistentEntityManager";
 import {
 	EliminationSession,
 	type EliminationSessionEndEvent,
@@ -40,6 +41,7 @@ import { SpectatorManager } from "../../tools/minigames/spectatorManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom";
 import { formatTimeSeconds } from "../../tools/ui/textFormatting";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
+import { hubNpcCreationOptions } from "../shared/constants";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { froglandMapMessage } from "../shared/mapData";
 import { queueWithPlayersWaiting } from "../shared/queueHelpers";
@@ -74,7 +76,7 @@ export class SkyWars extends Game {
 	readonly #spectatorHubManager: SpectatorHubManager;
 	readonly #eliminations: EliminationSession;
 	#playerRepawnInitialized: boolean;
-	readonly #hubNpc: Npc;
+	readonly #persistentEntityManager: PersistentEntityManager;
 
 	public constructor(id: string) {
 		super(id, GameType.SkyWars, minigames.dimensions.register(id));
@@ -108,7 +110,8 @@ export class SkyWars extends Game {
 		this.#eliminations.killTracker.onDeath.subscribe(this.#onDeath);
 		this.#eliminations.onMatchEnd.subscribe(this.#onMatchEnd);
 		this.#playerRepawnInitialized = false;
-		this.#hubNpc = new Npc(`${this.id}_hub`, { skinIndex: 32 });
+		this.#persistentEntityManager = new PersistentEntityManager(() => this.dimension);
+		this.#registerNpcs();
 		this._state = GameState.Inactive;
 		system.run(() => {
 			this.reset();
@@ -171,6 +174,7 @@ export class SkyWars extends Game {
 			y: SkyWars.waitingRoomSpawn.pos.y,
 			z: SkyWars.waitingRoomSpawn.pos.z,
 		});
+		this.#persistentEntityManager.start();
 		return GameJoinResult.Success;
 	}
 
@@ -206,6 +210,9 @@ export class SkyWars extends Game {
 		}
 		this.#eliminations.removePlayer(playerId, playerName, true);
 		this.#updateStateBasedOnWaitingRoom();
+		if (this.players.size === 0) {
+			this.#persistentEntityManager.stop();
+		}
 	}
 
 	protected override onShutdown(): void {
@@ -219,6 +226,7 @@ export class SkyWars extends Game {
 		this.#spectatorHubManager.shutdown();
 		this.#eliminations.shutdown();
 		this.#shutdownPlayerRespawn();
+		this.#persistentEntityManager.stop();
 	}
 
 	#onLoadStartFailure = (reason: GameMapFailureReason): void => {
@@ -265,6 +273,18 @@ export class SkyWars extends Game {
 			);
 		}
 	};
+
+	#registerNpcs(): void {
+		const hubNpc = new Npc(`${this.id}_hub`, hubNpcCreationOptions);
+		hubNpc.onInteract = (event: NpcInteractEvent): void => {
+			sendToHub(event.player);
+		};
+		this.#persistentEntityManager.register(hubNpc, (dimension: Dimension) => {
+			hubNpc.spawn({ x: 10.5, y: -0.5, z: 0.5 }, dimension, {
+				facingLocation: { x: 9.5, y: -0.5, z: 0.5 },
+			});
+		});
+	}
 
 	#outOfTime = (): void => {
 		this._state = GameState.Inactive;
