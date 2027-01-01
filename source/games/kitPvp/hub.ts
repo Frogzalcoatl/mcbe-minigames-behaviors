@@ -88,7 +88,11 @@ export class KitPvpHub extends Game {
 		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
 	}
 
-	public reset(): void {
+	public reset(initialReset = false): void {
+		this.shutdown();
+		if (!initialReset) {
+			return;
+		}
 		const dimension = this.dimension;
 		if (dimension === undefined) {
 			world.sendMessage(
@@ -104,6 +108,9 @@ export class KitPvpHub extends Game {
 	}
 
 	protected override onShutdown(): void {
+		for (const p of this.players.getAll()) {
+			sendToHub(p);
+		}
 		this.#persistentEntities.stop();
 	}
 

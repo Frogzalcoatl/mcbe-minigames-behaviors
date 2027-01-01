@@ -4,7 +4,6 @@
 
 import type { Vector3 } from "@minecraft/server";
 import type { GameMapData } from "../../tools/minigames/gameMapManager";
-import type { TeleportLocation } from "../../tools/world/locations";
 import { SkyWars } from "./skywars";
 
 export const SkyWarsMap = {
@@ -13,13 +12,14 @@ export const SkyWarsMap = {
 export type SkyWarsMap = (typeof SkyWarsMap)[keyof typeof SkyWarsMap];
 
 export interface SkyWarsMapData extends GameMapData {
+	readonly facingLocation: Vector3;
 	readonly spawnPoints: Vector3[];
-	readonly waitingRoomSpawn: TeleportLocation;
 }
 
 SkyWars.maps = [
 	{
 		builders: ["Frogzalcoatl"],
+		facingLocation: { x: 0, y: -55, z: 0 },
 		spawnPoints: [
 			{ x: 10, y: -55, z: 46 },
 			{ x: -10, y: -55, z: -46 },
@@ -44,12 +44,7 @@ SkyWars.maps = [
 				id: "frogzalcoatl:skywars/exotic",
 				relativePos: { x: -63, y: -64, z: -63 },
 			},
-			{
-				id: "frogzalcoatl:skywars/waitingArea",
-				relativePos: { x: -9, y: -2, z: -9 },
-			},
 		],
-		waitingRoomSpawn: { pos: { x: 0.5, y: 0, z: 0.5 }, facing: { x: 1.5, y: 0, z: 0.5 } },
-		pos: { x: 0, y: 0, z: 0 },
+		pos: { x: 10000, y: 0, z: 10000 },
 	},
 ];

@@ -12,19 +12,15 @@ export const DuelsMap = {
 export type DuelsMap = (typeof DuelsMap)[keyof typeof DuelsMap];
 
 export interface DuelsMapData extends GameMapData {
-	spawnPoints: {
-		player1: TeleportLocation;
-		player2: TeleportLocation;
-		waitingRoom: TeleportLocation;
-	};
+	readonly spawnPoints: TeleportLocation[];
 }
 
 Duels.maps = [
 	{
 		builders: ["Frogzalcoatl"],
 		name: "Mangrove",
-		spawnPoints: {
-			player1: {
+		spawnPoints: [
+			{
 				facing: {
 					x: -59.5,
 					y: -1,
@@ -36,7 +32,7 @@ Duels.maps = [
 					z: 30.5,
 				},
 			},
-			player2: {
+			{
 				facing: {
 					x: -59.5,
 					y: -1,
@@ -48,17 +44,13 @@ Duels.maps = [
 					z: -22.5,
 				},
 			},
-			waitingRoom: {
-				facing: { x: 0.5, y: 0, z: 1 },
-				pos: { x: 0.5, y: 0, z: 0.5 },
-			},
-		},
+		],
 		structures: [
 			{
 				id: "frogzalcoatl:duels/mangrove",
 				relativePos: { x: -133, y: -3, z: -68 },
 			},
 		],
-		pos: { x: 0, y: 0, z: 0 },
+		pos: { x: 10000, y: 0, z: 10000 },
 	},
 ];

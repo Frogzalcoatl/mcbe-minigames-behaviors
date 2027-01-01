@@ -84,14 +84,18 @@ export class TickingAreaQueue {
 			}
 		}
 		while (job !== undefined && job.endTick <= system.currentTick) {
-			this.#removeTickingArea(job.tickingAreaId, job.chunkCount);
-			this.#activeJobs.extract();
 			if (job.callbacks.onCompletion !== undefined) {
 				job.callbacks.onCompletion();
 			}
+			this.#removeTickingArea(job.tickingAreaId, job.chunkCount);
+			this.#activeJobs.extract();
 			job = this.#activeJobs.top();
 		}
-		if (this.#activeJobs.size === 0 && this.#queuedJobs.length === 0) {
+		if (
+			this.#activeJobs.size === 0 &&
+			this.#loadingJobs.size === 0 &&
+			this.#queuedJobs.length === 0
+		) {
 			this.shutdown();
 		}
 	}

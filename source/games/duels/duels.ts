@@ -3,11 +3,10 @@ import {
 	type Player,
 	PlayerPermissionLevel,
 	type PlayerSpawnAfterEvent,
-	StructureAnimationMode,
 	system,
 	world,
 } from "@minecraft/server";
-import { MinecraftItemTypes } from "@minecraft/vanilla-data";
+import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
 import {
 	onVoteRemoveDefault,
@@ -35,14 +34,17 @@ import {
 	type EliminationSessionEndEvent,
 } from "../../tools/minigames/eliminationSession";
 import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/minigames/game";
-import { GameMapManager } from "../../tools/minigames/gameMapManager";
+import {
+	GameMapFailureReason,
+	GameMapManager,
+	gameMapFailureReasonToString,
+} from "../../tools/minigames/gameMapManager";
 import { spawnSetupForHub, spawnSetupForPvp } from "../../tools/minigames/spawnSetup";
 import { SpectatorManager } from "../../tools/minigames/spectatorManager";
 import { VotingManager } from "../../tools/minigames/votingManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom";
 import { formatTimeSeconds } from "../../tools/ui/textFormatting";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
-import type { TickingAreaQueueLoadEvent } from "../../tools/world/tickingAreaQueue";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { queueWithPlayersWaiting } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
@@ -101,6 +103,9 @@ export class Duels extends Game {
 			minigames.tickingAreas,
 			minigames.structures,
 		);
+		this.mapManager.onLoadStartFailure = this.#onLoadStartFailure;
+		this.mapManager.onLoadStartSuccess = this.#onLoadStartSuccess;
+		this.mapManager.onLoadCompletion = this.#onLoadCompletion;
 		this.mode = DuelsMode.Normal;
 		this.mapVote = new VotingManager("Map Vote");
 		this.mapVote.onVoteSet.subscribe(onVoteSetDefault);
@@ -131,13 +136,7 @@ export class Duels extends Game {
 		this.#playerRepawnInitialized = false;
 		this._state = GameState.Inactive;
 		system.run(() => {
-			const previousMapIndex = getPreviousMapIndex(this.id);
-			if (previousMapIndex === undefined) {
-				this._state = GameState.Open;
-			} else {
-				this.mapIndex = previousMapIndex;
-				this.reset();
-			}
+			this.reset();
 		});
 	}
 
@@ -172,11 +171,6 @@ export class Duels extends Game {
 			player.sendMessage(`§cUnable to join: Game ${gameStateToString(this._state)}`);
 			return GameJoinResult.Failure;
 		}
-		const map = Duels.maps[this.mapIndex];
-		if (map === undefined) {
-			player.sendMessage(`§cUnable to join: Map index ${this.mapIndex} undefined`);
-			return GameJoinResult.Failure;
-		}
 		this.addPlayer(player);
 
 		if (canJoinResult === GameJoinResult.Spectate) {
@@ -197,13 +191,12 @@ export class Duels extends Game {
 		this.#waitingRoom.join(player);
 		this.#updateStateBasedOnWaitingRoom();
 
-		const spawn: TeleportLocation = map.spawnPoints.waitingRoom;
-		teleportLocation(player, spawn, dimension);
+		teleportLocation(player, Duels.waitingRoomSpawn, dimension);
 		player.setSpawnPoint({
 			dimension: dimension,
-			x: spawn.pos.x,
-			y: spawn.pos.y,
-			z: spawn.pos.z,
+			x: Duels.waitingRoomSpawn.pos.x,
+			y: Duels.waitingRoomSpawn.pos.y,
+			z: Duels.waitingRoomSpawn.pos.z,
 		});
 		return GameJoinResult.Success;
 	}
@@ -246,6 +239,9 @@ export class Duels extends Game {
 	}
 
 	protected override onShutdown(): void {
+		for (const p of this.players.getAll()) {
+			sendToHub(p);
+		}
 		this.mapVote.clearVotes();
 		this.modeVote.clearVotes();
 		this.#tasks.clearAll();
@@ -257,55 +253,59 @@ export class Duels extends Game {
 		this.#shutdownPlayerRespawn();
 	}
 
-	#tickingAreaLoad = (event: TickingAreaQueueLoadEvent): void => {
-		const dimension = this.dimension;
-		const map = Duels.maps[this.mapIndex];
-		if (dimension === undefined || map === undefined) {
-			event.cancel = true;
+	#onLoadStartFailure = (reason: GameMapFailureReason): void => {
+		if (reason === GameMapFailureReason.AlreadyQueued) {
 			return;
 		}
-		setPreviousMapIndex(this.id, this.mapIndex);
-		minigames.structures.load(
-			map.structure.id,
-			map.structure.relativeLocation,
-			dimension,
-			StructureAnimationMode.Blocks,
-			5,
+		world.sendMessage(
+			`§4Map Reset failure: "${this.id}" (${gameMapFailureReasonToString(reason)})`,
 		);
-	};
-
-	#tickingAreaOnRemove = (): void => {
-		this._state = GameState.Open;
-		setPreviousMapIndex(this.id, undefined);
-	};
-
-	public reset = (): void => {
-		for (const p of this.players.getAll()) {
-			sendToHub(p);
-		}
 		this.shutdown();
+		this._state = GameState.Inactive;
+	};
+
+	#onLoadStartSuccess = (dimension: Dimension, _map: DuelsMapData): void => {
+		const entities = dimension.getEntities();
+		for (const entity of entities) {
+			if (entity.typeId !== MinecraftEntityTypes.Player) {
+				entity.remove();
+			}
+		}
+	};
+
+	#onLoadCompletion = (): void => {
+		this._state = GameState.Open;
 		const dimension = this.dimension;
 		if (dimension === undefined) {
-			world.sendMessage(
-				`§4Unable to reset Duels "${this.id}": §cInvalid dimension ID "${this.dimensionId}"`,
-			);
 			return;
 		}
-		const map = Duels.maps[this.mapIndex];
-		if (map === undefined) {
-			world.sendMessage(
-				`§4Unable to reset Duels "${this.id}": §cMap index ${this.mapIndex} is undefined`,
-			);
-			return;
+		const entities = dimension.getEntities();
+		for (const entity of entities) {
+			if (entity.typeId !== MinecraftEntityTypes.Player) {
+				entity.remove();
+			}
 		}
+	};
+
+	public reset = (initialReset = false): void => {
+		this.shutdown();
 		this._state = GameState.Resetting;
-		setPreviousMapIndex(this.id, this.mapIndex);
-		minigames.tickingAreas.queue(
-			this.#tickingAreaLoad,
-			this.#tickingAreaOnRemove,
-			[{ dimension, from: map.area.from, to: map.area.to }],
-			100,
-		);
+		if (!initialReset) {
+			const mapsQueued = this.mapManager.queueAllDirtyMaps();
+			if (mapsQueued === 0) {
+				this._state = GameState.Open;
+			}
+			return;
+		}
+		this.mapManager.queueAllMaps();
+		const dimension = this.dimension;
+		if (dimension !== undefined) {
+			minigames.structures.load(
+				"frogzalcoatl:duels/waitingRoom",
+				{ x: -15, y: -2, z: -11 },
+				dimension,
+			);
+		}
 	};
 
 	#outOfTime = (): void => {
@@ -340,16 +340,17 @@ export class Duels extends Game {
 
 	#onCountdownComplete = (_waitingRoom: WaitingRoom): void => {
 		const players = this.players.getAll();
-
 		const dimension = this.dimension;
 		if (dimension === undefined) {
 			this.sendMessage(`§cUnable to start game: Dimension ID ${this.dimensionId} is invalid`);
 			this.reset();
 			return;
 		}
-		const map = Duels.maps[this.mapIndex];
+		const map = this.mapManager.selectedMap;
 		if (map === undefined) {
-			this.sendMessage(`§cUnable to start game: mapIndex ${this.mapIndex} is undefined`);
+			this.sendMessage(
+				`§cUnable to start game: mapIndex ${this.mapManager.selectedMapIndex} is undefined`,
+			);
 			this.reset();
 			return;
 		}
@@ -361,38 +362,50 @@ export class Duels extends Game {
 
 		const modeVoteResult = this.modeVote.getWinner();
 		this.mode = modeVoteResult.winner?.value ?? DuelsMode.Normal;
-		this.sendMessage(
-			`Mode: §e${duelsModeVoteValues[this.mode]?.displayName} §r§7(${modeVoteResult.votes} Vote${modeVoteResult.votes !== 1 ? "s" : ""})`,
-		);
 		const kit = Duels.kits.get(this.mode);
-		const actionbar = "§cFight!";
-		for (const p of players) {
-			p.onScreenDisplay.setActionBar(actionbar);
-			spawnSetupForPvp(p);
-			clearEntityInventory(p);
-			clearEntityEquippable(p);
-			if (kit !== undefined) {
-				minigames.kits.applyKit(p, kit);
-			}
-		}
 
-		const spawnPoints: TeleportLocation[] = [map.spawnPoints.player1, map.spawnPoints.player2];
+		const modeMessage = `Mode: §e${duelsModeVoteValues[this.mode]?.displayName} §r§7(${modeVoteResult.votes} Vote${modeVoteResult.votes !== 1 ? "s" : ""})`;
+		const actionbar = "§cFight!";
 		for (let i = 0; i < players.length; i++) {
 			const player = players[i];
-			const spawnPoint = spawnPoints[i % spawnPoints.length];
 			if (player === undefined) {
 				continue;
 			}
+			const spawnPointIndex = i % map.spawnPoints.length;
+			const spawnPoint = map.spawnPoints[spawnPointIndex];
 			if (spawnPoint === undefined) {
 				this.#addSpectator(player);
 				player.sendMessage(
-					`§cUnable to spawn in game: Invalid spawn point at index ${i % spawnPoints.length}`,
+					`§cUnable to spawn in game: Invalid spawn point at index ${spawnPointIndex}`,
 				);
 				continue;
 			}
 			this.#eliminations.addPlayer(player);
-			teleportLocation(player, spawnPoint, dimension);
+			spawnSetupForPvp(player);
+			clearEntityInventory(player);
+			clearEntityEquippable(player);
+			if (kit !== undefined) {
+				minigames.kits.applyKit(player, kit);
+			}
+			player.teleport(
+				{
+					x: map.pos.x + spawnPoint.pos.x,
+					y: map.pos.y + spawnPoint.pos.y,
+					z: map.pos.z + spawnPoint.pos.z,
+				},
+				{
+					dimension,
+					facingLocation: {
+						x: map.pos.x + spawnPoint.facing.x,
+						y: map.pos.y + spawnPoint.facing.y,
+						z: map.pos.z + spawnPoint.facing.z,
+					},
+				},
+			);
+			player.sendMessage(modeMessage);
+			player.onScreenDisplay.setActionBar(actionbar);
 		}
+		this.mapManager.setMapDirty(this.mapManager.selectedMapIndex);
 
 		if (this.#eliminations.players.size < this.#waitingRoom.minPlayers) {
 			this.sendMessage("§cUnable to start game: Not enough players");
@@ -400,8 +413,16 @@ export class Duels extends Game {
 			return;
 		}
 
-		this.#spectators.bounds.from = map.area.from;
-		this.#spectators.bounds.to = map.area.to;
+		const spectatorBounds = this.mapManager.mapBounds(map);
+		// Give spectators some extra room to fly out
+		spectatorBounds.min.x -= 32;
+		spectatorBounds.min.y -= 32;
+		spectatorBounds.min.z -= 32;
+		spectatorBounds.max.x += 32;
+		spectatorBounds.max.y += 32;
+		spectatorBounds.max.z += 32;
+		this.#spectators.bounds.from = spectatorBounds.min;
+		this.#spectators.bounds.to = spectatorBounds.max;
 
 		this.#timer.reset();
 		this.#timer.start();
@@ -411,7 +432,6 @@ export class Duels extends Game {
 		});
 		this.#initPlayerRespawn();
 		this._state = GameState.Active;
-		setPreviousMapIndex(this.id, this.mapIndex);
 
 		this.#tasks.timeout(() => {
 			// Playing sound at spawnPoint.pos did not work
@@ -498,4 +518,8 @@ export class Duels extends Game {
 
 	public static maps: DuelsMapData[];
 	public static readonly kits = new Map<DuelsMode, Kit>();
+	public static readonly waitingRoomSpawn: TeleportLocation = {
+		facing: { x: 0.5, y: 0, z: 1 },
+		pos: { x: 0.5, y: 0, z: 0.5 },
+	};
 }

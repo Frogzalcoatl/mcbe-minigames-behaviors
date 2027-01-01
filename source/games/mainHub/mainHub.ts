@@ -25,6 +25,7 @@ import {
 	getGameTypeInfo,
 	queueGameType,
 	registerGameTypeInfo,
+	sendToHub,
 } from "../shared/gameTypes";
 import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
@@ -90,7 +91,11 @@ export class MainHub extends Game {
 		return this.dimension !== undefined ? GameJoinResult.Success : GameJoinResult.Failure;
 	}
 
-	public reset(): void {
+	public reset(initialReset = false): void {
+		this.shutdown();
+		if (!initialReset) {
+			return;
+		}
 		const dimension = this.dimension;
 		if (dimension === undefined) {
 			world.sendMessage(
@@ -98,15 +103,21 @@ export class MainHub extends Game {
 			);
 			return;
 		}
-		const loadPos: Vector3 = {
-			x: this.spawn.pos.x - 28,
-			y: this.spawn.pos.y - 22,
-			z: this.spawn.pos.z - 29,
-		};
-		minigames.structures.load("frogzalcoatl:lobby/frogland", loadPos, dimension);
+		minigames.structures.load(
+			"frogzalcoatl:lobby/frogland",
+			{
+				x: this.spawn.pos.x - 28,
+				y: this.spawn.pos.y - 22,
+				z: this.spawn.pos.z - 29,
+			},
+			dimension,
+		);
 	}
 
 	protected override onShutdown(): void {
+		for (const p of this.players.getAll()) {
+			sendToHub(p);
+		}
 		this.#persistentEntities.stop();
 	}
 

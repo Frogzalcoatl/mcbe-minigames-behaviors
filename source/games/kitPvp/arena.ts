@@ -123,12 +123,11 @@ export class KitPvpArena extends Game {
 		minigames.kits.untrackEntity(playerId);
 	}
 
-	public reset(): void {
-		for (const p of this.players.getAll()) {
-			sendToHub(p);
+	public reset(initialReset = false): void {
+		this.shutdown();
+		if (!initialReset) {
+			return;
 		}
-		this.clearPlayers();
-		this.killTracker.clearPlayers();
 		const dimension = this.dimension;
 		if (dimension === undefined) {
 			world.sendMessage(
@@ -140,6 +139,9 @@ export class KitPvpArena extends Game {
 	}
 
 	protected override onShutdown(): void {
+		for (const p of this.players.getAll()) {
+			sendToHub(p);
+		}
 		this.killTracker.shutdown();
 	}
 

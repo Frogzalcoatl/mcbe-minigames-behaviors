@@ -133,7 +133,7 @@ export abstract class Game {
 	public abstract canJoin(player: Player): GameJoinResult;
 	protected onLeave(_playerId: string, _playerName: string, _disconnected: boolean): void {}
 	protected onShutdown(): void {}
-	public abstract reset(): void;
+	public abstract reset(initialReset: boolean): void;
 
 	public leave(player: Player): void {
 		if (!this.#removePlayer(player)) {
@@ -148,8 +148,8 @@ export abstract class Game {
 	};
 
 	public shutdown(): void {
-		this.clearPlayers();
 		this.onShutdown();
+		this.clearPlayers();
 	}
 
 	public sendMessage(message: string): void {

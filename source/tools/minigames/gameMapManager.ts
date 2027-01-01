@@ -21,6 +21,21 @@ export const GameMapFailureReason = {
 } as const;
 export type GameMapFailureReason = (typeof GameMapFailureReason)[keyof typeof GameMapFailureReason];
 
+export function gameMapFailureReasonToString(reason: GameMapFailureReason): string {
+	switch (reason) {
+		case GameMapFailureReason.InvalidDimension:
+			return "Invalid Dimension";
+		case GameMapFailureReason.InvalidMapIndex:
+			return "Invalid Map Index";
+		case GameMapFailureReason.TickingAreaLoadError:
+			return "Ticking Area Load Error";
+		case GameMapFailureReason.AlreadyQueued:
+			return "Already Queued";
+		default:
+			return "Unknown";
+	}
+}
+
 export interface CleanGameMap<MapData extends GameMapData> {
 	readonly index: number;
 	readonly map: MapData;
@@ -68,6 +83,10 @@ export class GameMapManager<MapData extends GameMapData> {
 
 	public get worldDynamicPropertyId(): string {
 		return `frogzalcoatl:maps_dirty_${this.#game.id}`;
+	}
+
+	public get queuedIndices(): SetIterator<number> {
+		return this.#queuedIndices.values();
 	}
 
 	#getDurationTicks(map: MapData): number {
@@ -128,11 +147,11 @@ export class GameMapManager<MapData extends GameMapData> {
 		return maps;
 	}
 
-	public mapSize(map: MapData): Vector3 {
+	public mapBounds(map: MapData): { min: Vector3; max: Vector3 } {
 		let i = 0;
 		let currentStructure = map.structures[i];
 		if (currentStructure === undefined) {
-			return { x: 0, y: 0, z: 0 };
+			return { max: { x: 0, y: 0, z: 0 }, min: { x: 0, y: 0, z: 0 } };
 		}
 		let minX = currentStructure.relativePos.x;
 		let minY = currentStructure.relativePos.y;
@@ -152,11 +171,69 @@ export class GameMapManager<MapData extends GameMapData> {
 			currentStructure = map.structures[i];
 		}
 		return {
-			x: maxX - minX,
-			y: maxY - minY,
-			z: maxZ - minZ,
+			max: {
+				x: maxX + map.pos.x,
+				y: maxY + map.pos.y,
+				z: maxZ + map.pos.z,
+			},
+			min: {
+				x: minX + map.pos.x,
+				y: minY + map.pos.y,
+				z: minZ + map.pos.z,
+			},
 		};
 	}
+
+	public mapSize(map: MapData): Vector3 {
+		const bounds = this.mapBounds(map);
+		return {
+			x: bounds.max.x - bounds.min.x,
+			y: bounds.max.y - bounds.min.y,
+			z: bounds.max.z - bounds.min.z,
+		};
+	}
+
+	#onCompletion = (index: number): void => {
+		this.#setMapClean(index);
+		this.#queuedIndices.delete(index);
+		if (this.onLoadCompletion !== null) {
+			this.onLoadCompletion();
+		}
+	};
+
+	#onFailure = (index: number): void => {
+		this.#queuedIndices.delete(index);
+		if (this.onLoadStartFailure !== null) {
+			this.onLoadStartFailure(GameMapFailureReason.TickingAreaLoadError);
+		}
+	};
+
+	#onLoad = (map: MapData, event: TickingAreaQueueLoadEvent, durationTicks: number): void => {
+		const dimension = this.#game.dimension;
+		if (dimension === undefined) {
+			if (this.onLoadStartFailure !== null) {
+				this.onLoadStartFailure(GameMapFailureReason.InvalidDimension);
+			}
+			event.cancel = true;
+			return;
+		}
+		for (const structure of map.structures) {
+			this.#structureSchemaManager.load(
+				structure.id,
+				{
+					x: structure.relativePos.x + map.pos.x,
+					y: structure.relativePos.y + map.pos.y,
+					z: structure.relativePos.z + map.pos.z,
+				},
+				dimension,
+				StructureAnimationMode.Blocks,
+				Math.floor(durationTicks / 20),
+			);
+		}
+		if (this.onLoadStartSuccess !== null) {
+			this.onLoadStartSuccess(dimension, map);
+		}
+	};
 
 	public queueMapIndex(index: number): boolean {
 		if (this.#queuedIndices.has(index)) {
@@ -179,72 +256,56 @@ export class GameMapManager<MapData extends GameMapData> {
 			}
 			return false;
 		}
-		const to = this.mapSize(map);
-		to.x += map.pos.x;
-		to.y += map.pos.y;
-		to.z += map.pos.z;
-		this.setMapDirty(index);
-		this.#queuedIndices.add(index);
 		const onCompletion = (): void => {
-			this.#setMapClean(index);
-			this.#queuedIndices.delete(index);
-			if (this.onLoadCompletion !== null) {
-				this.onLoadCompletion();
-			}
+			this.#onCompletion(index);
 		};
 		const onFailure = (): void => {
-			this.#queuedIndices.delete(index);
-			if (this.onLoadStartFailure !== null) {
-				this.onLoadStartFailure(GameMapFailureReason.TickingAreaLoadError);
-			}
+			this.#onFailure(index);
 		};
+		const durationTicks = this.#getDurationTicks(map);
 		const onLoad = (event: TickingAreaQueueLoadEvent): void => {
-			const dimension = this.#game.dimension;
-			if (dimension === undefined) {
-				if (this.onLoadStartFailure !== null) {
-					this.onLoadStartFailure(GameMapFailureReason.InvalidDimension);
-				}
-				event.cancel = true;
-				return;
-			}
-			const durationTicks = this.#getDurationTicks(map);
-			for (const structure of map.structures) {
-				this.#structureSchemaManager.load(
-					structure.id,
-					structure.relativePos,
-					dimension,
-					StructureAnimationMode.Blocks,
-					durationTicks,
-				);
-			}
-			if (this.onLoadStartSuccess !== null) {
-				this.onLoadStartSuccess(dimension, map);
-			}
+			this.#onLoad(map, event, durationTicks);
 		};
+		this.setMapDirty(index);
+		this.#queuedIndices.add(index);
+		const bounds = this.mapBounds(map);
 		return this.#tickingAreaQueue.queue(
-			{ dimension: dimension, from: map.pos, to },
-			this.#getDurationTicks(map),
+			{ dimension: dimension, from: bounds.min, to: bounds.max },
+			durationTicks,
 			{ onCompletion, onFailure, onLoad },
 		);
 	}
 
-	public queueAllDirtyMaps(): void {
+	public queueAllDirtyMaps(): number {
+		const dimension = this.#game.dimension;
+		if (dimension === undefined) {
+			return 0;
+		}
+		const value = world.getDynamicProperty(this.worldDynamicPropertyId);
+		if (value === undefined) {
+			return 0;
+		}
+		if (typeof value !== "number") {
+			world.setDynamicProperty(this.worldDynamicPropertyId, undefined);
+			return 0;
+		}
+		let amount = 0;
+		for (let i = 0; i < this.#mapList.length; i++) {
+			if (bitTest(value, i)) {
+				this.queueMapIndex(i);
+				amount++;
+			}
+		}
+		return amount;
+	}
+
+	public queueAllMaps(): void {
 		const dimension = this.#game.dimension;
 		if (dimension === undefined) {
 			return;
 		}
-		const value = world.getDynamicProperty(this.worldDynamicPropertyId);
-		if (value === undefined) {
-			return;
-		}
-		if (typeof value !== "number") {
-			world.setDynamicProperty(this.worldDynamicPropertyId, undefined);
-			return;
-		}
 		for (let i = 0; i < this.#mapList.length; i++) {
-			if (bitTest(value, i)) {
-				this.queueMapIndex(i);
-			}
+			this.queueMapIndex(i);
 		}
 	}
 }

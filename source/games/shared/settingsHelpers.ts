@@ -22,7 +22,7 @@ import { type GameType, type GameTypeInfo, getGameTypeInfo } from "./gameTypes";
 function resetAll(instances: readonly Game[], info: GameTypeInfo): void {
 	world.sendMessage(`§6Resetting all ${info.displayName} instances!`);
 	for (const game of instances) {
-		game.reset();
+		game.reset(true);
 	}
 	return;
 }
@@ -32,7 +32,7 @@ function resetInstance(viewer: Player, instance: Game | undefined, info: GameTyp
 		viewer.sendMessage("§cNo valid instance selected");
 	} else {
 		world.sendMessage(`§6Resetting ${info.displayName} instance: §e${instance.id}`);
-		instance.reset();
+		instance.reset(true);
 	}
 }
 

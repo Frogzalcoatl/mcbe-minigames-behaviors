@@ -4,7 +4,6 @@ import {
 	type Player,
 	PlayerPermissionLevel,
 	type PlayerSpawnAfterEvent,
-	StructureAnimationMode,
 	system,
 	type Vector3,
 	world,
@@ -31,13 +30,16 @@ import {
 	type EliminationSessionEndEvent,
 } from "../../tools/minigames/eliminationSession";
 import { Game, GameJoinResult, GameState, gameStateToString } from "../../tools/minigames/game";
-import { GameMapManager } from "../../tools/minigames/gameMapManager";
+import {
+	GameMapFailureReason,
+	GameMapManager,
+	gameMapFailureReasonToString,
+} from "../../tools/minigames/gameMapManager";
 import { spawnSetupForHub, spawnSetupForPvp } from "../../tools/minigames/spawnSetup";
 import { SpectatorManager } from "../../tools/minigames/spectatorManager";
 import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom";
 import { formatTimeSeconds } from "../../tools/ui/textFormatting";
-import { teleportLocation } from "../../tools/world/locations";
-import type { TickingAreaQueueLoadEvent } from "../../tools/world/tickingAreaQueue";
+import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
 import { queueWithPlayersWaiting } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
@@ -81,6 +83,9 @@ export class SkyWars extends Game {
 			minigames.tickingAreas,
 			minigames.structures,
 		);
+		this.mapManager.onLoadStartFailure = this.#onLoadStartFailure;
+		this.mapManager.onLoadStartSuccess = this.#onLoadStartSuccess;
+		this.mapManager.onLoadCompletion = this.#onLoadCompletion;
 		this.durationSeconds = 600;
 		this.#tasks = new TaskGroup();
 		this.#waitingRoom = new WaitingRoom({
@@ -140,11 +145,6 @@ export class SkyWars extends Game {
 			player.sendMessage(`§cUnable to join: Game ${gameStateToString(this._state)}`);
 			return GameJoinResult.Failure;
 		}
-		const map = SkyWars.maps[this.mapIndex];
-		if (map === undefined) {
-			player.sendMessage(`§cUnable to join: Map index ${this.mapIndex} undefined`);
-			return GameJoinResult.Failure;
-		}
 		this.addPlayer(player);
 
 		if (canJoinResult === GameJoinResult.Spectate) {
@@ -163,13 +163,12 @@ export class SkyWars extends Game {
 		this.#waitingRoom.join(player);
 		this.#updateStateBasedOnWaitingRoom();
 
-		const spawn = map.waitingRoomSpawn;
-		teleportLocation(player, spawn, dimension);
+		teleportLocation(player, SkyWars.waitingRoomSpawn, dimension);
 		player.setSpawnPoint({
 			dimension: dimension,
-			x: spawn.pos.x,
-			y: spawn.pos.y,
-			z: spawn.pos.z,
+			x: SkyWars.waitingRoomSpawn.pos.x,
+			y: SkyWars.waitingRoomSpawn.pos.y,
+			z: SkyWars.waitingRoomSpawn.pos.z,
 		});
 		return GameJoinResult.Success;
 	}
@@ -209,6 +208,9 @@ export class SkyWars extends Game {
 	}
 
 	protected override onShutdown(): void {
+		for (const p of this.players.getAll()) {
+			sendToHub(p);
+		}
 		this.#tasks.clearAll();
 		this.#waitingRoom.shutdown();
 		this.#timer.shutdown();
@@ -218,66 +220,49 @@ export class SkyWars extends Game {
 		this.#shutdownPlayerRespawn();
 	}
 
-	#tickingAreaOnLoad = (event: TickingAreaQueueLoadEvent): void => {
-		const dimension = this.dimension;
-		const map = SkyWars.maps[this.mapIndex];
-		if (dimension === undefined || map === undefined) {
-			event.cancel = true;
+	#onLoadStartFailure = (reason: GameMapFailureReason): void => {
+		if (reason === GameMapFailureReason.AlreadyQueued) {
 			return;
 		}
+		world.sendMessage(
+			`§4Map Reset failure: "${this.id}" (${gameMapFailureReasonToString(reason)})`,
+		);
+		this.shutdown();
+		this._state = GameState.Inactive;
+	};
+
+	#onLoadStartSuccess = (dimension: Dimension, _map: SkyWarsMapData): void => {
 		const entities = dimension.getEntities();
-		for (const e of entities) {
-			if (e.typeId !== MinecraftEntityTypes.Player) {
-				e.remove();
+		for (const entity of entities) {
+			if (entity.typeId !== MinecraftEntityTypes.Player) {
+				entity.remove();
 			}
 		}
-		setPreviousMapIndex(this.id, this.mapIndex);
-		minigames.structures.load(
-			map.waitingRoomStructure.id,
-			map.waitingRoomStructure.relativeLocation,
-			dimension,
-		);
-		minigames.structures.load(
-			map.mapStructure.id,
-			map.mapStructure.relativeLocation,
-			dimension,
-			StructureAnimationMode.Blocks,
-			10,
-		);
 	};
 
-	#tickingAreaOnRemove = (): void => {
+	#onLoadCompletion = (): void => {
 		this._state = GameState.Open;
-		setPreviousMapIndex(this.id, undefined);
 	};
 
-	public reset = (): void => {
-		for (const p of this.players.getAll()) {
-			sendToHub(p);
-		}
+	public reset = (initialReset = false): void => {
 		this.shutdown();
-		const dimension = this.dimension;
-		if (dimension === undefined) {
-			world.sendMessage(
-				`§4Unable to reset SkyWars "${this.id}": §cInvalid dimension ID "${this.dimensionId}"`,
-			);
-			return;
-		}
-		const map = SkyWars.maps[this.mapIndex];
-		if (map === undefined) {
-			world.sendMessage(
-				`§4Unable to reset SkyWars "${this.id}": §cMap index ${this.mapIndex} is undefined`,
-			);
-			return;
-		}
 		this._state = GameState.Resetting;
-		setPreviousMapIndex(this.id, this.mapIndex);
-		minigames.tickingAreas.queue(
-			this.#tickingAreaOnLoad,
-			this.#tickingAreaOnRemove,
-			[{ dimension, from: map.area.from, to: map.area.to }],
-			600,
-		);
+		if (!initialReset) {
+			const mapsQueued = this.mapManager.queueAllDirtyMaps();
+			if (mapsQueued === 0) {
+				this._state = GameState.Open;
+			}
+			return;
+		}
+		this.mapManager.queueAllMaps();
+		const dimension = this.dimension;
+		if (dimension !== undefined) {
+			minigames.structures.load(
+				"frogzalcoatl:skywars/waitingRoom",
+				{ x: -9, y: -2, z: -9 },
+				dimension,
+			);
+		}
 	};
 
 	#outOfTime = (): void => {
@@ -312,16 +297,17 @@ export class SkyWars extends Game {
 
 	#onCountdownComplete = (_waitingRoom: WaitingRoom): void => {
 		const players = this.players.getAll();
-
 		const dimension = this.dimension;
 		if (dimension === undefined) {
 			this.sendMessage(`§cUnable to start game: Dimension ID ${this.dimensionId} is invalid`);
 			this.reset();
 			return;
 		}
-		const map = SkyWars.maps[this.mapIndex];
+		const map = this.mapManager.selectedMap;
 		if (map === undefined) {
-			this.sendMessage(`§cUnable to start game: mapIndex ${this.mapIndex} is undefined`);
+			this.sendMessage(
+				`§cUnable to start game: mapIndex ${this.mapManager.selectedMapIndex} is undefined`,
+			);
 			this.reset();
 			return;
 		}
@@ -331,25 +317,21 @@ export class SkyWars extends Game {
 			return;
 		}
 
+		const facingLocation: Vector3 = {
+			x: map.pos.x + map.facingLocation.x,
+			y: map.pos.y + map.facingLocation.y,
+			z: map.pos.z + map.facingLocation.z,
+		};
 		const actionbar = "§cFight!";
-		for (const p of players) {
-			p.onScreenDisplay.setActionBar(actionbar);
-			spawnSetupForPvp(p);
-			clearEntityInventory(p);
-			clearEntityEquippable(p);
-		}
-
-		const spawnPoints = map.spawnPoints;
-		const randomSpawnpointIndex = Math.floor(Math.random() * spawnPoints.length);
-		const facingLocation: Vector3 = { x: 0, y: -55, z: 0 };
+		const randomSpawnpointIndex = Math.floor(Math.random() * map.spawnPoints.length);
 		for (let i = 0; i < players.length; i++) {
 			const player = players[i];
 			if (player === undefined) {
 				continue;
 			}
-			const spawnPointIndex = (randomSpawnpointIndex + i) % spawnPoints.length;
-			const currentSpawn = map.spawnPoints[spawnPointIndex];
-			if (currentSpawn === undefined) {
+			const spawnPointIndex = (randomSpawnpointIndex + i) % map.spawnPoints.length;
+			const spawnPoint = map.spawnPoints[spawnPointIndex];
+			if (spawnPoint === undefined) {
 				this.#addSpectator(player);
 				player.sendMessage(
 					`§cUnable to spawn in game: Invalid spawn point at index ${spawnPointIndex}`,
@@ -357,15 +339,38 @@ export class SkyWars extends Game {
 				continue;
 			}
 			this.#eliminations.addPlayer(player);
-			player.teleport(currentSpawn, { dimension, facingLocation });
+			spawnSetupForPvp(player);
+			clearEntityInventory(player);
+			clearEntityEquippable(player);
 			player.setGameMode(GameMode.Survival);
+			player.teleport(
+				{
+					x: map.pos.x + spawnPoint.x,
+					y: map.pos.y + spawnPoint.y,
+					z: map.pos.z + spawnPoint.z,
+				},
+				{ dimension, facingLocation },
+			);
+			player.onScreenDisplay.setActionBar(actionbar);
 		}
+		this.mapManager.setMapDirty(this.mapManager.selectedMapIndex);
 
 		if (this.#eliminations.players.size < this.#waitingRoom.minPlayers) {
 			this.sendMessage("§cUnable to start game: Not enough players");
 			this.reset();
 			return;
 		}
+
+		const spectatorBounds = this.mapManager.mapBounds(map);
+		// Give spectators some extra room to fly out
+		spectatorBounds.min.x -= 32;
+		spectatorBounds.min.y -= 32;
+		spectatorBounds.min.z -= 32;
+		spectatorBounds.max.x += 32;
+		spectatorBounds.max.y += 32;
+		spectatorBounds.max.z += 32;
+		this.#spectators.bounds.from = spectatorBounds.min;
+		this.#spectators.bounds.to = spectatorBounds.max;
 
 		this.#timer.reset();
 		this.#timer.start();
@@ -375,7 +380,6 @@ export class SkyWars extends Game {
 		});
 		this.#initPlayerRespawn();
 		this._state = GameState.Active;
-		setPreviousMapIndex(this.id, this.mapIndex);
 
 		this.#tasks.timeout(() => {
 			const sound = "note.chime";
@@ -450,4 +454,8 @@ export class SkyWars extends Game {
 	};
 
 	public static maps: SkyWarsMapData[];
+	public static readonly waitingRoomSpawn: TeleportLocation = {
+		facing: { x: 1.5, y: 0, z: 0.5 },
+		pos: { x: 0.5, y: 0, z: 0.5 },
+	};
 }
