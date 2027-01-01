@@ -14,7 +14,7 @@ import {
 	MinecraftEntityTypes,
 	MinecraftItemTypes,
 } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { KillTracker } from "../../tools/combat/killTracker";
 import { decrementMainhandItem } from "../../tools/entities/componentUtils";
 import { spreadParticles } from "../../tools/entities/particles";
@@ -58,7 +58,7 @@ world.afterEvents.entityLoad.subscribe((event) => {
 	}
 });
 
-minigames.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
+frogland.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	if (event.source.getGameMode() !== GameMode.Creative) {
 		decrementMainhandItem(event.source);
 	}

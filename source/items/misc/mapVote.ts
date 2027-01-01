@@ -7,7 +7,7 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { getGameTypeInfo } from "../../games/shared/gameTypes";
 import { Game } from "../../tools/minigames/game";
 
@@ -28,11 +28,11 @@ function form(player: Player): void {
 	info.mapVote(player, currentGame);
 }
 
-minigames.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
+frogland.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	form(event.source);
 });
 
-minigames.items.events.registerItemSwing(
+frogland.items.events.registerItemSwing(
 	typeId,
 	nameTag,
 	(event: PlayerSwingStartAfterEvent): void => {
@@ -44,7 +44,7 @@ world.afterEvents.worldLoad.subscribe(() => {
 	const item = new ItemStack(typeId);
 	item.nameTag = nameTag;
 	item.lockMode = ItemLockMode.inventory;
-	minigames.items.cache.set(itemMapVote, item);
+	frogland.items.cache.set(itemMapVote, item);
 });
 
 export const itemMapVote = "frogzalcoatl:map_vote";

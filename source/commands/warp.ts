@@ -8,7 +8,7 @@ import {
 	type StartupEvent,
 	system,
 } from "@minecraft/server";
-import { minigames } from "../config";
+import { frogland } from "../config";
 import { getPlayerFromOrigin } from "../tools/commands/commandOrigin";
 import { Game, GameJoinResult } from "../tools/minigames/game";
 
@@ -17,7 +17,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 		{
 			description: "Warp to another player.",
 			mandatoryParameters: [{ name: "player", type: CustomCommandParamType.PlayerSelector }],
-			name: `${minigames.namespace}:warp`,
+			name: `${frogland.namespace}:warp`,
 			permissionLevel: CommandPermissionLevel.Any,
 		},
 		(origin: CustomCommandOrigin, players: Player[]): CustomCommandResult => {

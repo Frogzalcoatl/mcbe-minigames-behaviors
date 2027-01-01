@@ -1,6 +1,6 @@
 import { EntityComponentTypes, type Player, PlayerPermissionLevel, world } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { uiKitPvpSelect } from "../../gui/ui/kitPvpSelect";
 import { itemKitPvpSelect } from "../../items/kitPvp/kitPvpSelect";
 import { itemPreferences } from "../../items/misc/preferences";
@@ -44,7 +44,7 @@ export class KitPvpHub extends Game {
 	readonly #persistentEntities: PersistentEntityManager;
 
 	public constructor(id: string, arenaId: string) {
-		super(id, GameType.KitPvpHub, minigames.dimensions.register(id));
+		super(id, GameType.KitPvpHub, frogland.dimensions.register(id));
 		this.kits = [];
 		this.arenaId = arenaId;
 		this.#persistentEntities = new PersistentEntityManager(() => this.dimension);
@@ -65,11 +65,11 @@ export class KitPvpHub extends Game {
 		});
 		const inventory = player.getComponent(EntityComponentTypes.Inventory);
 		if (inventory !== undefined) {
-			inventory.container.setItem(2, minigames.items.cache.get(itemPreferences));
-			inventory.container.setItem(4, minigames.items.cache.get(itemTeleporter));
-			inventory.container.setItem(6, minigames.items.cache.get(itemKitPvpSelect));
+			inventory.container.setItem(2, frogland.items.cache.get(itemPreferences));
+			inventory.container.setItem(4, frogland.items.cache.get(itemTeleporter));
+			inventory.container.setItem(6, frogland.items.cache.get(itemKitPvpSelect));
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-				inventory.container.setItem(0, minigames.items.cache.get(itemSettings));
+				inventory.container.setItem(0, frogland.items.cache.get(itemSettings));
 			}
 		}
 		player.setSpawnPoint({
@@ -99,7 +99,7 @@ export class KitPvpHub extends Game {
 			);
 			return;
 		}
-		minigames.structures.load(
+		frogland.structures.load(
 			"frogzalcoatl:lobby/darkHouse",
 			{ x: -23, y: -6, z: -21 },
 			dimension,

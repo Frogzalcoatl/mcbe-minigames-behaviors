@@ -1,5 +1,5 @@
 import { GameMode, Player, world } from "@minecraft/server";
-import { minigames } from "../config";
+import { frogland } from "../config";
 import { deathLocationTeleport } from "../tools/combat/deathLocationTracker";
 import type {
 	EliminationEvent,
@@ -12,7 +12,7 @@ import type { Team } from "../tools/minigames/teams/team";
 function onRespawnTick(event: PlayerRespawnTickEvent): void {
 	if (event.isInitialTick) {
 		event.player.setGameMode(GameMode.Spectator);
-		const deathLocation = minigames.deathLocations.getDeathLocation(event.player.id);
+		const deathLocation = frogland.deathLocations.getDeathLocation(event.player.id);
 		if (deathLocation !== undefined) {
 			deathLocationTeleport(event.player, deathLocation);
 		}

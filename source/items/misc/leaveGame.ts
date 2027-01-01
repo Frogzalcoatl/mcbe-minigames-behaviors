@@ -6,17 +6,17 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { sendToHub } from "../../games/shared/gameTypes";
 
 const typeId: string = MinecraftItemTypes.RedDye;
 const nameTag: string = "§r§cLeave";
 
-minigames.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
+frogland.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	sendToHub(event.source);
 });
 
-minigames.items.events.registerItemSwing(
+frogland.items.events.registerItemSwing(
 	typeId,
 	nameTag,
 	(event: PlayerSwingStartAfterEvent): void => {
@@ -28,7 +28,7 @@ world.afterEvents.worldLoad.subscribe(() => {
 	const item = new ItemStack(typeId);
 	item.nameTag = nameTag;
 	item.lockMode = ItemLockMode.inventory;
-	minigames.items.cache.set(itemLeaveGame, item);
+	frogland.items.cache.set(itemLeaveGame, item);
 });
 
 export const itemLeaveGame = "frogzalcoatl:leave_game";

@@ -7,7 +7,7 @@ import {
 } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { getGameTypeInfo } from "../../games/shared/gameTypes";
 import { Game } from "../../tools/minigames/game";
 import {
@@ -49,7 +49,7 @@ async function form(player: Player, onClose?: (player: Player) => void): Promise
 		"minecraft:overworld",
 		"minecraft:nether",
 		"minecraft:the_end",
-		...minigames.dimensions.getAll(),
+		...frogland.dimensions.getAll(),
 	];
 	for (const id of dimensionIds) {
 		form.button(`${id}\nClick to Warp!`, getFormIcon(id));
@@ -118,7 +118,7 @@ function container(player: Player, onClose?: (player: Player) => void): void {
 		"minecraft:overworld",
 		"minecraft:nether",
 		"minecraft:the_end",
-		...minigames.dimensions.getAll(),
+		...frogland.dimensions.getAll(),
 	];
 	ui.beforeOpen = (event: ContainerUiBeforeOpenEvent): void => {
 		const itemCount = Math.min(dimensionIds.length, 54);

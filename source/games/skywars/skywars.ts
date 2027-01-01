@@ -9,7 +9,7 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { eliminationSessionPlacementMessage } from "../../eventHandlers/eliminationSession";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
 import { itemLeaveGame } from "../../items/misc/leaveGame";
@@ -79,12 +79,12 @@ export class SkyWars extends Game {
 	readonly #persistentEntityManager: PersistentEntityManager;
 
 	public constructor(id: string) {
-		super(id, GameType.SkyWars, minigames.dimensions.register(id));
+		super(id, GameType.SkyWars, frogland.dimensions.register(id));
 		this.mapManager = new GameMapManager(
 			this,
 			SkyWars.maps,
-			minigames.tickingAreas,
-			minigames.structures,
+			frogland.tickingAreas,
+			frogland.structures,
 		);
 		this.mapManager.onLoadStartFailure = this.#onLoadStartFailure;
 		this.mapManager.onLoadStartSuccess = this.#onLoadStartSuccess;
@@ -158,9 +158,9 @@ export class SkyWars extends Game {
 
 		const components = spawnSetupForHub(player);
 		if (components.inventory !== undefined) {
-			components.inventory.container.setItem(8, minigames.items.cache.get(itemLeaveGame));
+			components.inventory.container.setItem(8, frogland.items.cache.get(itemLeaveGame));
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-				components.inventory.container.setItem(0, minigames.items.cache.get(itemSettings));
+				components.inventory.container.setItem(0, frogland.items.cache.get(itemSettings));
 			}
 		}
 
@@ -266,7 +266,7 @@ export class SkyWars extends Game {
 		this.mapManager.queueAllMaps();
 		const dimension = this.dimension;
 		if (dimension !== undefined) {
-			minigames.structures.load(
+			frogland.structures.load(
 				"frogzalcoatl:skywars/waitingRoom",
 				{ x: -9, y: -2, z: -9 },
 				dimension,
@@ -419,7 +419,7 @@ export class SkyWars extends Game {
 	#playerRespawn = (event: PlayerSpawnAfterEvent): void => {
 		if (!event.initialSpawn && this.players.has(event.player)) {
 			this.#addSpectator(event.player);
-			const deathLocation = minigames.deathLocations.getDeathLocation(event.player.id);
+			const deathLocation = frogland.deathLocations.getDeathLocation(event.player.id);
 			if (deathLocation !== undefined) {
 				deathLocationTeleport(event.player, deathLocation);
 			}

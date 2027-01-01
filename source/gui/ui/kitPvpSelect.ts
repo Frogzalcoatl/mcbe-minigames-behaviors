@@ -1,7 +1,7 @@
 import { ItemLockMode, ItemStack, type Player } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { KitPvpArena } from "../../games/kitPvp/arena";
 import { KitPvpHub } from "../../games/kitPvp/hub";
 import type { Kit } from "../../tools/combat/kitManager";
@@ -24,7 +24,7 @@ function joinArena(player: Player, arena: KitPvpArena, selectedKit?: Kit): GameJ
 	}
 	clearEntityInventory(player);
 	clearEntityEquippable(player);
-	minigames.kits.applyKit(player, selectedKit);
+	frogland.kits.applyKit(player, selectedKit);
 	return GameJoinResult.Success;
 }
 

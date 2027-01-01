@@ -1,6 +1,6 @@
 import { GameMode, Player, world } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { deathMessageFromEvent } from "../../tools/combat/deathMessages";
 import {
 	KillTracker,
@@ -54,7 +54,7 @@ export class KitPvpArena extends Game {
 	public healthOnKill: number;
 
 	public constructor(id: string, hubId: string) {
-		super(id, GameType.KitPvpArena, minigames.dimensions.register(hubId));
+		super(id, GameType.KitPvpArena, frogland.dimensions.register(hubId));
 		this.spawnPoints = [];
 		this.hubId = hubId;
 		this.killTracker = new KillTracker(140);
@@ -118,7 +118,7 @@ export class KitPvpArena extends Game {
 			}
 		}
 		this.killTracker.removePlayer(playerId);
-		minigames.kits.untrackEntity(playerId);
+		frogland.kits.untrackEntity(playerId);
 	}
 
 	public reset(initialReset = false): void {
@@ -133,7 +133,7 @@ export class KitPvpArena extends Game {
 			);
 			return;
 		}
-		minigames.structures.load("ghostly:kitPvp", { x: 128, y: 0, z: 128 }, dimension);
+		frogland.structures.load("ghostly:kitPvp", { x: 128, y: 0, z: 128 }, dimension);
 	}
 
 	protected override onShutdown(): void {
@@ -146,7 +146,7 @@ export class KitPvpArena extends Game {
 	#onDeath = (event: KillTrackerDeathEvent): void => {
 		const result = deathMessageFromEvent(event);
 		this.sendMessage(result.deathMessage);
-		minigames.kits.handleDeath(result.deadPlayer ?? null, result.killer);
+		frogland.kits.handleDeath(result.deadPlayer ?? null, result.killer);
 		if (result.killer !== null) {
 			changeEntityHealth(result.killer, this.healthOnKill);
 		}

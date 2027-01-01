@@ -1,14 +1,14 @@
 import { CommandPermissionLevel } from "@minecraft/server";
-import { Minigames } from "./minigames";
+import { FrogLand } from "./frogland";
 
-// biome-ignore lint/style/useExportsLast: Non export line "minigames.init()" is needed
-export const minigames = new Minigames({
+// biome-ignore lint/style/useExportsLast: Non export line "frogland.init()" is needed
+export const frogland = new FrogLand({
 	chatCooldownTicks: 10,
 	commandPermissions: {
 		simulatedPlayers: CommandPermissionLevel.Admin,
 		structures: CommandPermissionLevel.Admin,
 	},
 	debugMode: true,
-	namespace: "mg",
+	namespace: "fl",
 });
-minigames.init();
+frogland.init();

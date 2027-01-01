@@ -8,18 +8,18 @@ import {
 	type StartupEvent,
 	system,
 } from "@minecraft/server";
-import { minigames } from "../config";
+import { frogland } from "../config";
 import { type GameType, gameTypesArrByPublicity, queueGameType } from "../games/shared/gameTypes";
 import { uiTeleporter } from "../gui/ui/teleporter";
 import { getPlayerFromOrigin } from "../tools/commands/commandOrigin";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
-	const enumName = `${minigames.namespace}:game_types`;
+	const enumName = `${frogland.namespace}:game_types`;
 	event.customCommandRegistry.registerEnum(enumName, gameTypesArrByPublicity(true));
 	event.customCommandRegistry.registerCommand(
 		{
 			description: "Join a game queue.",
-			name: `${minigames.namespace}:q`,
+			name: `${frogland.namespace}:q`,
 			optionalParameters: [{ name: enumName, type: CustomCommandParamType.Enum }],
 			permissionLevel: CommandPermissionLevel.Any,
 		},

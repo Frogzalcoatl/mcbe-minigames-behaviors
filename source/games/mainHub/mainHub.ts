@@ -7,7 +7,7 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { uiAllProfiles } from "../../gui/ui/allProfiles";
 import { uiPreferences } from "../../gui/ui/preferences";
 import { itemPreferences } from "../../items/misc/preferences";
@@ -49,7 +49,7 @@ export class MainHub extends Game {
 	readonly #persistentEntities: PersistentEntityManager;
 
 	public constructor(id: string, spawn: Vector3) {
-		super(id, GameType.MainHub, minigames.dimensions.register(id));
+		super(id, GameType.MainHub, frogland.dimensions.register(id));
 		this.spawn = { facing: { x: spawn.x - 1, y: spawn.y, z: spawn.z }, pos: spawn };
 
 		this.#persistentEntities = new PersistentEntityManager(() => this.dimension);
@@ -68,11 +68,11 @@ export class MainHub extends Game {
 			EntityComponentTypes.Inventory,
 		);
 		if (inventory !== undefined) {
-			inventory.container.setItem(2, minigames.items.cache.get(itemPreferences));
-			inventory.container.setItem(4, minigames.items.cache.get(itemTeleporter));
-			inventory.container.setItem(6, minigames.items.cache.get(itemProfiles));
+			inventory.container.setItem(2, frogland.items.cache.get(itemPreferences));
+			inventory.container.setItem(4, frogland.items.cache.get(itemTeleporter));
+			inventory.container.setItem(6, frogland.items.cache.get(itemProfiles));
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-				inventory.container.setItem(0, minigames.items.cache.get(itemSettings));
+				inventory.container.setItem(0, frogland.items.cache.get(itemSettings));
 			}
 		}
 		teleportLocation(player, this.spawn, dimension);
@@ -106,7 +106,7 @@ export class MainHub extends Game {
 			);
 			return;
 		}
-		minigames.structures.load(
+		frogland.structures.load(
 			"frogzalcoatl:lobby/frogland",
 			{
 				x: this.spawn.pos.x - 28,

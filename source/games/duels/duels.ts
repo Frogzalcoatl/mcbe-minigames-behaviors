@@ -7,7 +7,7 @@ import {
 	world,
 } from "@minecraft/server";
 import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import {
 	onVoteRemoveDefault,
 	onVoteSetDefault,
@@ -101,12 +101,12 @@ export class Duels extends Game {
 	readonly #persistentEntityManager: PersistentEntityManager;
 
 	public constructor(id: string) {
-		super(id, GameType.Duels, minigames.dimensions.register(id));
+		super(id, GameType.Duels, frogland.dimensions.register(id));
 		this.mapManager = new GameMapManager(
 			this,
 			Duels.maps,
-			minigames.tickingAreas,
-			minigames.structures,
+			frogland.tickingAreas,
+			frogland.structures,
 		);
 		this.mapManager.onLoadStartFailure = this.#onLoadStartFailure;
 		this.mapManager.onLoadStartSuccess = this.#onLoadStartSuccess;
@@ -187,11 +187,11 @@ export class Duels extends Game {
 
 		const components = spawnSetupForHub(player);
 		if (components.inventory !== undefined) {
-			components.inventory.container.setItem(8, minigames.items.cache.get(itemLeaveGame));
-			components.inventory.container.setItem(3, minigames.items.cache.get(itemModeVote));
-			components.inventory.container.setItem(5, minigames.items.cache.get(itemMapVote));
+			components.inventory.container.setItem(8, frogland.items.cache.get(itemLeaveGame));
+			components.inventory.container.setItem(3, frogland.items.cache.get(itemModeVote));
+			components.inventory.container.setItem(5, frogland.items.cache.get(itemMapVote));
 			if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
-				components.inventory.container.setItem(0, minigames.items.cache.get(itemSettings));
+				components.inventory.container.setItem(0, frogland.items.cache.get(itemSettings));
 			}
 		}
 
@@ -242,7 +242,7 @@ export class Duels extends Game {
 			this.#spectatorHubManager.shutdown();
 		}
 		this.#eliminations.removePlayer(playerId, playerName, true);
-		minigames.kits.untrackEntity(playerId);
+		frogland.kits.untrackEntity(playerId);
 		this.#updateStateBasedOnWaitingRoom();
 		if (this.players.size === 0) {
 			this.#persistentEntityManager.stop();
@@ -312,7 +312,7 @@ export class Duels extends Game {
 		this.mapManager.queueAllMaps();
 		const dimension = this.dimension;
 		if (dimension !== undefined) {
-			minigames.structures.load(
+			frogland.structures.load(
 				"frogzalcoatl:duels/waitingRoom",
 				{ x: -14, y: -3, z: -10 },
 				dimension,
@@ -410,7 +410,7 @@ export class Duels extends Game {
 			clearEntityInventory(player);
 			clearEntityEquippable(player);
 			if (kit !== undefined) {
-				minigames.kits.applyKit(player, kit);
+				frogland.kits.applyKit(player, kit);
 			}
 			player.teleport(
 				{
@@ -472,14 +472,14 @@ export class Duels extends Game {
 	#onDeath = (event: KillTrackerDeathEvent): void => {
 		const result = deathMessageFromEvent(event);
 		this.sendMessage(result.deathMessage);
-		minigames.kits.handleDeath(result.deadPlayer ?? null, result.killer);
-		minigames.kits.untrackEntity(event.deadPlayerId);
+		frogland.kits.handleDeath(result.deadPlayer ?? null, result.killer);
+		frogland.kits.untrackEntity(event.deadPlayerId);
 	};
 
 	#playerRespawn = (event: PlayerSpawnAfterEvent): void => {
 		if (!event.initialSpawn && this.players.has(event.player)) {
 			this.#addSpectator(event.player);
-			const deathLocation = minigames.deathLocations.getDeathLocation(event.player.id);
+			const deathLocation = frogland.deathLocations.getDeathLocation(event.player.id);
 			if (deathLocation !== undefined) {
 				deathLocationTeleport(event.player, deathLocation);
 			}

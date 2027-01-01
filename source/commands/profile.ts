@@ -8,7 +8,7 @@ import {
 	type StartupEvent,
 	system,
 } from "@minecraft/server";
-import { minigames } from "../config";
+import { frogland } from "../config";
 import { uiPlayerProfile } from "../gui/ui/playerProfile";
 import { getPlayerFromOrigin } from "../tools/commands/commandOrigin";
 
@@ -16,7 +16,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(
 		{
 			description: "View a player profile.",
-			name: `${minigames.namespace}:profile`,
+			name: `${frogland.namespace}:profile`,
 			optionalParameters: [{ name: "player", type: CustomCommandParamType.PlayerSelector }],
 			permissionLevel: CommandPermissionLevel.Any,
 		},

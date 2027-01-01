@@ -1,11 +1,12 @@
-# Minigames
+# Minigames (FrogLand)
+This project is not yet complete.
 A collection of Minecraft Bedrock Edition minigames that can be played concurrently.
 Each minigame instance is split into its own custom dimension.
 
 ## Games
-Will include established games from popular servers such as Kit Pvp, Skywars, and The Bridge.
-Will brainstorm unique game ideas in the future.
-Below is a list of games I'm interested in adding.
+Includes established games from popular servers such as Kit Pvp, Skywars, and The Bridge.
+Will incude unique game ideas in the future as well.
+Planned Game Modes:
 
 - Kit Pvp
 - Duels
@@ -31,12 +32,12 @@ This project includes a folder of modular, reusable features in ``source/tools/`
 - CustomCommandOrigin utils
 
 ### Core
-- Array Helpers
+- Bitwise Helpers
 - Color Code Enum (§ codes)
 - Dye Color Id Enum (For item types - ex: ``${DyeColorId.White}_wool`` -> ``"white_wool"``)
 - Entity State (Determine whether player is truly invalid or dead)
-- Event Signal Type
-- Heap Type (Priority Queues)
+- Event Signal Class
+- Heap Class (Priority Queues)
 - Player Manager (Automatic disconnect cleanup)
 - Task Group (For easier batch system.clearRuns)
 - Timer
@@ -48,19 +49,23 @@ This project includes a folder of modular, reusable features in ``source/tools/`
 ### Entities
 - Persistent Entities (Tracked between world loads - ex: npcs, floating text)
 - Beam Helper (Simulates beam from entity head which runs a callback on hit)
-- Entity/Item Component Utilities
+- Entity Component Utilities
 - Shoot Fireball From Entity Helper
-- Item Event Manager (Item Use, Item Cooldowns, and Player Swing)
 - Leap Helper (Similar to The Hive leap items)
 - Particle Helpers
 - Projectile Tracker
 - Temporary Mount Manager
+
+### Items
+- Item Component Utilities
+- Item Event Manager (Item Use, Item Cooldowns, and Player Swing)
 
 ### Minigames
 - Teams
 - Elimination Manager for Teams (respawns etc.)
 - Elimination Session (For solo game modes)
 - Abstract Game class
+- Game Map Manager (Structure Loading, Ticking Areas, etc)
 - Hub/Pvp Spawn helpers (effects, clearing inventory, etc.)
 - Spectator Manager
 - Voting Manager
@@ -77,6 +82,7 @@ This project includes a folder of modular, reusable features in ``source/tools/`
 - [Structure Manager](https://github.com/Frogzalcoatl/mcbe-minigames-behaviors#structure-manager)
 - Custom Dimension Manager
 - Location Utils (Vector3 & TeleportLocation)
+- Ticking Area Queue
 
 Documentation will be written for these features in the future, but for now, they are simply listed here.
 

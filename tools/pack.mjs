@@ -4,7 +4,7 @@ import { createWriteStream, promises as promisesFs } from "node:fs";
 import { resolve as _resolve, join } from "node:path";
 import { ZipArchive } from "archiver";
 
-const MCPACK_FILENAME = "minigames.mcpack";
+const MCPACK_FILENAME = "frogland.mcpack";
 const OUTPUT_DIRECTORY_NAME = "_temp_mcpack_directory";
 
 const PROJECT_ROOT = _resolve(import.meta.dirname, "..");

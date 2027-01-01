@@ -7,7 +7,7 @@ import {
 	type StartupEvent,
 	system,
 } from "@minecraft/server";
-import { minigames } from "../config";
+import { frogland } from "../config";
 import { uiWorldSettings } from "../gui/ui/worldSettings";
 import { getPlayerFromOrigin } from "../tools/commands/commandOrigin";
 
@@ -15,7 +15,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(
 		{
 			description: "Manage world settings.",
-			name: `${minigames.namespace}:settings`,
+			name: `${frogland.namespace}:settings`,
 			permissionLevel: CommandPermissionLevel.Admin,
 		},
 		(origin: CustomCommandOrigin): CustomCommandResult | undefined => {

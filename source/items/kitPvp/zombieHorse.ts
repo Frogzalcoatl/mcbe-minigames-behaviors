@@ -7,7 +7,7 @@ import {
 	system,
 } from "@minecraft/server";
 import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { isEntityValid } from "../../tools/core/entityState";
 
 const typeId: string = MinecraftItemTypes.ZombieHorseSpawnEgg;
@@ -15,8 +15,8 @@ const nameTag: string = "§r§dZombie Horse §7(Use)";
 const horseRideDurationTicks: number = 20 * 8;
 
 // 15 second cooldown
-minigames.items.events.registerItemUse(typeId, nameTag, 300, (event: ItemUseAfterEvent): void => {
-	const entity: Entity | undefined = minigames.temporaryMounts.spawn(
+frogland.items.events.registerItemUse(typeId, nameTag, 300, (event: ItemUseAfterEvent): void => {
+	const entity: Entity | undefined = frogland.temporaryMounts.spawn(
 		MinecraftEntityTypes.ZombieHorse,
 		event.source,
 		horseRideDurationTicks,

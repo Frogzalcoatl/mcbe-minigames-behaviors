@@ -15,7 +15,7 @@ import { registerStructureCommands } from "./tools/world/structureSchemas/comman
 import { StructureSchemaManager } from "./tools/world/structureSchemas/manager";
 import { TickingAreaQueue } from "./tools/world/tickingAreaQueue";
 
-export interface MinigamesConfig {
+export interface FrogLandConfig {
 	chatCooldownTicks: number;
 	commandPermissions: {
 		structures: CommandPermissionLevel;
@@ -25,7 +25,7 @@ export interface MinigamesConfig {
 	namespace: string;
 }
 
-export class Minigames {
+export class FrogLand {
 	public readonly namespace: string;
 
 	public readonly structures: StructureSchemaManager;
@@ -57,7 +57,7 @@ export class Minigames {
 
 	public readonly temporaryMounts: TemporaryMountManager;
 
-	public constructor(config: MinigamesConfig) {
+	public constructor(config: FrogLandConfig) {
 		this.namespace = config.namespace;
 
 		this.structures = new StructureSchemaManager();

@@ -1,4 +1,4 @@
-import { minigames } from "../config";
+import { frogland } from "../config";
 import frogzalcoatlBridgeEnd from "./json/frogzalcoatl/bridge/end.json" with { type: "json" };
 import frogzalcoatlDuelsMangrove from "./json/frogzalcoatl/duels/mangrove.json" with {
 	type: "json",
@@ -20,7 +20,7 @@ import ghostlyShop from "./json/ghostly/shop.json" with { type: "json" };
 import ghostlyShopNoChests from "./json/ghostly/shopNoChests.json";
 import ghostlySpawn from "./json/ghostly/spawn.json" with { type: "json" };
 
-minigames.structures.addSchemas([
+frogland.structures.addSchemas([
 	["ghostly:spawn", ghostlySpawn],
 	["ghostly:shop", ghostlyShop],
 	["ghostly:shopNoChests", ghostlyShopNoChests],
@@ -33,12 +33,13 @@ minigames.structures.addSchemas([
 	["frogzalcoatl:lobby/haroldsRealm", frogzalcoatlLobbyHaroldsRealm],
 ]);
 
-minigames.structures.addIds([
+frogland.structures.addIds([
 	"ghostly:crates",
 	"ghostly:tree",
 	"ghostly:mountain",
 	"frogzalcoatl:duels/mooshroom",
 	"frogzalcoatl:duels/sumo",
+	"frogzalcoatl:duels/waitingRoom",
 	"frogzalcoatl:skywars/waitingRoom",
 	"frogzalcoatl:lobby/darkHouse",
 	"frogzalcoatl:lobby/minersRealm",

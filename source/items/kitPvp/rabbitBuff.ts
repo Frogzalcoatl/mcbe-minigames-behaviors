@@ -1,6 +1,6 @@
 import { ItemStack, type ItemUseAfterEvent } from "@minecraft/server";
 import { MinecraftEffectTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
-import { minigames } from "../../config";
+import { frogland } from "../../config";
 import { decrementMainhandItem } from "../../tools/entities/componentUtils";
 
 const typeId: string = MinecraftItemTypes.GoldenCarrot;
@@ -8,7 +8,7 @@ const nameTag: string = "§r§eGolden Carrot §7(Use)";
 const effectDurationTicks: number = 20 * 10;
 const absorptionDurationTicks: number = 20 * 180;
 
-minigames.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
+frogland.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {
 	decrementMainhandItem(event.source);
 	event.source.addEffect(MinecraftEffectTypes.Speed, effectDurationTicks, { amplifier: 4 });
 	event.source.addEffect(MinecraftEffectTypes.JumpBoost, effectDurationTicks, {

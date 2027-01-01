@@ -44,9 +44,9 @@ export class GameMapManager<MapData extends GameMapData> {
 	public onLoadStartSuccess: ((dimension: Dimension, map: MapData) => void) | null;
 	public onLoadCompletion: (() => void) | null;
 	public generationSpeedMultiplier: number;
-	#game: Game;
+	readonly #game: Game;
 	#selectedMapIndex: number;
-	#mapList: readonly MapData[];
+	readonly #mapList: readonly MapData[];
 	readonly #queuedIndices: Set<number>;
 	readonly #tickingAreaQueue: TickingAreaQueue;
 	readonly #structureSchemaManager: StructureSchemaManager;
