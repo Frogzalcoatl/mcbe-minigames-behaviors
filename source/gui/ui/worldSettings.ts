@@ -16,6 +16,7 @@ import {
 import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 import { uiDimensions } from "./dimensions";
+import { uiGameInstances } from "./gameInstances";
 import { uiGameType } from "./gameType";
 import { uiResetAllGames } from "./resetAllGames";
 
@@ -30,11 +31,13 @@ async function form(player: Player): Promise<void> {
 	}
 	const form = new ActionFormData();
 	form.title("§0Settings");
+	form.button("Game Instances", "textures/items/paper.png");
+	const gameInstancesIndex = 0;
 	form.button("Reset all Games", "textures/items/hopper.png");
-	const resetGamesIndex = 0;
+	const resetGamesIndex = 1;
 	form.button("Dimensions", "textures/blocks/endframe_top.png");
-	const dimensionIndex = 1;
-	const gameTypesStartingIndex = 2;
+	const dimensionIndex = 2;
+	const gameTypesStartingIndex = 3;
 	const gameTypes = Object.values(GameType);
 	for (const type of gameTypes) {
 		const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
@@ -49,6 +52,9 @@ async function form(player: Player): Promise<void> {
 		return;
 	}
 	switch (resp.selection) {
+		case gameInstancesIndex:
+			uiGameInstances(player, openThisOnClose);
+			break;
 		case resetGamesIndex:
 			uiResetAllGames(player, openThisOnClose);
 			break;
@@ -71,9 +77,16 @@ function container(player: Player): void {
 	const ui = new ContainerUi();
 	const gameTypes = Object.values(GameType);
 	const gameTypePadding = 18;
-	const resetGamesIndex = 0;
-	const dimensionsIndex = 1;
+	const gameInstancesIndex = 0;
+	const resetGamesIndex = 1;
+	const dimensionsIndex = 2;
 	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
+		const gameInstancesItem = new ItemStack(MinecraftItemTypes.Paper);
+		gameInstancesItem.lockMode = ItemLockMode.inventory;
+		gameInstancesItem.nameTag = "§r§aView Instances";
+		gameInstancesItem.setLore(["", "§r§7Click to View!"]);
+		event.container.setItem(gameInstancesIndex, gameInstancesItem);
+
 		const resetGamesItem = new ItemStack(MinecraftItemTypes.Hopper);
 		resetGamesItem.lockMode = ItemLockMode.inventory;
 		resetGamesItem.nameTag = "§r§cReset all Games";
@@ -102,6 +115,9 @@ function container(player: Player): void {
 	};
 	ui.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
 		switch (event.slot) {
+			case gameInstancesIndex:
+				uiGameInstances(player, openThisOnClose);
+				break;
 			case resetGamesIndex:
 				uiResetAllGames(player, openThisOnClose);
 				break;
