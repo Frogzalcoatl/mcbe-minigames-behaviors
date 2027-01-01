@@ -2,7 +2,7 @@ import { type Dimension, system } from "@minecraft/server";
 
 interface ManagedEntity {
 	readonly isLoaded: boolean;
-	remove(): boolean;
+	remove(): void;
 }
 
 export interface EntityEntry {

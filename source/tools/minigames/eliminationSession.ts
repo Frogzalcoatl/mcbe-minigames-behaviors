@@ -50,17 +50,17 @@ export class EliminationSession {
 		this.killTracker.addPlayer(player);
 	}
 
-	public removePlayer(playerId: string, playerName: string, shouldEliminate = false): boolean {
+	public removePlayer(playerId: string, playerName: string, shouldEliminate = false): void {
 		if (shouldEliminate) {
-			return this.#eliminate(playerId, playerName);
+			this.#eliminate(playerId, playerName);
 		} else {
-			return this.killTracker.removePlayer(playerId);
+			this.killTracker.removePlayer(playerId);
 		}
 	}
 
-	#eliminate(playerId: string, playerName: string): boolean {
-		if (!this.killTracker.removePlayer(playerId)) {
-			return false;
+	#eliminate(playerId: string, playerName: string): void {
+		if (!this.killTracker.players.has(playerId)) {
+			return;
 		}
 		this.#placements.push({
 			eliminationTimestamp: system.currentTick,
@@ -71,7 +71,6 @@ export class EliminationSession {
 			this.#endGameTriggered = true;
 			this.taskGroup.timeout(this.endGame, 1); // Delay in case other players died on same tick
 		}
-		return true;
 	}
 
 	public endGame = (): void => {

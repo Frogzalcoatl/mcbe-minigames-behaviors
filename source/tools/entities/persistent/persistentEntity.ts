@@ -103,18 +103,17 @@ export class PersistentEntity {
 		}
 	}
 
-	public remove(): boolean {
+	public remove(): void {
 		const entity = this.entity;
 		if (entity === undefined) {
-			return false;
+			return;
 		}
 		try {
 			entity.remove();
 		} catch (_error) {
-			return false;
+			return;
 		}
 		PersistentEntity.#setStoredEntityId(this.uniqueId, null);
-		return true;
 	}
 
 	static readonly #dynamicPropertyPrefix = "frogzalcoatl:presistant_entity_id_";

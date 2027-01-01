@@ -37,7 +37,7 @@ export class PlayerManager {
 		}
 	}
 
-	public remove(player: Player | string): boolean {
+	public attemptRemove(player: Player | string): boolean {
 		const id: string = typeof player === "string" ? player : player.id;
 		if (!this.#playerIds.delete(id)) {
 			return false;

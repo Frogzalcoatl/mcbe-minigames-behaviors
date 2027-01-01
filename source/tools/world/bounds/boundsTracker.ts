@@ -57,7 +57,7 @@ export class BoundsTracker {
 	}
 
 	public removePlayer(player: Player | string): void {
-		this.#players.remove(player);
+		this.#players.attemptRemove(player);
 		this.#outsidePlayerIds.delete(typeof player === "string" ? player : player.id);
 		if (this.#players.size === 0) {
 			this.shutdown();

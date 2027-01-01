@@ -95,19 +95,21 @@ export function changeEntityHealth(entity: Entity, by: number): EntityHealthComp
 	return health;
 }
 
-export function ejectFromMount(entity: Entity): boolean {
+export function ejectFromMount(
+	entity: Entity,
+): { riding: EntityRidingComponent; rideable: EntityRideableComponent } | undefined {
 	const riding: EntityRidingComponent | undefined = entity.getComponent(
 		EntityComponentTypes.Riding,
 	);
 	if (riding === undefined || !riding.entityRidingOn.isValid) {
-		return false;
+		return undefined;
 	}
 	const rideable: EntityRideableComponent | undefined = riding.entityRidingOn.getComponent(
 		EntityComponentTypes.Rideable,
 	);
 	if (rideable === undefined) {
-		return false;
+		return undefined;
 	}
 	rideable.ejectRider(entity);
-	return true;
+	return { rideable, riding };
 }

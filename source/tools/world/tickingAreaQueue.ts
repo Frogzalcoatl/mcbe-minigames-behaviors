@@ -87,7 +87,7 @@ export class TickingAreaQueue {
 			if (job.callbacks.onCompletion !== undefined) {
 				job.callbacks.onCompletion();
 			}
-			this.#removeTickingArea(job.tickingAreaId, job.chunkCount);
+			this.#tickingAreaRemove(job.tickingAreaId, job.chunkCount);
 			this.#activeJobs.extract();
 			job = this.#activeJobs.top();
 		}
@@ -114,13 +114,12 @@ export class TickingAreaQueue {
 		return `queue:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 	}
 
-	#removeTickingArea(id: string, chunkCount: number): boolean {
+	#tickingAreaRemove(id: string, chunkCount: number): void {
 		if (!world.tickingAreaManager.hasTickingArea(id)) {
-			return false;
+			return;
 		}
 		world.tickingAreaManager.removeTickingArea(id);
 		this.#chunkCount -= chunkCount;
-		return true;
 	}
 
 	async #runJob(job: TickingAreaJob): Promise<void> {
@@ -146,7 +145,7 @@ export class TickingAreaQueue {
 		};
 		job.callbacks.onLoad(event);
 		if (event.cancel) {
-			this.#removeTickingArea(job.tickingAreaId, job.chunkCount);
+			this.#tickingAreaRemove(job.tickingAreaId, job.chunkCount);
 			this.#loadingJobs.delete(job);
 			return;
 		}
@@ -183,7 +182,7 @@ export class TickingAreaQueue {
 		tickingAreaOptions: TickingAreaOptions,
 		durationTicks: number,
 		callbacks: TickingAreaQueueCallbacks,
-	): boolean {
+	): void {
 		const job: TickingAreaJob = {
 			callbacks,
 			chunkCount: tickingAreaChunkCount(tickingAreaOptions.from, tickingAreaOptions.to),
@@ -199,10 +198,9 @@ export class TickingAreaQueue {
 					reason: TickingAreaQueueFailureReason.InvalidChunkCount,
 				});
 			}
-			return false;
+			return;
 		}
 		this.#queuedJobs.push(job);
 		this.init();
-		return true;
 	}
 }

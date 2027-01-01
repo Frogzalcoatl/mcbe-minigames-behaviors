@@ -15,8 +15,8 @@ export class SpectatorHubManager {
 		this.#intervalId = null;
 	}
 
-	public clearPlayerData(playerId: string): boolean {
-		return this.#lookUpDuration.delete(playerId);
+	public clearPlayerData(playerId: string): void {
+		this.#lookUpDuration.delete(playerId);
 	}
 
 	public tick = (): void => {

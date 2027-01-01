@@ -98,20 +98,20 @@ export class EliminationManager {
 	}
 
 	// Removes player without triggering events
-	public removePlayer(player: Player | string): boolean {
-		if (!this.#players.remove(player)) {
-			return false;
+	public removePlayer(player: Player | string): void {
+		if (!this.#players.attemptRemove(player)) {
+			return;
 		}
 		const id = typeof player === "string" ? player : player.id;
 		this.#clearRespawnInterval(id);
 		EliminationManager.#globalPlayers.delete(id);
-		return true;
+		return;
 	}
 
 	public clearPlayers(): void {
 		this.#clearAllRespawnIntervals();
 		for (const p of this.#players.getPlayerIds()) {
-			this.#players.remove(p);
+			this.#players.attemptRemove(p);
 			EliminationManager.#globalPlayers.delete(p);
 		}
 	}
@@ -122,9 +122,10 @@ export class EliminationManager {
 	}
 
 	public eliminate(player: Player): void {
-		if (!this.removePlayer(player)) {
+		if (!this.#players.has(player)) {
 			return;
 		}
+		this.removePlayer(player);
 		this.onPlayerElimination.triggerEvent({
 			playerId: player.id,
 			playerName: player.name,

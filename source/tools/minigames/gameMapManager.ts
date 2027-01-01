@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: enum style */
 import { type Dimension, StructureAnimationMode, type Vector3, world } from "@minecraft/server";
-import { bitClear, bitSet, bitTest } from "../core/bitwiseHelpers";
+import { bitClear, bitSet, isBitSet } from "../core/bitwiseHelpers";
 import type { StructureSchemaManager } from "../world/structureSchemas/manager";
 import type { TickingAreaQueue, TickingAreaQueueLoadEvent } from "../world/tickingAreaQueue";
 import type { Game } from "./game";
@@ -133,7 +133,7 @@ export class GameMapManager<MapData extends GameMapData> {
 		}
 		const maps: CleanGameMap<MapData>[] = [];
 		for (let index = 0; index < this.#mapList.length; index++) {
-			if (bitTest(value, index)) {
+			if (isBitSet(value, index)) {
 				continue;
 			}
 			const map = this.#mapList[index];
@@ -233,26 +233,26 @@ export class GameMapManager<MapData extends GameMapData> {
 		}
 	};
 
-	public queueMapIndex(index: number): boolean {
+	public queueMapIndex(index: number): void {
 		if (this.#queuedIndices.has(index)) {
 			if (this.onLoadStartFailure !== null) {
 				this.onLoadStartFailure(GameMapFailureReason.AlreadyQueued);
 			}
-			return false;
+			return;
 		}
 		const dimension = this.#game.dimension;
 		if (dimension === undefined) {
 			if (this.onLoadStartFailure !== null) {
 				this.onLoadStartFailure(GameMapFailureReason.InvalidDimension);
 			}
-			return false;
+			return;
 		}
 		const map = this.#mapList[index];
 		if (map === undefined) {
 			if (this.onLoadStartFailure !== null) {
 				this.onLoadStartFailure(GameMapFailureReason.InvalidMapIndex);
 			}
-			return false;
+			return;
 		}
 		const onCompletion = (): void => {
 			this.#onCompletion(index);
@@ -267,7 +267,7 @@ export class GameMapManager<MapData extends GameMapData> {
 		this.setMapDirty(index);
 		this.#queuedIndices.add(index);
 		const bounds = this.mapBounds(map);
-		return this.#tickingAreaQueue.queue(
+		this.#tickingAreaQueue.queue(
 			{ dimension: dimension, from: bounds.min, to: bounds.max },
 			durationTicks,
 			{ onCompletion, onFailure, onLoad },
@@ -289,7 +289,7 @@ export class GameMapManager<MapData extends GameMapData> {
 		}
 		let amount = 0;
 		for (let i = 0; i < this.#mapList.length; i++) {
-			if (bitTest(value, i)) {
+			if (isBitSet(value, i)) {
 				this.queueMapIndex(i);
 				amount++;
 			}

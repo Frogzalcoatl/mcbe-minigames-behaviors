@@ -42,7 +42,7 @@ export class ProjectileTracker {
 	}
 
 	public untrackPlayer(player: Player | string): void {
-		this.#trackedPlayers.remove(player);
+		this.#trackedPlayers.attemptRemove(player);
 	}
 
 	public removePlayerProjectiles(playerId: string): number {

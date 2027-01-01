@@ -15,17 +15,17 @@ import {
 import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 
-function joinArena(player: Player, arena: KitPvpArena, selectedKit?: Kit): boolean {
+function joinArena(player: Player, arena: KitPvpArena, selectedKit?: Kit): GameJoinResult {
 	if (selectedKit === undefined) {
-		return false;
+		return GameJoinResult.Failure;
 	}
 	if (arena.join(player) !== GameJoinResult.Success) {
-		return false;
+		return GameJoinResult.Failure;
 	}
 	clearEntityInventory(player);
 	clearEntityEquippable(player);
 	minigames.kits.applyKit(player, selectedKit);
-	return true;
+	return GameJoinResult.Success;
 }
 
 async function form(player: Player, arena: KitPvpArena, kits: readonly Kit[]): Promise<void> {
@@ -55,7 +55,7 @@ function container(player: Player, arena: KitPvpArena, kits: readonly Kit[]): vo
 		}
 	};
 	ui.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
-		if (joinArena(player, arena, kits[event.slot - startingSlot])) {
+		if (joinArena(player, arena, kits[event.slot - startingSlot]) === GameJoinResult.Success) {
 			event.virtualContainer.close(event.player);
 		}
 	};

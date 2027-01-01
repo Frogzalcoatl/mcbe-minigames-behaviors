@@ -1,4 +1,4 @@
-export function bitTest(num: number, bit: number): boolean {
+export function isBitSet(num: number, bit: number): boolean {
 	return (num >> bit) % 2 !== 0;
 }
 
@@ -11,5 +11,5 @@ export function bitClear(num: number, bit: number): number {
 }
 
 export function bitToggle(num: number, bit: number): number {
-	return bitTest(num, bit) ? bitClear(num, bit) : bitSet(num, bit);
+	return isBitSet(num, bit) ? bitClear(num, bit) : bitSet(num, bit);
 }

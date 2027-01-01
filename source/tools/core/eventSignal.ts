@@ -1,5 +1,4 @@
 import { world } from "@minecraft/server";
-import { arrRemoveSwap } from "./arrayHelpers";
 
 // Mirrors behavior of EventSignals in @minecraft/server events, with an added triggerEvent func
 
@@ -17,7 +16,11 @@ export class EventSignal<T> {
 	}
 
 	public unsubscribe(callback: (event: T) => void): void {
-		arrRemoveSwap(this.#callbacks, callback);
+		const i = this.#callbacks.indexOf(callback);
+		if (i !== -1 && i < this.#callbacks.length - 1) {
+			this.#callbacks.copyWithin(i, this.#callbacks.length - 1);
+		}
+		this.#callbacks.pop();
 	}
 
 	public triggerEvent(event: T): void {

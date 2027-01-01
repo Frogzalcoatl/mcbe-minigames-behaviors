@@ -57,8 +57,8 @@ export class ItemEventManager {
 		});
 	}
 
-	public unregisterItemUse(typeId: string, nameTag: string | null): boolean {
-		return this.#itemUse.delete(ItemEventManager.cooldownCategory(typeId, nameTag ?? undefined));
+	public unregisterItemUse(typeId: string, nameTag: string | null): void {
+		this.#itemUse.delete(ItemEventManager.cooldownCategory(typeId, nameTag ?? undefined));
 	}
 
 	public registerItemSwing(
@@ -72,10 +72,8 @@ export class ItemEventManager {
 		);
 	}
 
-	public unregisterItemSwing(typeId: string, nameTag: string | null): boolean {
-		return this.#itemSwing.delete(
-			ItemEventManager.cooldownCategory(typeId, nameTag ?? undefined),
-		);
+	public unregisterItemSwing(typeId: string, nameTag: string | null): void {
+		this.#itemSwing.delete(ItemEventManager.cooldownCategory(typeId, nameTag ?? undefined));
 	}
 
 	#itemUseCallback = (event: ItemUseAfterEvent): void => {

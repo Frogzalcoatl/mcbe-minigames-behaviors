@@ -112,17 +112,12 @@ export abstract class Game {
 		Game.#globalPlayerIds.set(player.id, this);
 	}
 
-	#removePlayer(player: Player | string): boolean {
-		if (!this.#players.remove(player)) {
-			return false;
-		}
-		Game.#globalPlayerIds.delete(typeof player === "string" ? player : player.id);
-		return true;
-	}
-
 	protected clearPlayers(): void {
 		for (const p of this.#players.getPlayerIds()) {
-			this.#removePlayer(p);
+			if (!this.#players.attemptRemove(p)) {
+				continue;
+			}
+			Game.#globalPlayerIds.delete(p);
 		}
 		this.#players.clear(); // Sanity check
 	}
@@ -136,9 +131,10 @@ export abstract class Game {
 	public abstract reset(initialReset: boolean): void;
 
 	public leave(player: Player): void {
-		if (!this.#removePlayer(player)) {
+		if (!this.#players.attemptRemove(player)) {
 			return;
 		}
+		Game.#globalPlayerIds.delete(typeof player === "string" ? player : player.id);
 		this.onLeave(player.id, player.name, false);
 	}
 

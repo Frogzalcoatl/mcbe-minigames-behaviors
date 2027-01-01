@@ -104,12 +104,11 @@ export class VotingManager<T> {
 		}
 	}
 
-	// Returns oldVoteIndex or -1
-	#removeVoteInternal(player: Player | string, triggeredByForm: boolean): boolean {
+	#removeVoteInternal(player: Player | string, triggeredByForm: boolean): void {
 		const id = typeof player === "string" ? player : player.id;
 		const oldVoteIndex = this.#votes.get(id);
 		if (oldVoteIndex === undefined) {
-			return false;
+			return;
 		}
 		this.#votes.delete(id);
 		this.#updateContainerUiItems();
@@ -122,11 +121,10 @@ export class VotingManager<T> {
 				triggeredByForm,
 			});
 		}
-		return true;
 	}
 
-	public removeVote(player: Player | string): boolean {
-		return this.#removeVoteInternal(player, false);
+	public removeVote(player: Player | string): void {
+		this.#removeVoteInternal(player, false);
 	}
 
 	public hasVote(player: Player | string): boolean {

@@ -22,11 +22,11 @@ export class SpectatorManager {
 		return this.#boundsTracker.bounds;
 	}
 
-	public add(player: Player): boolean {
+	public add(player: Player): void {
 		const dimension = getDimensionSafe(this.dimensionId);
 		if (dimension === undefined) {
 			player.sendMessage(`§cUnable to spectate: Invalid dimension ID "${this.dimensionId}"`);
-			return false;
+			return;
 		}
 		this.#boundsTracker.addPlayer(player);
 		player.setGameMode(GameMode.Spectator);
@@ -36,7 +36,6 @@ export class SpectatorManager {
 		) {
 			player.teleport(this.#boundsTracker.bounds.getCenter(), { dimension: dimension });
 		}
-		return true;
 	}
 
 	public remove(player: Player | string): void {

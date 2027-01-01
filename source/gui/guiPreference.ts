@@ -43,10 +43,8 @@ export function hasGuiPreference(player: Player): boolean {
 	return value === GuiPreference.Container || value === GuiPreference.Form;
 }
 
-export function removeGuiPreference(player: Player): boolean {
-	const returnVal = hasGuiPreference(player);
+export function removeGuiPreference(player: Player): void {
 	player.setDynamicProperty(propertyId);
-	return returnVal;
 }
 
 export function setGuiPreference(player: Player, preference: GuiPreference | number): void {

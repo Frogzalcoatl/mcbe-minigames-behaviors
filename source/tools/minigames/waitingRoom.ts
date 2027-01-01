@@ -164,9 +164,8 @@ export class WaitingRoom {
 		}
 	}
 
-	public join(player: Player): boolean {
+	public join(player: Player): void {
 		if (this.#state !== WaitingRoomState.Open || this.#players.has(player)) {
-			return false;
 		}
 		this.#players.add(player);
 		this.#updateFullState();
@@ -174,13 +173,13 @@ export class WaitingRoom {
 		if (this.#intervalId === null) {
 			this.#startTick();
 		}
-		return true;
 	}
 
 	public leave(playerId: string, playerName: string): void {
-		if (!this.#players.remove(playerId)) {
+		if (!this.#players.has(playerId)) {
 			return;
 		}
+		this.#players.attemptRemove(playerId);
 		if (this.#players.size === 0) {
 			this.#stopTick();
 			this.#isDecrementing = false;

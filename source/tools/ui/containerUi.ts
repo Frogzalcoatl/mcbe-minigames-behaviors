@@ -101,12 +101,12 @@ export class ContainerUi {
 		this.#viewerIds.add(player.id);
 	}
 
-	public close(player: Player): boolean {
+	public close(player: Player): void {
 		const uiInfo = ContainerUi.#currentPlayerUi.get(player.id);
 		if (uiInfo === undefined || uiInfo.ui !== this) {
-			return false;
+			return;
 		}
-		return uiInfo.virtualContainer.close(player) === 1;
+		uiInfo.virtualContainer.close(player);
 	}
 
 	public hasViewer(player: Player): ContainerUiViewState {

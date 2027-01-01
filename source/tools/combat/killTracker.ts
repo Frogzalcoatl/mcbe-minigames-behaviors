@@ -79,10 +79,11 @@ export class KillTracker {
 		this.init();
 	}
 
-	public removePlayer(player: Player | string): boolean {
-		if (!this.#players.remove(player)) {
-			return false;
+	public removePlayer(player: Player | string): void {
+		if (!this.#players.has(player)) {
+			return;
 		}
+		this.#players.attemptRemove(player);
 		const id = typeof player === "string" ? player : player.id;
 		KillTracker.#globalPlayers.delete(id);
 		const hitMapValue = this.#hitMap.get(id);
@@ -93,7 +94,6 @@ export class KillTracker {
 		if (this.#players.isEmpty) {
 			this.shutdown();
 		}
-		return true;
 	}
 
 	public clearPlayers(): void {

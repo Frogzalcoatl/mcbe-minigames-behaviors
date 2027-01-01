@@ -63,7 +63,7 @@ export class Npc {
 	public set skinIndex(val: number) {
 		const oldIndex = this.#skinIndex;
 		this.#skinIndex = val;
-		if (this.#npc.entity !== undefined && !this.#updateSkinIndex()) {
+		if (this.#npc.entity !== undefined && !this.#attemptSkinIndexUpdate()) {
 			this.#skinIndex = oldIndex;
 		}
 	}
@@ -76,7 +76,7 @@ export class Npc {
 		return this.#npc.isLoaded;
 	}
 
-	#updateSkinIndex(): boolean {
+	#attemptSkinIndexUpdate(): boolean {
 		const entity = this.#npc.entity;
 		if (entity === undefined) {
 			return false;
@@ -95,27 +95,26 @@ export class Npc {
 		location: Vector3,
 		dimension: Dimension,
 		options?: PersistentEntitySpawnOptions,
-	): boolean {
+	): void {
 		const npc = this.#npc.spawn(MinecraftEntityTypes.Npc, location, dimension, options);
 		if (npc === undefined) {
-			return false;
+			return;
 		}
 		Npc.#npcIds.set(npc.id, this);
-		this.#updateSkinIndex();
+		this.#attemptSkinIndexUpdate();
 		const textLocation = { ...location };
 		textLocation.y += 2;
 		this.#floatingText.spawn(textLocation, dimension);
-		return true;
+		return;
 	}
 
-	public remove(): boolean {
+	public remove(): void {
 		const npcId = this.#npc.entity?.id;
-		const npcResult = this.#npc.remove();
-		if (npcId !== undefined && npcResult) {
+		this.#npc.remove();
+		if (npcId !== undefined) {
 			Npc.#npcIds.delete(npcId);
 		}
-		const textResult = this.#floatingText.remove();
-		return npcResult || textResult;
+		this.#floatingText.remove();
 	}
 
 	#onLoad = (event: PersistentEntityLoadEvent): void => {

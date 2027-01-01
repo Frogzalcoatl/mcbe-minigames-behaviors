@@ -68,7 +68,7 @@ export class Team {
 	};
 
 	#handleElimination = (event: EliminationEvent): void => {
-		this.#activePlayers.remove(event.playerId);
+		this.#activePlayers.attemptRemove(event.playerId);
 		const player: Entity | undefined = world.getEntity(event.playerId);
 		if (player instanceof Player && isEntityValid(player)) {
 			this.#eliminatedPlayers.add(player);
@@ -84,10 +84,10 @@ export class Team {
 		}
 	}
 
-	public join(player: Player): boolean {
+	public join(player: Player): void {
 		// Not doing this._eliminatedPlayers.has() so an eliminated player can be added back to a team using this.join()
 		if (this.#activePlayers.has(player) || this.#activePlayers.size >= this.maxPlayers) {
-			return false;
+			return;
 		}
 		const oldTeam: Team | undefined = Team.#globalPlayerIds.get(player.id);
 		if (oldTeam !== undefined) {
@@ -101,25 +101,28 @@ export class Team {
 		player.nameTag = `${this.colorCode}${player.name}§r`;
 		player.chatNamePrefix = this.colorCode;
 		player.sendMessage(`§7Joined team: ${this.displayName}`);
-		return true;
 	}
 
-	public leave(player: Player): boolean {
-		if (!(this.#activePlayers.remove(player) || this.#eliminatedPlayers.remove(player))) {
-			return false;
+	public leave(player: Player): void {
+		if (
+			!(
+				this.#activePlayers.attemptRemove(player) ||
+				this.#eliminatedPlayers.attemptRemove(player)
+			)
+		) {
+			return;
 		}
 		Team.#globalPlayerIds.delete(player.id);
 		if (this.#eliminationManager !== null) {
 			this.#eliminationManager.removePlayer(player);
 		}
 		Team.clearPlayerStyle(player);
-		return true;
 	}
 
 	public reset(): void {
 		for (const p of this.#activePlayers.getPlayerIds()) {
 			Team.#globalPlayerIds.delete(p);
-			this.#activePlayers.remove(p);
+			this.#activePlayers.attemptRemove(p);
 			const entity = world.getEntity(p);
 			if (entity instanceof Player && isEntityValid(entity)) {
 				Team.clearPlayerStyle(entity);
@@ -127,7 +130,7 @@ export class Team {
 		}
 		for (const p of this.#eliminatedPlayers.getPlayerIds()) {
 			Team.#globalPlayerIds.delete(p);
-			this.#eliminatedPlayers.remove(p);
+			this.#eliminatedPlayers.attemptRemove(p);
 			const entity = world.getEntity(p);
 			if (entity instanceof Player && isEntityValid(entity)) {
 				Team.clearPlayerStyle(entity);
