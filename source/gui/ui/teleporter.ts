@@ -61,7 +61,7 @@ containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent):
 		const item = gameTypeItemIcon(gameType);
 		const info = getGameTypeInfo(gameType);
 		const playerCount = info?.getPlayerCount() ?? 0;
-		item.nameTag = `§r${info?.colorCode ?? ""}${item.nameTag}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
+		item.nameTag += `§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
 		item.setLore(["", "§r§aClick to join!"]);
 		event.container.setItem(slot, item);
 		event.container.setItem(slot + 9, instancesItem);

@@ -60,7 +60,7 @@ function container(viewer: Player, playerToView: Player, allProfilesOnCancel: bo
 		}
 		const joinItem = gameTypeItemIcon(game.type);
 		joinItem.lockMode = ItemLockMode.inventory;
-		joinItem.nameTag = `§r§dPlaying: §3${game.id} §7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
+		joinItem.nameTag = `§r§dPlaying: ${joinItem.nameTag} §7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
 		joinItem.setLore(["", "§r§aClick to join!"]);
 		joinSlot = Math.floor(containerSize / 2);
 		event.container.setItem(joinSlot, joinItem);
