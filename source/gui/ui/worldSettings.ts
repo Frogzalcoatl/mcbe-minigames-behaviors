@@ -6,6 +6,7 @@ import {
 	system,
 } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
+import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { dummyGameTypeInfo, GameType, getGameTypeInfo } from "../../games/shared/gameTypes";
 import {
 	ContainerUi,
@@ -14,7 +15,13 @@ import {
 } from "../../tools/ui/containerUi";
 import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
+import { uiDimensions } from "./dimensions";
 import { uiGameType } from "./gameType";
+import { uiResetAllGames } from "./resetAllGames";
+
+function openThisOnClose(player: Player): void {
+	uiWorldSettings(player);
+}
 
 async function form(player: Player): Promise<void> {
 	if (player.playerPermissionLevel !== PlayerPermissionLevel.Operator) {
@@ -23,6 +30,11 @@ async function form(player: Player): Promise<void> {
 	}
 	const form = new ActionFormData();
 	form.title("§0Settings");
+	form.button("Reset all Games", "textures/items/hopper.png");
+	const resetGamesIndex = 0;
+	form.button("Dimensions", "textures/blocks/endframe_top.png");
+	const dimensionIndex = 1;
+	const gameTypesStartingIndex = 2;
 	const gameTypes = Object.values(GameType);
 	for (const type of gameTypes) {
 		const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
@@ -36,20 +48,46 @@ async function form(player: Player): Promise<void> {
 	if (!player.isValid || resp.selection === undefined) {
 		return;
 	}
-	const selectedType: GameType | undefined = gameTypes[resp.selection];
-	if (selectedType !== undefined) {
-		system.run(() => {
-			uiGameType(player, selectedType);
-		});
+	switch (resp.selection) {
+		case resetGamesIndex:
+			uiResetAllGames(player, openThisOnClose);
+			break;
+		case dimensionIndex:
+			uiDimensions(player, openThisOnClose);
+			break;
+		default: {
+			const selectedType: GameType | undefined =
+				gameTypes[resp.selection - gameTypesStartingIndex];
+			if (selectedType !== undefined) {
+				system.run(() => {
+					uiGameType(player, selectedType);
+				});
+			}
+		}
 	}
 }
 
 function container(player: Player): void {
 	const ui = new ContainerUi();
 	const gameTypes = Object.values(GameType);
+	const gameTypePadding = 18;
+	const resetGamesIndex = 0;
+	const dimensionsIndex = 1;
 	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
-		for (let i = 0; i < Math.min(54, gameTypes.length); i++) {
-			const type = gameTypes[i];
+		const resetGamesItem = new ItemStack(MinecraftItemTypes.Hopper);
+		resetGamesItem.lockMode = ItemLockMode.inventory;
+		resetGamesItem.nameTag = "§r§cReset all Games";
+		resetGamesItem.setLore(["", "§r§7Click to Run!"]);
+		event.container.setItem(resetGamesIndex, resetGamesItem);
+
+		const dimensionsItem = new ItemStack(MinecraftItemTypes.EndPortalFrame);
+		dimensionsItem.lockMode = ItemLockMode.inventory;
+		dimensionsItem.nameTag = "§r§dDimensions";
+		dimensionsItem.setLore(["", "§r§7Click to View!"]);
+		event.container.setItem(dimensionsIndex, dimensionsItem);
+
+		for (let i = gameTypePadding; i < 54; i++) {
+			const type = gameTypes[i - gameTypePadding];
 			if (type === undefined) {
 				continue;
 			}
@@ -63,16 +101,22 @@ function container(player: Player): void {
 		}
 	};
 	ui.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
-		const selectedType = gameTypes[event.slot];
-		if (selectedType !== undefined) {
-			uiGameType(player, selectedType);
+		switch (event.slot) {
+			case resetGamesIndex:
+				uiResetAllGames(player, openThisOnClose);
+				break;
+			case dimensionsIndex:
+				uiDimensions(player, openThisOnClose);
+				break;
+			default: {
+				const selectedType = gameTypes[event.slot - gameTypePadding];
+				if (selectedType !== undefined) {
+					uiGameType(player, selectedType);
+				}
+			}
 		}
 	};
-	ui.open(
-		player,
-		Math.min(54, Math.max(9, Math.ceil(gameTypes.length / 9) * 9)),
-		"World Settings",
-	);
+	ui.open(player, 54, "World Settings");
 }
 
 export function uiWorldSettings(player: Player): void {

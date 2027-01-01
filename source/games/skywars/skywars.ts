@@ -51,7 +51,7 @@ registerGameTypeInfo(GameType.SkyWars, {
 	colorCode: "§b",
 	displayName: "SkyWars",
 	getPlayerCount(): number {
-		return Game.playerCountByType(GameType.SkyWars);
+		return Game.playerCount(GameType.SkyWars);
 	},
 	icon: "textures/items/ender_eye.png",
 	iconItemType: MinecraftItemTypes.EnderEye,

@@ -170,13 +170,17 @@ export abstract class Game {
 		return Game.#games.get(gameId);
 	}
 
+	public static getAll(): MapIterator<Game> {
+		return Game.#games.values();
+	}
+
 	static #gamesByType = new Map<string, Game[]>();
 
-	public static getByType(type: string): readonly Game[] {
+	public static getType(type: string): readonly Game[] {
 		return Game.#gamesByType.get(type) ?? [];
 	}
 
-	public static playerCountByType(type: string): number {
+	public static playerCount(type: string): number {
 		const list = Game.#gamesByType.get(type);
 		if (list === undefined) {
 			return 0;

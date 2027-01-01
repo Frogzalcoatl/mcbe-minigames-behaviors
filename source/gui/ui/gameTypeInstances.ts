@@ -32,7 +32,7 @@ async function form(
 	form.title(`§0${info.displayName}`);
 	form.button("Back");
 	form.divider();
-	const games = Game.getByType(type);
+	const games = Game.getType(type);
 	for (const game of games) {
 		const players = game.players.size;
 		form.button(
@@ -62,7 +62,7 @@ async function form(
 
 function container(player: Player, type: GameType, onClose?: (player: Player) => void): void {
 	const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
-	const games = Game.getByType(type);
+	const games = Game.getType(type);
 	const ui = new ContainerUi();
 	const containerSize = Math.min(54, Math.max(9, Math.ceil(games.length / 9) * 9));
 	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {

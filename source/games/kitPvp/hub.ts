@@ -21,9 +21,7 @@ registerGameTypeInfo(GameType.KitPvpHub, {
 	colorCode: "§d",
 	displayName: "Kit Pvp",
 	getPlayerCount(): number {
-		return (
-			Game.playerCountByType(GameType.KitPvpArena) + Game.playerCountByType(GameType.KitPvpHub)
-		);
+		return Game.playerCount(GameType.KitPvpArena) + Game.playerCount(GameType.KitPvpHub);
 	},
 	icon: "textures/items/diamond_chestplate.png",
 	iconItemType: MinecraftItemTypes.DiamondChestplate,

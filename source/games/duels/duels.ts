@@ -57,7 +57,7 @@ registerGameTypeInfo(GameType.Duels, {
 	colorCode: "§c",
 	displayName: "Duels",
 	getPlayerCount(): number {
-		return Game.playerCountByType(GameType.Duels);
+		return Game.playerCount(GameType.Duels);
 	},
 	icon: "textures/items/fishing_rod_uncast.png",
 	iconItemType: MinecraftItemTypes.FishingRod,

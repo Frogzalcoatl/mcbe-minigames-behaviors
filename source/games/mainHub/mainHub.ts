@@ -25,7 +25,6 @@ import {
 	getGameTypeInfo,
 	queueGameType,
 	registerGameTypeInfo,
-	sendToHub,
 } from "../shared/gameTypes";
 import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
@@ -34,7 +33,7 @@ registerGameTypeInfo(GameType.MainHub, {
 	colorCode: "§b",
 	displayName: "Main Hub",
 	getPlayerCount(): number {
-		return Game.playerCountByType(GameType.MainHub);
+		return Game.playerCount(GameType.MainHub);
 	},
 	icon: "textures/items/compass_item.png",
 	iconItemType: MinecraftItemTypes.Compass,
@@ -92,7 +91,11 @@ export class MainHub extends Game {
 	}
 
 	public reset(initialReset = false): void {
+		const players = this.players.getAll();
 		this.shutdown();
+		for (const p of players) {
+			this.join(p);
+		}
 		if (!initialReset) {
 			return;
 		}
@@ -115,9 +118,6 @@ export class MainHub extends Game {
 	}
 
 	protected override onShutdown(): void {
-		for (const p of this.players.getAll()) {
-			sendToHub(p);
-		}
 		this.#persistentEntities.stop();
 	}
 

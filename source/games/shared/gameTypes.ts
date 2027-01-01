@@ -51,7 +51,7 @@ export function getGameTypeInfo(type: GameType | string): GameTypeInfo | undefin
 }
 
 export function queueGameType(type: GameType | string, player: Player): GameJoinResult {
-	return gameTypeInfo.get(type)?.queue(player, Game.getByType(type)) ?? GameJoinResult.Failure;
+	return gameTypeInfo.get(type)?.queue(player, Game.getType(type)) ?? GameJoinResult.Failure;
 }
 
 export function gameTypesArrByPublicity(isPublic: boolean): GameType[] {
@@ -72,7 +72,7 @@ export function sendToHub(player: Player, displayIndex?: number): GameJoinResult
 			return currentGame.join(player);
 		}
 	}
-	const mainHubs = Game.getByType(GameType.MainHub);
+	const mainHubs = Game.getType(GameType.MainHub);
 	if (displayIndex !== undefined) {
 		const selectedHub = mainHubs[displayIndex - 1];
 		if (selectedHub === undefined) {
@@ -97,7 +97,7 @@ export function dummyGameTypeInfo(type: string): GameTypeInfo {
 			return GameJoinResult.Failure;
 		},
 		getPlayerCount(): number {
-			return Game.playerCountByType(type);
+			return Game.playerCount(type);
 		},
 	};
 }

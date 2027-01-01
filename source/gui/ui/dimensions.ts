@@ -1,4 +1,10 @@
-import { ItemLockMode, ItemStack, type Player } from "@minecraft/server";
+import {
+	ItemLockMode,
+	ItemStack,
+	type Player,
+	system,
+	type VirtualContainerCloseAfterEvent,
+} from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
@@ -35,7 +41,7 @@ function getFormIcon(dimensionId: string): string {
 	}
 }
 
-async function form(player: Player): Promise<void> {
+async function form(player: Player, onClose?: (player: Player) => void): Promise<void> {
 	const form = new ActionFormData();
 	form.title("§0Dimensions");
 	// Can't use MinecraftDimensionTypes without type assertion for some reason
@@ -49,7 +55,15 @@ async function form(player: Player): Promise<void> {
 		form.button(`${id}\nClick to Warp!`, getFormIcon(id));
 	}
 	const resp = await showFormSafeAction(form, player);
-	if (!player.isValid || resp.selection === undefined) {
+	if (!player.isValid) {
+		return;
+	}
+	if (resp.selection === undefined) {
+		if (onClose !== undefined) {
+			system.run(() => {
+				onClose(player);
+			});
+		}
 		return;
 	}
 	const selectedId = dimensionIds[resp.selection];
@@ -98,7 +112,7 @@ function getContainerItem(dimensionId: string): ItemStack {
 	return item;
 }
 
-function container(player: Player): void {
+function container(player: Player, onClose?: (player: Player) => void): void {
 	const ui = new ContainerUi();
 	const dimensionIds = [
 		"minecraft:overworld",
@@ -121,6 +135,7 @@ function container(player: Player): void {
 		if (selectedId === undefined) {
 			return;
 		}
+		ui.onClose = null;
 		event.virtualContainer.close(event.player);
 		const dimension = getDimensionSafe(selectedId);
 		if (dimension === undefined) {
@@ -129,14 +144,19 @@ function container(player: Player): void {
 		}
 		player.teleport(player.location, { dimension });
 	};
+	if (onClose !== undefined) {
+		ui.onClose = (event: VirtualContainerCloseAfterEvent): void => {
+			onClose(event.player);
+		};
+	}
 	ui.open(player, 54, "Dimensions");
 }
 
-export function uiDimensions(player: Player): void {
+export function uiDimensions(player: Player, onClose?: (player: Player) => void): void {
 	const guiPreference = getGuiPreference(player);
 	if (guiPreference === GuiPreference.Container) {
-		container(player);
+		container(player, onClose);
 	} else {
-		form(player);
+		form(player, onClose);
 	}
 }

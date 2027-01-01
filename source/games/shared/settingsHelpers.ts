@@ -41,7 +41,7 @@ async function settingsTemplateResetForm(
 	type: GameType,
 	info: GameTypeInfo,
 ): Promise<void> {
-	const instances = Game.getByType(type);
+	const instances = Game.getType(type);
 	const form = new ActionFormData();
 	form.title(`§0${info.displayName}`);
 	form.body("Select an instance to reset");
@@ -69,7 +69,7 @@ async function settingsTemplateResetForm(
 }
 
 function settingsTemplateResetContainer(viewer: Player, type: GameType, info: GameTypeInfo): void {
-	const instances = Game.getByType(type);
+	const instances = Game.getType(type);
 	const ui = new ContainerUi();
 	const selectAllSlot = 0;
 	const gamesStartingSlot = 1;
