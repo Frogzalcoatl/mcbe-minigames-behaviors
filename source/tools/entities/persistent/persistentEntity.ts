@@ -1,16 +1,18 @@
 import {
 	type Dimension,
 	type Entity,
-	type EntityDieAfterEvent,
+	EntityComponentTypes,
 	type EntityLoadAfterEvent,
+	type EntityRemoveBeforeEvent,
 	type SpawnEntityOptions,
+	system,
+	type TeleportOptions,
 	type VanillaEntityIdentifier,
 	type Vector3,
 	world,
 } from "@minecraft/server";
 import { isEntityValid } from "../../core/entityState";
 import { EventSignal } from "../../core/eventSignal";
-import { teleportLocation } from "../../world/locations";
 
 export interface PersistentEntitySpawnOptions {
 	facingLocation?: Vector3;
@@ -31,18 +33,17 @@ export class PersistentEntity {
 	public constructor(uniqueId: string) {
 		this.uniqueId = uniqueId;
 		this.onLoad = new EventSignal();
-		PersistentEntity.#dyanamicPropertyIds.add(PersistentEntity.#getDynamicPropertyKey(uniqueId));
 		PersistentEntity.#instances.set(uniqueId, this);
 		PersistentEntity.init();
 	}
 
-	public get entityId(): string | null {
+	public get entityId(): string | undefined {
 		return PersistentEntity.#getStoredEntityId(this.uniqueId);
 	}
 
 	public get entity(): Entity | undefined {
 		const entityId = this.entityId;
-		if (entityId === null) {
+		if (entityId === undefined) {
 			return undefined;
 		}
 		try {
@@ -53,37 +54,19 @@ export class PersistentEntity {
 	}
 
 	public get isSpawned(): boolean {
-		return this.entityId !== null;
+		return this.entityId !== undefined;
 	}
 
 	public get isLoaded(): boolean {
 		return this.entity !== undefined;
 	}
 
-	public spawn(
+	#spawnNewEntity(
 		typeId: VanillaEntityIdentifier,
 		location: Vector3,
 		dimension: Dimension,
 		options?: PersistentEntitySpawnOptions,
 	): Entity | undefined {
-		const existingEntity = this.entity;
-		if (existingEntity !== undefined) {
-			if (existingEntity.typeId !== typeId) {
-				existingEntity.remove();
-				PersistentEntity.#setStoredEntityId(this.uniqueId, null);
-			} else {
-				if (options?.facingLocation === undefined) {
-					existingEntity.teleport(location, { dimension });
-				} else {
-					teleportLocation(
-						existingEntity,
-						{ facing: options.facingLocation, pos: location },
-						dimension,
-					);
-				}
-				return existingEntity;
-			}
-		}
 		try {
 			const spawnOptions: SpawnEntityOptions = {
 				initialPersistence: true,
@@ -103,6 +86,39 @@ export class PersistentEntity {
 		}
 	}
 
+	public spawn(
+		typeId: VanillaEntityIdentifier,
+		location: Vector3,
+		dimension: Dimension,
+		options?: PersistentEntitySpawnOptions,
+	): Entity | undefined {
+		try {
+			const entityId = this.entityId;
+			if (entityId === undefined) {
+				return this.#spawnNewEntity(typeId, location, dimension, options);
+			}
+			const existingEntity = world.getEntity(entityId);
+			if (existingEntity === undefined) {
+				return undefined;
+			}
+			if (existingEntity.typeId !== typeId) {
+				existingEntity.remove();
+				PersistentEntity.#setStoredEntityId(this.uniqueId, undefined);
+				return this.#spawnNewEntity(typeId, location, dimension, options);
+			}
+			const teleportOptions: TeleportOptions = {
+				dimension: dimension,
+			};
+			if (options?.facingLocation !== undefined) {
+				teleportOptions.facingLocation = options.facingLocation;
+			}
+			existingEntity.teleport(location, teleportOptions);
+			return existingEntity;
+		} catch (_error) {
+			return undefined;
+		}
+	}
+
 	public remove(): void {
 		const entity = this.entity;
 		if (entity === undefined) {
@@ -113,28 +129,25 @@ export class PersistentEntity {
 		} catch (_error) {
 			return;
 		}
-		PersistentEntity.#setStoredEntityId(this.uniqueId, null);
+		PersistentEntity.#setStoredEntityId(this.uniqueId, undefined);
 	}
 
-	static readonly #dynamicPropertyPrefix = "frogzalcoatl:presistant_entity_id_";
-	static readonly #entityUniqueIdProperty = "frogzalcoatl:prsistent_entity_unique_id";
-	static readonly #dyanamicPropertyIds = new Set<string>();
-	static readonly #entityIds = new Map<string, string | null>(); // [uniqueId, entityId]
-	static readonly #instances = new Map<string, PersistentEntity>();
+	static readonly #dynamicPropertyPrefix = "frogzalcoatl:persistent_entity_id_";
+	static readonly #entityUniqueIdProperty = "frogzalcoatl:persistent_entity_unique_id";
+	static readonly #entityIds = new Map<string, string>(); // [uniqueId, entityId]
+	static readonly #instances = new Map<string, PersistentEntity>(); // [uniqueId, PersistentEntity]
 
 	// Returns amount of removed properties
 	public static cleanupDynamicProperties(): number {
 		let removed = 0;
 		const propertyIds = world.getDynamicPropertyIds();
 		for (const id of propertyIds) {
-			if (
-				id.startsWith(PersistentEntity.#dynamicPropertyPrefix) &&
-				!PersistentEntity.#dyanamicPropertyIds.has(id)
-			) {
-				world.setDynamicProperty(id, undefined);
+			if (id.startsWith(PersistentEntity.#dynamicPropertyPrefix)) {
 				const uniqueId = id.slice(PersistentEntity.#dynamicPropertyPrefix.length);
-				PersistentEntity.#entityIds.delete(uniqueId);
-				removed++;
+				if (!PersistentEntity.#instances.has(uniqueId)) {
+					world.setDynamicProperty(id, undefined);
+					removed++;
+				}
 			}
 		}
 		return removed;
@@ -144,37 +157,67 @@ export class PersistentEntity {
 		return `${PersistentEntity.#dynamicPropertyPrefix}${uniqueId}`;
 	}
 
-	static #getStoredEntityId(uniqueId: string): string | null {
+	static #getStoredEntityId(uniqueId: string): string | undefined {
 		if (PersistentEntity.#entityIds.has(uniqueId)) {
-			return PersistentEntity.#entityIds.get(uniqueId) ?? null;
+			return PersistentEntity.#entityIds.get(uniqueId);
 		}
 		const result = world.getDynamicProperty(PersistentEntity.#getDynamicPropertyKey(uniqueId));
-		const entityId = typeof result === "string" ? result : null;
-		PersistentEntity.#entityIds.set(uniqueId, entityId);
+		const entityId = typeof result === "string" ? result : undefined;
+		if (entityId === undefined) {
+			PersistentEntity.#entityIds.delete(uniqueId);
+		} else {
+			PersistentEntity.#entityIds.set(uniqueId, entityId);
+		}
 		return entityId;
 	}
 
-	static #setStoredEntityId(uniqueId: string, entityId: string | null): void {
-		PersistentEntity.#entityIds.set(uniqueId, entityId);
-		world.setDynamicProperty(
-			PersistentEntity.#getDynamicPropertyKey(uniqueId),
-			entityId ?? undefined,
-		);
+	static #setStoredEntityId(uniqueId: string, entityId?: string): void {
+		if (entityId === undefined) {
+			PersistentEntity.#entityIds.delete(uniqueId);
+		} else {
+			PersistentEntity.#entityIds.set(uniqueId, entityId);
+		}
+		world.setDynamicProperty(PersistentEntity.#getDynamicPropertyKey(uniqueId), entityId);
 	}
 
-	static #entityDie = (event: EntityDieAfterEvent): void => {
-		if (!isEntityValid(event.deadEntity)) {
+	static #entityRemove = (event: EntityRemoveBeforeEvent): void => {
+		if (!isEntityValid(event.removedEntity)) {
 			return;
 		}
-		const uniqueId = event.deadEntity.getDynamicProperty(
+		const uniqueId = event.removedEntity.getDynamicProperty(
 			PersistentEntity.#entityUniqueIdProperty,
 		);
 		if (typeof uniqueId !== "string") {
 			return;
 		}
-		if (PersistentEntity.#getStoredEntityId(uniqueId) === event.deadEntity.id) {
-			PersistentEntity.#setStoredEntityId(uniqueId, null);
-		}
+		const entityId = event.removedEntity.id;
+		const dimension = event.removedEntity.dimension;
+		const location = event.removedEntity.location;
+		const health = event.removedEntity.getComponent(EntityComponentTypes.Health);
+		const isDead = health !== undefined && health.currentValue <= 0;
+		system.run(() => {
+			if (PersistentEntity.#getStoredEntityId(uniqueId) !== entityId) {
+				return;
+			}
+			try {
+				if (world.getEntity(entityId) !== undefined) {
+					return;
+				}
+			} catch (_error) {}
+			if (isDead) {
+				PersistentEntity.#setStoredEntityId(uniqueId, undefined);
+				return;
+			}
+			let chunkLoaded = false;
+			try {
+				chunkLoaded = dimension.isChunkLoaded(location);
+			} catch (_error) {
+				return;
+			}
+			if (chunkLoaded) {
+				PersistentEntity.#setStoredEntityId(uniqueId, undefined);
+			}
+		});
 	};
 
 	static #entityLoad = (event: EntityLoadAfterEvent): void => {
@@ -183,18 +226,21 @@ export class PersistentEntity {
 			return;
 		}
 		const savedId = PersistentEntity.#getStoredEntityId(uniqueId);
-		if (savedId !== null && savedId !== event.entity.id) {
+		if (savedId !== undefined && savedId !== event.entity.id) {
 			try {
 				event.entity.remove();
 			} catch (_error) {}
-		} else {
-			const persistentEntity = PersistentEntity.#instances.get(uniqueId);
-			if (persistentEntity !== undefined) {
-				persistentEntity.onLoad.triggerEvent({
-					entity: event.entity,
-					persistentEntity: persistentEntity,
-				});
-			}
+			return;
+		}
+		if (savedId === undefined) {
+			PersistentEntity.#setStoredEntityId(uniqueId, event.entity.id);
+		}
+		const persistentEntity = PersistentEntity.#instances.get(uniqueId);
+		if (persistentEntity !== undefined) {
+			persistentEntity.onLoad.triggerEvent({
+				entity: event.entity,
+				persistentEntity: persistentEntity,
+			});
 		}
 	};
 
@@ -202,7 +248,7 @@ export class PersistentEntity {
 
 	public static init(): void {
 		if (!PersistentEntity.#isInitialized) {
-			world.afterEvents.entityDie.subscribe(PersistentEntity.#entityDie);
+			world.beforeEvents.entityRemove.subscribe(PersistentEntity.#entityRemove);
 			world.afterEvents.entityLoad.subscribe(PersistentEntity.#entityLoad);
 			PersistentEntity.#isInitialized = true;
 		}
@@ -210,7 +256,7 @@ export class PersistentEntity {
 
 	public static shutdown(): void {
 		if (PersistentEntity.#isInitialized) {
-			world.afterEvents.entityDie.unsubscribe(PersistentEntity.#entityDie);
+			world.beforeEvents.entityRemove.unsubscribe(PersistentEntity.#entityRemove);
 			world.afterEvents.entityLoad.unsubscribe(PersistentEntity.#entityLoad);
 			PersistentEntity.#isInitialized = false;
 		}
