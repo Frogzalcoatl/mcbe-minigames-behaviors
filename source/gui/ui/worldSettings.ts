@@ -1,4 +1,5 @@
 import {
+	EntityComponentTypes,
 	ItemLockMode,
 	ItemStack,
 	type Player,
@@ -10,6 +11,7 @@ import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { frogland } from "../../config";
 import { dummyGameTypeInfo, GameType, getGameTypeInfo } from "../../games/shared/gameTypes";
+import { PersistentEntity } from "../../tools/entities/persistent/persistentEntity";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
@@ -20,6 +22,7 @@ import { GuiPreference, getGuiPreference } from "../guiPreference";
 import { uiDimensions } from "./dimensions";
 import { uiGameInstances } from "./gameInstances";
 import { uiGameType } from "./gameType";
+import { uiPersistentEntities } from "./persistentEntities";
 import { uiResetAllGames } from "./resetAllGames";
 
 function openThisOnClose(player: Player): void {
@@ -39,9 +42,14 @@ async function form(player: Player): Promise<void> {
 	const resetGamesIndex = 1;
 	form.button("Dimensions", "textures/blocks/endframe_top.png");
 	const dimensionIndex = 2;
-	form.button("Ticking Area Info", "textures/items/clock_item.png");
+	form.button("Ticking Area Queue", "textures/items/clock_item.png");
 	const tickingAreaIndex = 3;
-	const gameTypesStartingIndex = 4;
+	form.button(
+		`Persistent Entities\nAmount: ${PersistentEntity.size}`,
+		"textures/items/egg_npc.png",
+	);
+	const persistentEntitiesIndex = 4;
+	const gameTypesStartingIndex = 5;
 	const gameTypes = Object.values(GameType);
 	for (const type of gameTypes) {
 		const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
@@ -68,6 +76,9 @@ async function form(player: Player): Promise<void> {
 		case tickingAreaIndex:
 			player.sendMessage(frogland.tickingAreas.debugInfo());
 			break;
+		case persistentEntitiesIndex:
+			uiPersistentEntities(player, openThisOnClose);
+			break;
 		default: {
 			const selectedType: GameType | undefined =
 				gameTypes[resp.selection - gameTypesStartingIndex];
@@ -83,11 +94,13 @@ async function form(player: Player): Promise<void> {
 function container(player: Player): void {
 	const ui = new ContainerUi();
 	const gameTypes = Object.values(GameType);
-	const gameTypePadding = 18;
-	const gameInstancesIndex = 0;
-	const resetGamesIndex = 1;
-	const dimensionsIndex = 2;
-	const tickingAreaIndex = 3;
+	const gameTypePadding = 29;
+	const gameInstancesIndex = 11;
+	const resetGamesIndex = 12;
+	const dimensionsIndex = 13;
+	const tickingAreaIndex = 14;
+	const persistentEntitiesIndex = 15;
+	const containerSize = 45;
 	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
 		const gameInstancesItem = new ItemStack(MinecraftItemTypes.Paper);
 		gameInstancesItem.lockMode = ItemLockMode.inventory;
@@ -109,10 +122,23 @@ function container(player: Player): void {
 
 		const tickingAreaItem = new ItemStack(MinecraftItemTypes.Clock);
 		tickingAreaItem.lockMode = ItemLockMode.inventory;
-		tickingAreaItem.nameTag = "§r§eTicking Areas";
+		tickingAreaItem.nameTag = "§r§eTicking Area Queue";
 		event.container.setItem(tickingAreaIndex, tickingAreaItem);
 
-		for (let i = gameTypePadding; i < 54; i++) {
+		const playerInv = player.getComponent(EntityComponentTypes.Inventory);
+		if (playerInv !== undefined) {
+			const currentItem = playerInv.container.getItem(0);
+			event.player.runCommand(`replaceitem entity @s slot.hotbar 0 spawn_egg 1 51`);
+			const npcSpawnEgg = playerInv.container.getItem(0);
+			playerInv.container.setItem(0, currentItem);
+			if (npcSpawnEgg !== undefined) {
+				npcSpawnEgg.lockMode = ItemLockMode.inventory;
+				npcSpawnEgg.nameTag = `§r§6Persistent Entities §7(${PersistentEntity.size})`;
+				event.container.setItem(persistentEntitiesIndex, npcSpawnEgg);
+			}
+		}
+
+		for (let i = gameTypePadding; i < containerSize; i++) {
 			const type = gameTypes[i - gameTypePadding];
 			if (type === undefined) {
 				continue;
@@ -137,6 +163,14 @@ function container(player: Player): void {
 			case dimensionsIndex:
 				uiDimensions(player, openThisOnClose);
 				break;
+			case tickingAreaIndex:
+				break;
+			case persistentEntitiesIndex:
+				event.virtualContainer.close(event.player);
+				ui.onClose = (event: VirtualContainerCloseAfterEvent): void => {
+					uiPersistentEntities(event.player, openThisOnClose);
+				};
+				break;
 			default: {
 				const selectedType = gameTypes[event.slot - gameTypePadding];
 				if (selectedType !== undefined) {
@@ -148,7 +182,7 @@ function container(player: Player): void {
 	ui.onClose = (_event: VirtualContainerCloseAfterEvent): void => {
 		system.clearRun(intervalId);
 	};
-	ui.open(player, 54, "World Settings");
+	ui.open(player, containerSize, "World Settings");
 	const intervalId = system.runInterval(() => {
 		const info = frogland.tickingAreas.debugInfo().split("\n");
 		for (let i = 0; i < info.length; i++) {
