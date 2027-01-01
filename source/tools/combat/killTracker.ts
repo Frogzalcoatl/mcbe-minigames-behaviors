@@ -72,16 +72,16 @@ export class KillTracker {
 	public addPlayer(player: Player): void {
 		const oldTracker = KillTracker.#globalPlayers.get(player.id);
 		if (oldTracker !== undefined && oldTracker !== this) {
-			oldTracker.removePlayer(player);
+			oldTracker.attemptPlayerRemove(player);
 		}
 		this.#players.add(player);
 		KillTracker.#globalPlayers.set(player.id, this);
 		this.init();
 	}
 
-	public removePlayer(player: Player | string): void {
+	public attemptPlayerRemove(player: Player | string): boolean {
 		if (!this.#players.has(player)) {
-			return;
+			return false;
 		}
 		this.#players.attemptRemove(player);
 		const id = typeof player === "string" ? player : player.id;
@@ -94,11 +94,12 @@ export class KillTracker {
 		if (this.#players.isEmpty) {
 			this.shutdown();
 		}
+		return true;
 	}
 
 	public clearPlayers(): void {
 		for (const p of this.#players.getPlayerIds()) {
-			this.removePlayer(p);
+			this.attemptPlayerRemove(p);
 		}
 		this.#players.shutdown();
 		for (const value of this.#hitMap.values()) {
@@ -216,7 +217,7 @@ export class KillTracker {
 
 	#handleDisconnect = (event: PlayerManagerDisconnectEvent): void => {
 		this.#simulateDeathInternal(event.playerId, event.playerName);
-		this.removePlayer(event.playerId);
+		this.attemptPlayerRemove(event.playerId);
 	};
 
 	#entityHurt = (event: EntityHurtAfterEvent): void => {

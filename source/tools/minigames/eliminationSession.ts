@@ -54,12 +54,12 @@ export class EliminationSession {
 		if (shouldEliminate) {
 			this.#eliminate(playerId, playerName);
 		} else {
-			this.killTracker.removePlayer(playerId);
+			this.killTracker.attemptPlayerRemove(playerId);
 		}
 	}
 
 	#eliminate(playerId: string, playerName: string): void {
-		if (!this.killTracker.players.has(playerId)) {
+		if (!this.killTracker.attemptPlayerRemove(playerId)) {
 			return;
 		}
 		this.#placements.push({

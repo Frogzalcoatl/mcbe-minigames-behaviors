@@ -117,7 +117,7 @@ export class KitPvpArena extends Game {
 				this.killTracker.simulateDeath(player);
 			}
 		}
-		this.killTracker.removePlayer(playerId);
+		this.killTracker.attemptPlayerRemove(playerId);
 		frogland.kits.untrackEntity(playerId);
 	}
 
