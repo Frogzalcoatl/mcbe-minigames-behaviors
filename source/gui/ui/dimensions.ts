@@ -2,6 +2,8 @@ import { ItemLockMode, ItemStack, type Player } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { minigames } from "../../config";
+import { getGameTypeInfo } from "../../games/shared/gameTypes";
+import { Game } from "../../tools/minigames/game";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
@@ -11,18 +13,40 @@ import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { getDimensionSafe } from "../../tools/world/getDimensionSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
 
+function getFormIcon(dimensionId: string): string {
+	const defaultIcon = "textures/blocks/endframe_side.png";
+	switch (dimensionId) {
+		case "minecraft:overworld":
+			return "textures/blocks/grass_side_carried.png";
+		case "minecraft:nether":
+			return "textures/blocks/portal_placeholder.png";
+		case "minecraft:the_end":
+			return "textures/blocks/endframe_top.png";
+		default: {
+			const gameId = dimensionId.split(":")[1];
+			if (gameId === undefined) {
+				return defaultIcon;
+			}
+			const game = Game.getId(gameId);
+			return game === undefined
+				? defaultIcon
+				: (getGameTypeInfo(game.type)?.icon ?? defaultIcon);
+		}
+	}
+}
+
 async function form(player: Player): Promise<void> {
 	const form = new ActionFormData();
 	form.title("§0Dimensions");
 	// Can't use MinecraftDimensionTypes without type assertion for some reason
 	const dimensionIds = [
-		"minecraft:nether",
 		"minecraft:overworld",
+		"minecraft:nether",
 		"minecraft:the_end",
 		...minigames.dimensions.getAll(),
 	];
 	for (const id of dimensionIds) {
-		form.button(`${id}\nClick to Warp!`);
+		form.button(`${id}\nClick to Warp!`, getFormIcon(id));
 	}
 	const resp = await showFormSafeAction(form, player);
 	if (!player.isValid || resp.selection === undefined) {
@@ -41,26 +65,55 @@ async function form(player: Player): Promise<void> {
 	player.teleport(player.location, { dimension });
 }
 
+function getContainerItem(dimensionId: string): ItemStack {
+	let type: string;
+	const defaultType = MinecraftItemTypes.EndPortalFrame;
+	switch (dimensionId) {
+		case "minecraft:overworld":
+			type = MinecraftItemTypes.GrassBlock;
+			break;
+		case "minecraft:nether":
+			type = MinecraftItemTypes.Netherrack;
+			break;
+		case "minecraft:the_end":
+			type = MinecraftItemTypes.EndPortalFrame;
+			break;
+		default: {
+			const gameId = dimensionId.split(":")[1];
+			if (gameId === undefined) {
+				type = defaultType;
+			} else {
+				const game = Game.getId(gameId);
+				type =
+					game === undefined
+						? defaultType
+						: (getGameTypeInfo(game.type)?.iconItemType ?? defaultType);
+			}
+		}
+	}
+	const item = new ItemStack(type);
+	item.lockMode = ItemLockMode.inventory;
+	item.nameTag = `§r§e${dimensionId.slice(0, 251)}`;
+	item.setLore(["", "§r§7Click to Warp!"]);
+	return item;
+}
+
 function container(player: Player): void {
 	const ui = new ContainerUi();
 	const dimensionIds = [
-		"minecraft:nether",
 		"minecraft:overworld",
+		"minecraft:nether",
 		"minecraft:the_end",
 		...minigames.dimensions.getAll(),
 	];
 	ui.beforeOpen = (event: ContainerUiBeforeOpenEvent): void => {
 		const itemCount = Math.min(dimensionIds.length, 54);
-		const item = new ItemStack(MinecraftItemTypes.EndPortalFrame);
-		item.lockMode = ItemLockMode.inventory;
-		item.setLore(["", "§r§7Click to Warp!"]);
 		for (let i = 0; i < itemCount; i++) {
 			const id = dimensionIds[i];
 			if (id === undefined) {
 				continue;
 			}
-			item.nameTag = `§r§e${id.slice(0, 251)}`;
-			event.container.setItem(i, item);
+			event.container.setItem(i, getContainerItem(id));
 		}
 	};
 	ui.onItemSelection = (event: ContainerUiItemSelectEvent): void => {
