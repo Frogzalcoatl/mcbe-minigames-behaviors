@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/style/useNamingConvention: enum style */
 import {
 	type Dimension,
 	EntityComponentTypes,
@@ -29,6 +30,13 @@ export interface NpcCreationOptions {
 	skinIndex?: number;
 	uniqueIdFloatingText?: string;
 }
+
+export const NpcRemovalResult = {
+	Failure: 0,
+	FloatingTextFailure: 1,
+	Success: 2,
+} as const;
+export type NpcRemovalResult = (typeof NpcRemovalResult)[keyof typeof NpcRemovalResult];
 
 // biome-ignore lint/style/useExportsLast: Running init below
 export class Npc {
@@ -108,13 +116,27 @@ export class Npc {
 		return;
 	}
 
-	public remove(): void {
-		const npcId = this.#npc.entity?.id;
-		this.#npc.remove();
+	public forceRemove(): void {
+		const npcId = this.#npc.entityId;
+		this.#npc.forceRemove();
 		if (npcId !== undefined) {
 			Npc.#npcIds.delete(npcId);
 		}
-		this.#floatingText.remove();
+		this.#floatingText.forceRemove();
+	}
+
+	public attemptRemove(): NpcRemovalResult {
+		const npcId = this.#npc.entityId;
+		if (!this.#npc.attemptRemove()) {
+			return NpcRemovalResult.Failure;
+		}
+		if (npcId !== undefined) {
+			Npc.#npcIds.delete(npcId);
+		}
+		if (!this.#floatingText.attemptRemove()) {
+			return NpcRemovalResult.FloatingTextFailure;
+		}
+		return NpcRemovalResult.Success;
 	}
 
 	#onLoad = (event: PersistentEntityLoadEvent): void => {

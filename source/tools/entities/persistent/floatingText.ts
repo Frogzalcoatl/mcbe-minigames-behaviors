@@ -46,8 +46,12 @@ export class FloatingText {
 		}
 	}
 
-	public remove(): void {
-		this.#persistentEntity.remove();
+	public attemptRemove(): boolean {
+		return this.#persistentEntity.attemptRemove();
+	}
+
+	public forceRemove(): void {
+		this.#persistentEntity.forceRemove();
 	}
 
 	#onLoad = (event: PersistentEntityLoadEvent): void => {

@@ -16,7 +16,7 @@ import { itemTeleporter } from "../../items/misc/teleporter";
 import { itemSettings } from "../../items/misc/worldSettings";
 import { ColorCode } from "../../tools/core/colorCodes";
 import { Npc, type NpcInteractEvent } from "../../tools/entities/persistent/npc";
-import { PersistentEntityManager } from "../../tools/entities/persistent/persistentEntityManager";
+import { PersistentEntityUpdater } from "../../tools/entities/persistent/persistentEntityUpdater";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
@@ -46,13 +46,13 @@ registerGameTypeInfo(GameType.MainHub, {
 
 export class MainHub extends Game {
 	public spawn: TeleportLocation;
-	readonly #persistentEntities: PersistentEntityManager;
+	readonly #persistentEntities: PersistentEntityUpdater;
 
 	public constructor(id: string, spawn: Vector3) {
 		super(id, GameType.MainHub, frogland.dimensions.register(id));
 		this.spawn = { facing: { x: spawn.x - 1, y: spawn.y, z: spawn.z }, pos: spawn };
 
-		this.#persistentEntities = new PersistentEntityManager(() => this.dimension);
+		this.#persistentEntities = new PersistentEntityUpdater(() => this.dimension);
 		this.#registerNpcs();
 	}
 

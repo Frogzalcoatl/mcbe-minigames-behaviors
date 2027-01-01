@@ -30,7 +30,7 @@ import {
 	clearEntityInventory,
 } from "../../tools/entities/componentUtils";
 import { Npc, type NpcInteractEvent } from "../../tools/entities/persistent/npc";
-import { PersistentEntityManager } from "../../tools/entities/persistent/persistentEntityManager";
+import { PersistentEntityUpdater } from "../../tools/entities/persistent/persistentEntityUpdater";
 import {
 	EliminationSession,
 	type EliminationSessionEndEvent,
@@ -98,7 +98,7 @@ export class Duels extends Game {
 	readonly #spectatorHubManager: SpectatorHubManager;
 	readonly #eliminations: EliminationSession;
 	#playerRepawnInitialized: boolean;
-	readonly #persistentEntityManager: PersistentEntityManager;
+	readonly #persistentEntities: PersistentEntityUpdater;
 
 	public constructor(id: string) {
 		super(id, GameType.Duels, frogland.dimensions.register(id));
@@ -139,7 +139,7 @@ export class Duels extends Game {
 		this.#eliminations.killTracker.onDeath.subscribe(this.#onDeath);
 		this.#eliminations.onMatchEnd.subscribe(this.#onMatchEnd);
 		this.#playerRepawnInitialized = false;
-		this.#persistentEntityManager = new PersistentEntityManager(() => this.dimension);
+		this.#persistentEntities = new PersistentEntityUpdater(() => this.dimension);
 		this.#registerNpcs();
 		this._state = GameState.Inactive;
 		system.run(() => {
@@ -205,7 +205,7 @@ export class Duels extends Game {
 			y: Duels.waitingRoomSpawn.pos.y,
 			z: Duels.waitingRoomSpawn.pos.z,
 		});
-		this.#persistentEntityManager.start();
+		this.#persistentEntities.start();
 		return GameJoinResult.Success;
 	}
 
@@ -245,7 +245,7 @@ export class Duels extends Game {
 		frogland.kits.untrackEntity(playerId);
 		this.#updateStateBasedOnWaitingRoom();
 		if (this.players.size === 0) {
-			this.#persistentEntityManager.stop();
+			this.#persistentEntities.stop();
 		}
 	}
 
@@ -262,7 +262,7 @@ export class Duels extends Game {
 		this.#spectatorHubManager.shutdown();
 		this.#eliminations.shutdown();
 		this.#shutdownPlayerRespawn();
-		this.#persistentEntityManager.stop();
+		this.#persistentEntities.stop();
 	}
 
 	#onLoadStartFailure = (reason: GameMapFailureReason): void => {
@@ -325,7 +325,7 @@ export class Duels extends Game {
 		hubNpc.onInteract = (event: NpcInteractEvent): void => {
 			sendToHub(event.player);
 		};
-		this.#persistentEntityManager.register(hubNpc, (dimension: Dimension) => {
+		this.#persistentEntities.register(hubNpc, (dimension: Dimension) => {
 			hubNpc.spawn({ x: -8.5, y: -0.5, z: 6.5 }, dimension, {
 				facingLocation: { x: -7.5, y: -0.5, z: 6.5 },
 			});

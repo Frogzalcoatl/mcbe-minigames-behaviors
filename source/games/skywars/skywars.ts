@@ -25,7 +25,7 @@ import {
 	clearEntityInventory,
 } from "../../tools/entities/componentUtils";
 import { Npc, type NpcInteractEvent } from "../../tools/entities/persistent/npc";
-import { PersistentEntityManager } from "../../tools/entities/persistent/persistentEntityManager";
+import { PersistentEntityUpdater } from "../../tools/entities/persistent/persistentEntityUpdater";
 import {
 	EliminationSession,
 	type EliminationSessionEndEvent,
@@ -76,7 +76,7 @@ export class SkyWars extends Game {
 	readonly #spectatorHubManager: SpectatorHubManager;
 	readonly #eliminations: EliminationSession;
 	#playerRepawnInitialized: boolean;
-	readonly #persistentEntityManager: PersistentEntityManager;
+	readonly #persistentEntities: PersistentEntityUpdater;
 
 	public constructor(id: string) {
 		super(id, GameType.SkyWars, frogland.dimensions.register(id));
@@ -110,7 +110,7 @@ export class SkyWars extends Game {
 		this.#eliminations.killTracker.onDeath.subscribe(this.#onDeath);
 		this.#eliminations.onMatchEnd.subscribe(this.#onMatchEnd);
 		this.#playerRepawnInitialized = false;
-		this.#persistentEntityManager = new PersistentEntityManager(() => this.dimension);
+		this.#persistentEntities = new PersistentEntityUpdater(() => this.dimension);
 		this.#registerNpcs();
 		this._state = GameState.Inactive;
 		system.run(() => {
@@ -174,7 +174,7 @@ export class SkyWars extends Game {
 			y: SkyWars.waitingRoomSpawn.pos.y,
 			z: SkyWars.waitingRoomSpawn.pos.z,
 		});
-		this.#persistentEntityManager.start();
+		this.#persistentEntities.start();
 		return GameJoinResult.Success;
 	}
 
@@ -211,7 +211,7 @@ export class SkyWars extends Game {
 		this.#eliminations.removePlayer(playerId, playerName, true);
 		this.#updateStateBasedOnWaitingRoom();
 		if (this.players.size === 0) {
-			this.#persistentEntityManager.stop();
+			this.#persistentEntities.stop();
 		}
 	}
 
@@ -226,7 +226,7 @@ export class SkyWars extends Game {
 		this.#spectatorHubManager.shutdown();
 		this.#eliminations.shutdown();
 		this.#shutdownPlayerRespawn();
-		this.#persistentEntityManager.stop();
+		this.#persistentEntities.stop();
 	}
 
 	#onLoadStartFailure = (reason: GameMapFailureReason): void => {
@@ -279,7 +279,7 @@ export class SkyWars extends Game {
 		hubNpc.onInteract = (event: NpcInteractEvent): void => {
 			sendToHub(event.player);
 		};
-		this.#persistentEntityManager.register(hubNpc, (dimension: Dimension) => {
+		this.#persistentEntities.register(hubNpc, (dimension: Dimension) => {
 			hubNpc.spawn({ x: 10.5, y: -0.5, z: 0.5 }, dimension, {
 				facingLocation: { x: 9.5, y: -0.5, z: 0.5 },
 			});

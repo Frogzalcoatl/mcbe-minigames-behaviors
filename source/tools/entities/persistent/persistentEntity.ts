@@ -119,17 +119,33 @@ export class PersistentEntity {
 		}
 	}
 
-	public remove(): void {
+	// Removes saved entity id regardless of whether the entity can actually be removed from world
+	public forceRemove(): void {
+		const entityId = this.entityId;
+		if (entityId === undefined) {
+			return;
+		}
+		try {
+			const entity = world.getEntity(entityId);
+			if (entity !== undefined) {
+				entity.remove();
+			}
+		} catch (_error) {}
+		PersistentEntity.#setStoredEntityId(this.uniqueId, undefined);
+	}
+
+	public attemptRemove(): boolean {
 		const entity = this.entity;
 		if (entity === undefined) {
-			return;
+			return false;
 		}
 		try {
 			entity.remove();
 		} catch (_error) {
-			return;
+			return false;
 		}
 		PersistentEntity.#setStoredEntityId(this.uniqueId, undefined);
+		return true;
 	}
 
 	static readonly #dynamicPropertyPrefix = "frogzalcoatl:persistent_entity_id_";
@@ -151,6 +167,18 @@ export class PersistentEntity {
 			}
 		}
 		return removed;
+	}
+
+	public static get size(): number {
+		return PersistentEntity.#instances.size;
+	}
+
+	public static getId(uniqueId: string): PersistentEntity | undefined {
+		return PersistentEntity.#instances.get(uniqueId);
+	}
+
+	public static getAll(): MapIterator<PersistentEntity> {
+		return PersistentEntity.#instances.values();
 	}
 
 	static #getDynamicPropertyKey(uniqueId: string): string {

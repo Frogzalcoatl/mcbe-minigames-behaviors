@@ -9,7 +9,7 @@ import { itemSettings } from "../../items/misc/worldSettings";
 import type { Kit } from "../../tools/combat/kitManager";
 import { MAX_EFFECT_DURATION } from "../../tools/entities/componentUtils";
 import { Npc, type NpcInteractEvent } from "../../tools/entities/persistent/npc";
-import { PersistentEntityManager } from "../../tools/entities/persistent/persistentEntityManager";
+import { PersistentEntityUpdater } from "../../tools/entities/persistent/persistentEntityUpdater";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
@@ -41,13 +41,13 @@ export class KitPvpHub extends Game {
 
 	public readonly kits: Kit[];
 	public readonly arenaId: string;
-	readonly #persistentEntities: PersistentEntityManager;
+	readonly #persistentEntities: PersistentEntityUpdater;
 
 	public constructor(id: string, arenaId: string) {
 		super(id, GameType.KitPvpHub, frogland.dimensions.register(id));
 		this.kits = [];
 		this.arenaId = arenaId;
-		this.#persistentEntities = new PersistentEntityManager(() => this.dimension);
+		this.#persistentEntities = new PersistentEntityUpdater(() => this.dimension);
 		this.#registerNpcs();
 	}
 

@@ -2,17 +2,15 @@ import { type Dimension, system } from "@minecraft/server";
 
 interface ManagedEntity {
 	readonly isLoaded: boolean;
-	remove(): void;
 }
 
 export interface EntityEntry {
 	isLoaded: () => boolean;
 	onUpdate: (() => void) | null;
-	remove: () => void;
 	spawn: (dimension: Dimension) => void;
 }
 
-export class PersistentEntityManager {
+export class PersistentEntityUpdater {
 	readonly #entries: EntityEntry[];
 	readonly #getDimension: () => Dimension | undefined; // Since Game.dimension is public
 	#intervalId: number | null;
@@ -35,9 +33,6 @@ export class PersistentEntityManager {
 		this.#entries.push({
 			isLoaded: () => entity.isLoaded,
 			onUpdate: onUpdate !== undefined ? () => onUpdate(entity) : null,
-			remove: () => {
-				entity.remove();
-			},
 			spawn,
 		});
 		return entity;
@@ -66,13 +61,6 @@ export class PersistentEntityManager {
 		}
 		for (const entry of this.#entries) {
 			entry.spawn(dimension);
-		}
-	}
-
-	public removeAll(): void {
-		this.stop();
-		for (const entry of this.#entries) {
-			entry.remove();
 		}
 	}
 
