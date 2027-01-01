@@ -305,8 +305,16 @@ export class SkyWars extends Game {
 	};
 
 	#timerTick = (): void => {
+		if (this._state === GameState.Ending) {
+			const actionbar = "§7Look up to Return to Hub!";
+			for (const p of this.players.getAll()) {
+				p.onScreenDisplay.setActionBar(actionbar);
+			}
+			return;
+		}
 		const ticksRemaining = this.durationSeconds * 20 - this.#timer.timestampTicks;
-		let actionbar = `§7Time Remaining: §b${formatTimeSeconds(ticksRemaining / 20)}`;
+		let actionbar = `§r§7Players: §e${this.#eliminations.players.size}\n`;
+		actionbar += `§7Time Remaining: §b${formatTimeSeconds(ticksRemaining / 20)}`;
 		for (const p of this.#eliminations.players.getAll()) {
 			p.onScreenDisplay.setActionBar(actionbar);
 		}
@@ -442,7 +450,7 @@ export class SkyWars extends Game {
 
 	#onMatchEnd = (event: EliminationSessionEndEvent): void => {
 		this._state = GameState.Ending;
-		this.#timer.pause();
+		this.#timer.clearActions();
 		this.#tasks.timeout(this.reset, 200);
 		this.#tasks.timeout(() => {
 			// timeout for any players teleported due to death
