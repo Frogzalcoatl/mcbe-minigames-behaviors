@@ -51,14 +51,14 @@ function container(
 	const acceptIndex = 15;
 	const rejectIndex = 11;
 	ui.beforeOpen = (event: ContainerUiBeforeOpenEvent): void => {
-		const acceptItem = new ItemStack(MinecraftItemTypes.Emerald);
+		const acceptItem = new ItemStack(MinecraftItemTypes.LimeConcrete);
 		acceptItem.lockMode = ItemLockMode.inventory;
-		acceptItem.nameTag = "§r§aConfirm";
+		acceptItem.nameTag = "§r§l§aConfirm";
 		event.container.setItem(acceptIndex, acceptItem);
 
-		const rejectItem = new ItemStack(MinecraftItemTypes.RedstoneBlock);
+		const rejectItem = new ItemStack(MinecraftItemTypes.RedConcrete);
 		rejectItem.lockMode = ItemLockMode.inventory;
-		rejectItem.nameTag = "§r§cCancel";
+		rejectItem.nameTag = "§r§l§cCancel";
 		event.container.setItem(rejectIndex, rejectItem);
 	};
 	if (onReject !== undefined) {
