@@ -1,4 +1,3 @@
-import "./dimensions";
 import "./hub";
 import "./preferences";
 import "./profile";
