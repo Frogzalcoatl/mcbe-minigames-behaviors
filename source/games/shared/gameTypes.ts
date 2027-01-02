@@ -104,7 +104,7 @@ export function dummyGameTypeData(type: string): GameTypeData {
 
 export function gameTypeItemIcon(type: GameType | string): ItemStack {
 	const data = gameTypeData.get(type);
-	const item = new ItemStack(data?.iconItemType ?? MinecraftItemTypes.IronSword);
+	const item = new ItemStack(data?.iconItemType ?? MinecraftItemTypes.Barrier);
 	item.nameTag = `§r${data?.colorCode ?? ""}${data?.displayName ?? type}`;
 	item.lockMode = ItemLockMode.inventory;
 	return item;
