@@ -1,4 +1,4 @@
-import { ItemLockMode, ItemStack, type Player } from "@minecraft/server";
+import { ItemLockMode, ItemStack, type Player, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import {
@@ -17,7 +17,11 @@ import {
 } from "../../tools/ui/containerUi";
 import { showFormSafeAction } from "../../tools/ui/showFormSafe";
 import { GuiPreference, getGuiPreference } from "../guiPreference";
-import { uiGameTypeInstances } from "./gameTypeInstances";
+import { uiGameInstances } from "./gameInstances";
+
+function thisOnClose(player: Player): void {
+	uiTeleporter(player, false);
+}
 
 async function form(player: Player): Promise<void> {
 	const form = new ActionFormData();
@@ -31,8 +35,18 @@ async function form(player: Player): Promise<void> {
 			info.icon,
 		);
 	}
+	const worldPlayerCount = world.getAllPlayers().length;
+	form.button(
+		`All Rooms\n${world.getAllPlayers().length} Player${worldPlayerCount !== 1 ? "s" : ""}`,
+		"textures/items/spyglass.png",
+	);
+	const viewInstancesIndex = gameTypes.length;
 	const resp = await showFormSafeAction(form, player);
 	if (!player.isValid || resp.selection === undefined) {
+		return;
+	}
+	if (resp.selection === viewInstancesIndex) {
+		uiGameInstances(player, thisOnClose);
 		return;
 	}
 	const selectedType = gameTypes[resp.selection];
@@ -43,51 +57,46 @@ async function form(player: Player): Promise<void> {
 	queueGameType(selectedType, player);
 }
 
-const containerUi = new ContainerUi();
+function container(player: Player): void {
+	const ui = new ContainerUi();
+	const gameTypeSlots = new Map<number, GameType>([
+		[4, GameType.MainHub],
+		[12, GameType.KitPvpHub],
+		[13, GameType.Duels],
+		[14, GameType.SkyWars],
+	]);
+	const allRoomsIndex = 22;
+	ui.beforeOpen = (event: ContainerUiBeforeOpenEvent): void => {
+		const allRoomsItem = new ItemStack(MinecraftItemTypes.Spyglass);
+		allRoomsItem.lockMode = ItemLockMode.inventory;
+		allRoomsItem.nameTag = "§r§aAll Rooms";
+		allRoomsItem.setLore(["", "§r§7Click to View!"]);
+		event.container.setItem(allRoomsIndex, allRoomsItem);
 
-const gameTypeSlots = new Map<number, GameType>([
-	[10, GameType.MainHub],
-	[12, GameType.KitPvpHub],
-	[14, GameType.Duels],
-	[16, GameType.SkyWars],
-]);
-
-containerUi.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
-	const instancesItem = new ItemStack(MinecraftItemTypes.Paper);
-	instancesItem.lockMode = ItemLockMode.inventory;
-	instancesItem.nameTag = "§r§aView Instances";
-	instancesItem.setLore(["", "§r§7Click to View!"]);
-	for (const [slot, gameType] of gameTypeSlots) {
-		const item = gameTypeItemIcon(gameType);
-		const info = getGameTypeInfo(gameType);
-		const playerCount = info?.getPlayerCount() ?? 0;
-		item.nameTag += `§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
-		item.setLore(["", "§r§aClick to join!"]);
-		event.container.setItem(slot, item);
-		event.container.setItem(slot + 9, instancesItem);
-	}
-};
-
-containerUi.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
-	event.virtualContainer.close(event.player);
-	const selectedType = gameTypeSlots.get(event.slot);
-	if (selectedType !== undefined) {
-		queueGameType(selectedType, event.player);
-		return;
-	}
-	const selectedInstancesType = gameTypeSlots.get(event.slot - 9);
-	if (selectedInstancesType !== undefined) {
-		uiGameTypeInstances(
-			event.player,
-			selectedInstancesType,
-			function onClose(player: Player): void {
-				uiTeleporter(player, false);
-			},
-		);
-	} else {
-		event.player.sendMessage(`§cUnable to queue game`);
-	}
-};
+		for (const [slot, gameType] of gameTypeSlots) {
+			const item = gameTypeItemIcon(gameType);
+			const info = getGameTypeInfo(gameType);
+			const playerCount = info?.getPlayerCount() ?? 0;
+			item.nameTag += `§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
+			item.setLore(["", "§r§aClick to join!"]);
+			event.container.setItem(slot, item);
+		}
+	};
+	ui.onItemSelection = (event: ContainerUiItemSelectEvent): void => {
+		event.virtualContainer.close(event.player);
+		if (event.slot === allRoomsIndex) {
+			uiGameInstances(event.player, thisOnClose);
+			return;
+		}
+		const selectedGameType = gameTypeSlots.get(event.slot);
+		if (selectedGameType === undefined) {
+			event.player.sendMessage("§cUnable to queue game");
+		} else {
+			queueGameType(selectedGameType, event.player);
+		}
+	};
+	ui.open(player, 27, "Teleporter");
+}
 
 export function uiTeleporter(player: Player, playSound = true): void {
 	if (playSound) {
@@ -95,7 +104,7 @@ export function uiTeleporter(player: Player, playSound = true): void {
 	}
 	const preference = getGuiPreference(player);
 	if (preference === GuiPreference.Container) {
-		containerUi.open(player, 27, "Teleporter");
+		container(player);
 	} else {
 		form(player);
 	}

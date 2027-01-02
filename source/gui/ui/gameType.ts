@@ -59,7 +59,7 @@ async function form(player: Player, type: GameType): Promise<void> {
 	form.title(`§0${info.displayName}`);
 	setBody(form, info);
 	form.divider();
-	form.button("View Instances", info.icon);
+	form.button("View Instances", "textures/items/spyglass.png");
 	const viewInstances = 0;
 	let settings = -1;
 	if (info.settingsUi !== undefined) {
@@ -138,7 +138,7 @@ function container(player: Player, type: GameType): void {
 			viewInfo.setLore(["", "§r§7Click to View!"]);
 			event.container.setItem(viewInfoSlot, viewInfo);
 
-			const viewInstances = new ItemStack(MinecraftItemTypes.Paper);
+			const viewInstances = new ItemStack(MinecraftItemTypes.Spyglass);
 			viewInstances.lockMode = ItemLockMode.inventory;
 			viewInstances.nameTag = "§r§aView Instances";
 			viewInstances.setLore(["", "§r§7Click to View!"]);

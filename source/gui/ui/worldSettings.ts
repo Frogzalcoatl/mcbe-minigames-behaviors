@@ -36,7 +36,7 @@ async function form(player: Player): Promise<void> {
 	}
 	const form = new ActionFormData();
 	form.title("§0Settings");
-	form.button("Game Instances", "textures/items/paper.png");
+	form.button("All Rooms", "textures/items/spyglass.png");
 	const gameInstancesIndex = 0;
 	form.button("Reset all Games", "textures/items/hopper.png");
 	const resetGamesIndex = 1;
@@ -102,9 +102,9 @@ function container(player: Player): void {
 	const persistentEntitiesIndex = 15;
 	const containerSize = 45;
 	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
-		const gameInstancesItem = new ItemStack(MinecraftItemTypes.Paper);
+		const gameInstancesItem = new ItemStack(MinecraftItemTypes.Spyglass);
 		gameInstancesItem.lockMode = ItemLockMode.inventory;
-		gameInstancesItem.nameTag = "§r§aGame Instances";
+		gameInstancesItem.nameTag = "§r§aAll Rooms";
 		gameInstancesItem.setLore(["", "§r§7Click to View!"]);
 		event.container.setItem(gameInstancesIndex, gameInstancesItem);
 
