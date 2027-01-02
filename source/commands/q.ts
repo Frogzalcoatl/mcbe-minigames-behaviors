@@ -4,6 +4,7 @@ import {
 	CustomCommandParamType,
 	type CustomCommandResult,
 	CustomCommandStatus,
+	GameMode,
 	type Player,
 	type StartupEvent,
 	system,
@@ -33,6 +34,9 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 			}
 			if (gameType === undefined) {
 				system.run(() => {
+					if (player.getGameMode() === GameMode.Spectator) {
+						return;
+					}
 					uiTeleporter(player);
 				});
 				return {

@@ -4,6 +4,7 @@ import {
 	CustomCommandParamType,
 	type CustomCommandResult,
 	CustomCommandStatus,
+	GameMode,
 	type Player,
 	type StartupEvent,
 	system,
@@ -30,6 +31,9 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 			}
 			if (players === undefined) {
 				system.run(() => {
+					if (viewer.getGameMode() === GameMode.Spectator) {
+						return;
+					}
 					uiPlayerProfile(viewer, viewer, false);
 				});
 				return {
@@ -49,6 +53,9 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 				};
 			} else {
 				system.run(() => {
+					if (viewer.getGameMode() === GameMode.Spectator) {
+						return;
+					}
 					uiPlayerProfile(viewer, player, false);
 				});
 				return {

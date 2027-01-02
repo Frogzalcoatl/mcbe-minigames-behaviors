@@ -3,6 +3,7 @@ import {
 	type CustomCommandOrigin,
 	type CustomCommandResult,
 	CustomCommandStatus,
+	GameMode,
 	type Player,
 	type StartupEvent,
 	system,
@@ -27,6 +28,9 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 				};
 			}
 			system.run(() => {
+				if (player.getGameMode() === GameMode.Spectator) {
+					return;
+				}
 				uiWorldSettings(player);
 			});
 			return { status: CustomCommandStatus.Success };
