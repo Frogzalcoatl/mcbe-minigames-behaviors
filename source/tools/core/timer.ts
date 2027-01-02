@@ -31,7 +31,6 @@ export class Timer {
 	}
 
 	#tick = (): void => {
-		this.#timestampTicks += this.#intervalTicks;
 		this.onTick.triggerEvent({ timestampTicks: this.#timestampTicks });
 		let currentAction = this.#actions.top();
 		while (currentAction !== undefined && currentAction.timestampTicks <= this.#timestampTicks) {
@@ -41,6 +40,7 @@ export class Timer {
 			}
 			currentAction = this.#actions.top();
 		}
+		this.#timestampTicks += this.#intervalTicks;
 	};
 
 	public start(): void {
