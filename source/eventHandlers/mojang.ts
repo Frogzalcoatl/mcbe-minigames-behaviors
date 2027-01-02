@@ -19,7 +19,11 @@ world.afterEvents.playerDimensionChange.subscribe(
 );
 
 world.afterEvents.projectileHitEntity.subscribe((event: ProjectileHitEntityAfterEvent): void => {
-	if (event.source instanceof Player) {
+	if (
+		event.projectile.isValid &&
+		event.projectile.typeId !== MinecraftEntityTypes.FishingHook &&
+		event.source instanceof Player
+	) {
 		event.source.playSound("random.orb");
 	}
 });
