@@ -143,14 +143,8 @@ export function registerStructureCommands(
 						status: CustomCommandStatus.Failure,
 					};
 				}
-				const player: Player | null = getPlayerFromOrigin(origin);
 				system.run(() => {
 					schemaManager.placeStructureBlocksFor(structureId, at, dimension);
-					if (player?.isValid) {
-						player.sendMessage(
-							"§6You probably need to change the structure block sizes. There is no feasible way for me to edit them through scripting",
-						);
-					}
 				});
 				return {
 					status: CustomCommandStatus.Success,
