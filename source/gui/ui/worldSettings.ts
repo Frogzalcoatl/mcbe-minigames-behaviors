@@ -134,6 +134,7 @@ function container(player: Player): void {
 			if (npcSpawnEgg !== undefined) {
 				npcSpawnEgg.lockMode = ItemLockMode.inventory;
 				npcSpawnEgg.nameTag = `§r§6Persistent Entities §7(${PersistentEntity.size})`;
+				npcSpawnEgg.setLore(["", "§r§7Click to View!"]);
 				event.container.setItem(persistentEntitiesIndex, npcSpawnEgg);
 			}
 		}
