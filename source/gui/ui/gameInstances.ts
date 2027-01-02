@@ -1,6 +1,6 @@
 import type { Player, VirtualContainerCloseAfterEvent } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { gameTypeItemIcon, getGameTypeInfo } from "../../games/shared/gameTypes";
+import { gameTypeItemIcon, getGameTypeData } from "../../games/shared/gameTypes";
 import { Game } from "../../tools/minigames/game";
 import {
 	ContainerUi,
@@ -17,7 +17,7 @@ async function form(player: Player, onClose?: (player: Player) => void): Promise
 	for (const game of games) {
 		form.button(
 			`${game.id}\n${game.players.size} Player${game.players.size !== 1 ? "s" : ""}`,
-			getGameTypeInfo(game.type)?.icon,
+			getGameTypeData(game.type)?.icon,
 		);
 	}
 	const resp = await showFormSafeAction(form, player);

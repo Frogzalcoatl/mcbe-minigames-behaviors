@@ -9,9 +9,9 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import {
 	type GameType,
-	type GameTypeInfo,
-	gameTypeInfoKeys,
-	getGameTypeInfo,
+	type GameTypeData,
+	gameTypeDataKeys,
+	getGameTypeData,
 } from "../../games/shared/gameTypes";
 import {
 	ContainerUi,
@@ -23,11 +23,11 @@ import { GuiPreference, getGuiPreference } from "../guiPreference";
 import { uiGameTypeInstances } from "./gameTypeInstances";
 import { uiWorldSettings } from "./worldSettings";
 
-function setBody(form: ActionFormData, info: GameTypeInfo): void {
+function setBody(form: ActionFormData, data: GameTypeData): void {
 	let body = "";
-	for (const key of gameTypeInfoKeys) {
+	for (const key of gameTypeDataKeys) {
 		body += `${key}: §e`;
-		const value = info[key];
+		const value = data[key];
 		const type = typeof value;
 		if (type === "function" || type === "object" || type === "symbol") {
 			body += `${value !== undefined ? "defined" : "undefined"}`;
@@ -41,10 +41,10 @@ function setBody(form: ActionFormData, info: GameTypeInfo): void {
 
 async function form(player: Player, type: GameType): Promise<void> {
 	const form = new ActionFormData();
-	const info = getGameTypeInfo(type);
-	if (info === undefined) {
+	const data = getGameTypeData(type);
+	if (data === undefined) {
 		form.title(`§0${type}`);
-		form.body("No available info");
+		form.body("No available game data");
 		form.divider();
 		form.button("Back");
 		await showFormSafeAction(form, player);
@@ -56,13 +56,13 @@ async function form(player: Player, type: GameType): Promise<void> {
 		});
 		return;
 	}
-	form.title(`§0${info.displayName}`);
-	setBody(form, info);
+	form.title(`§0${data.displayName}`);
+	setBody(form, data);
 	form.divider();
 	form.button("View Instances", "textures/items/spyglass.png");
 	const viewInstances = 0;
 	let settings = -1;
-	if (info.settingsUi !== undefined) {
+	if (data.settingsUi !== undefined) {
 		form.button("Settings", "textures/ui/settings_glyph_color_2x.png");
 		settings = 1;
 	}
@@ -79,10 +79,10 @@ async function form(player: Player, type: GameType): Promise<void> {
 				});
 				break;
 			case settings:
-				if (info.settingsUi === undefined) {
-					player.sendMessage(`§cNo valid settings for game type ${info.displayName}`);
+				if (data.settingsUi === undefined) {
+					player.sendMessage(`§cNo valid settings for game type ${data.displayName}`);
 				} else {
-					info.settingsUi(player);
+					data.settingsUi(player);
 				}
 				break;
 			default:
@@ -91,15 +91,15 @@ async function form(player: Player, type: GameType): Promise<void> {
 	});
 }
 
-// Makes most sense to simply use a ActionFormData with no buttons to show info for container ui
-async function containerViewInfo(
+// Makes most sense to simply use a ActionFormData with no buttons to show data for container ui
+async function containerViewData(
 	player: Player,
 	type: GameType,
-	info: GameTypeInfo,
+	data: GameTypeData,
 ): Promise<void> {
 	const form = new ActionFormData();
-	form.title(`§0${info.displayName} Info`);
-	setBody(form, info);
+	form.title(`§0${data.displayName} Data`);
+	setBody(form, data);
 	await showFormSafeAction(form, player);
 	if (player.isValid) {
 		container(player, type);
@@ -107,16 +107,16 @@ async function containerViewInfo(
 }
 
 function container(player: Player, type: GameType): void {
-	const info = getGameTypeInfo(type);
+	const data = getGameTypeData(type);
 	const ui = new ContainerUi();
 	ui.onClose = function onClose(event: VirtualContainerCloseAfterEvent): void {
 		uiWorldSettings(event.player);
 	};
-	if (info === undefined) {
+	if (data === undefined) {
 		ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
 			const item = new ItemStack(MinecraftItemTypes.Barrier);
 			item.lockMode = ItemLockMode.inventory;
-			item.nameTag = "§r§cNo available info";
+			item.nameTag = "§r§cNo available game data";
 			item.setLore(["", "§r§7Click to Return!"]);
 			event.container.setItem(13, item);
 		};
@@ -128,15 +128,15 @@ function container(player: Player, type: GameType): void {
 			}
 		};
 	} else {
-		const viewInfoSlot = 11;
+		const viewDataSlot = 11;
 		const viewInstancesSlot = 13;
 		const viewSettingsSlot = 15;
 		ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
-			const viewInfo = new ItemStack(MinecraftItemTypes.Book);
-			viewInfo.lockMode = ItemLockMode.inventory;
-			viewInfo.nameTag = "§r§eInfo";
-			viewInfo.setLore(["", "§r§7Click to View!"]);
-			event.container.setItem(viewInfoSlot, viewInfo);
+			const viewData = new ItemStack(MinecraftItemTypes.Book);
+			viewData.lockMode = ItemLockMode.inventory;
+			viewData.nameTag = "§r§eGame Data";
+			viewData.setLore(["", "§r§7Click to View!"]);
+			event.container.setItem(viewDataSlot, viewData);
 
 			const viewInstances = new ItemStack(MinecraftItemTypes.Spyglass);
 			viewInstances.lockMode = ItemLockMode.inventory;
@@ -153,9 +153,9 @@ function container(player: Player, type: GameType): void {
 		ui.onItemSelection = function onItemSelection(event: ContainerUiItemSelectEvent): void {
 			event.virtualContainer.close(event.player);
 			switch (event.slot) {
-				case viewInfoSlot:
+				case viewDataSlot:
 					ui.onClose = function onClose(event: VirtualContainerCloseAfterEvent): void {
-						containerViewInfo(event.player, type, info);
+						containerViewData(event.player, type, data);
 					};
 					break;
 				case viewInstancesSlot:
@@ -170,11 +170,11 @@ function container(player: Player, type: GameType): void {
 					break;
 				case viewSettingsSlot:
 					ui.onClose = function onClose(event: VirtualContainerCloseAfterEvent): void {
-						if (info.settingsUi !== undefined) {
-							info.settingsUi(event.player);
+						if (data.settingsUi !== undefined) {
+							data.settingsUi(event.player);
 						} else {
 							event.player.sendMessage(
-								`§cNo valid settings for game type ${info.displayName}`,
+								`§cNo valid settings for game type ${data.displayName}`,
 							);
 						}
 					};
@@ -184,7 +184,7 @@ function container(player: Player, type: GameType): void {
 			}
 		};
 	}
-	ui.open(player, 27, info?.displayName ?? type);
+	ui.open(player, 27, data?.displayName ?? type);
 }
 
 export function uiGameType(player: Player, type: GameType): void {

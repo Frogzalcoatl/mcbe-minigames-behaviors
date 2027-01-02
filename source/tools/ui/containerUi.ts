@@ -15,13 +15,13 @@ import {
 } from "@minecraft/server";
 import { removeItem } from "../items/componentUtils";
 
-interface NextContainerUiInfo {
+interface NextContainerUiData {
 	readonly size: number;
 	readonly title: string | undefined;
 	readonly ui: ContainerUi;
 }
 
-interface ContainerUiInfo {
+interface ContainerUiData {
 	readonly ui: ContainerUi;
 	readonly virtualContainer: VirtualContainer;
 }
@@ -75,10 +75,10 @@ export class ContainerUi {
 		if (!ContainerUi.#isInitialized) {
 			ContainerUi.init();
 		}
-		const previousUiInfo = ContainerUi.#currentPlayerUi.get(player.id);
-		if (previousUiInfo !== undefined) {
+		const previousUiData = ContainerUi.#currentPlayerUi.get(player.id);
+		if (previousUiData !== undefined) {
 			// Must wait for previous to close before opening
-			previousUiInfo.ui.close(player);
+			previousUiData.ui.close(player);
 			ContainerUi.#nextPlayerUi.set(player.id, { ui: this, size: size, title: title });
 			return;
 		}
@@ -102,11 +102,11 @@ export class ContainerUi {
 	}
 
 	public close(player: Player): void {
-		const uiInfo = ContainerUi.#currentPlayerUi.get(player.id);
-		if (uiInfo === undefined || uiInfo.ui !== this) {
+		const uiData = ContainerUi.#currentPlayerUi.get(player.id);
+		if (uiData === undefined || uiData.ui !== this) {
 			return;
 		}
-		uiInfo.virtualContainer.close(player);
+		uiData.virtualContainer.close(player);
 	}
 
 	public hasViewer(player: Player): ContainerUiViewState {
@@ -123,11 +123,11 @@ export class ContainerUi {
 		if (!this.#viewerIds.has(player.id)) {
 			return undefined;
 		}
-		const uiInfo = ContainerUi.#currentPlayerUi.get(player.id);
-		if (uiInfo === undefined) {
+		const uiData = ContainerUi.#currentPlayerUi.get(player.id);
+		if (uiData === undefined) {
 			return undefined;
 		}
-		return { player: player, container: uiInfo.virtualContainer };
+		return { player: player, container: uiData.virtualContainer };
 	}
 
 	public getViewers(): ContainerUiViewer[] {
@@ -137,11 +137,11 @@ export class ContainerUi {
 			if (player instanceof Player === false) {
 				continue;
 			}
-			const uiInfo = ContainerUi.#currentPlayerUi.get(player.id);
-			if (uiInfo === undefined) {
+			const uiData = ContainerUi.#currentPlayerUi.get(player.id);
+			if (uiData === undefined) {
 				continue;
 			}
-			players.push({ player: player, container: uiInfo.virtualContainer });
+			players.push({ player: player, container: uiData.virtualContainer });
 		}
 		return players;
 	}
@@ -152,39 +152,39 @@ export class ContainerUi {
 			if (player instanceof Player === false) {
 				continue;
 			}
-			const uiInfo = ContainerUi.#currentPlayerUi.get(player.id);
-			if (uiInfo === undefined) {
+			const uiData = ContainerUi.#currentPlayerUi.get(player.id);
+			if (uiData === undefined) {
 				continue;
 			}
-			uiInfo.virtualContainer.close(player);
+			uiData.virtualContainer.close(player);
 		}
 	}
 
 	static #isInitialized = false;
-	static readonly #currentPlayerUi = new Map<string, ContainerUiInfo>();
-	static readonly #nextPlayerUi = new Map<string, NextContainerUiInfo>();
+	static readonly #currentPlayerUi = new Map<string, ContainerUiData>();
+	static readonly #nextPlayerUi = new Map<string, NextContainerUiData>();
 
 	static #virtualContainerClose = (event: VirtualContainerCloseAfterEvent): void => {
-		const currentUiInfo = ContainerUi.#currentPlayerUi.get(event.player.id);
-		if (currentUiInfo !== undefined) {
-			currentUiInfo.ui.#viewerIds.delete(event.player.id);
+		const currentUiData = ContainerUi.#currentPlayerUi.get(event.player.id);
+		if (currentUiData !== undefined) {
+			currentUiData.ui.#viewerIds.delete(event.player.id);
 			ContainerUi.#currentPlayerUi.delete(event.player.id);
-			if (currentUiInfo.ui.onClose !== null) {
-				currentUiInfo.ui.onClose(event);
+			if (currentUiData.ui.onClose !== null) {
+				currentUiData.ui.onClose(event);
 			}
 		}
-		const nextUiInfo = ContainerUi.#nextPlayerUi.get(event.player.id);
-		if (nextUiInfo !== undefined) {
+		const nextUiData = ContainerUi.#nextPlayerUi.get(event.player.id);
+		if (nextUiData !== undefined) {
 			ContainerUi.#nextPlayerUi.delete(event.player.id);
 			if (event.player.isValid && event.reason !== VirtualContainerCloseReason.PlayerLeft) {
-				nextUiInfo.ui.open(event.player, nextUiInfo.size, nextUiInfo.title);
+				nextUiData.ui.open(event.player, nextUiData.size, nextUiData.title);
 			}
 		}
 	};
 
 	static #virtualContainerItemChange = (event: VirtualContainerItemChangeAfterEvent): void => {
-		const currentUiInfo = ContainerUi.#currentPlayerUi.get(event.player.id);
-		if (currentUiInfo === undefined) {
+		const currentUiData = ContainerUi.#currentPlayerUi.get(event.player.id);
+		if (currentUiData === undefined) {
 			return;
 		}
 		const cursor = event.player.getComponent(EntityComponentTypes.CursorInventory);
@@ -214,8 +214,8 @@ export class ContainerUi {
 				removeItem(inventory.container, event.beforeItemStack, event.beforeItemStack.amount);
 				event.container.setItem(event.slot, event.beforeItemStack);
 			}
-			if (currentUiInfo.ui.onItemSelection !== null) {
-				currentUiInfo.ui.onItemSelection({
+			if (currentUiData.ui.onItemSelection !== null) {
+				currentUiData.ui.onItemSelection({
 					item: event.beforeItemStack,
 					player: event.player,
 					slot: event.slot,
@@ -227,9 +227,9 @@ export class ContainerUi {
 
 	public static closeAll(): void {
 		ContainerUi.#nextPlayerUi.clear();
-		for (const [playerId, uiInfo] of ContainerUi.#currentPlayerUi) {
-			uiInfo.ui.#viewerIds.delete(playerId);
-			uiInfo.virtualContainer.close();
+		for (const [playerId, uiData] of ContainerUi.#currentPlayerUi) {
+			uiData.ui.#viewerIds.delete(playerId);
+			uiData.virtualContainer.close();
 		}
 		ContainerUi.#currentPlayerUi.clear();
 	}

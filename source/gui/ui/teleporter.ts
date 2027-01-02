@@ -2,12 +2,12 @@ import { ItemLockMode, ItemStack, type Player, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import {
-	dummyGameTypeInfo,
+	dummyGameTypeData,
 	GameType,
-	type GameTypeInfo,
+	type GameTypeData,
 	gameTypeItemIcon,
 	gameTypesArrByPublicity,
-	getGameTypeInfo,
+	getGameTypeData,
 	queueGameType,
 } from "../../games/shared/gameTypes";
 import {
@@ -28,11 +28,11 @@ async function form(player: Player): Promise<void> {
 	form.title("§0Teleporter");
 	const gameTypes = gameTypesArrByPublicity(true);
 	for (const type of gameTypes) {
-		const info: GameTypeInfo | undefined = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
-		const playerCount: number = info?.getPlayerCount() ?? 0;
+		const data: GameTypeData | undefined = getGameTypeData(type) ?? dummyGameTypeData(type);
+		const playerCount: number = data?.getPlayerCount() ?? 0;
 		form.button(
-			`${info.displayName}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,
-			info.icon,
+			`${data.displayName}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,
+			data.icon,
 		);
 	}
 	const worldPlayerCount = world.getAllPlayers().length;
@@ -75,8 +75,8 @@ function container(player: Player): void {
 
 		for (const [slot, gameType] of gameTypeSlots) {
 			const item = gameTypeItemIcon(gameType);
-			const info = getGameTypeInfo(gameType);
-			const playerCount = info?.getPlayerCount() ?? 0;
+			const data = getGameTypeData(gameType);
+			const playerCount = data?.getPlayerCount() ?? 0;
 			item.nameTag += `§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
 			item.setLore(["", "§r§aClick to join!"]);
 			event.container.setItem(slot, item);

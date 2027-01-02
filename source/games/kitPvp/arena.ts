@@ -11,10 +11,10 @@ import { changeEntityHealth } from "../../tools/entities/componentUtils";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForPvp } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
-import { GameType, queueGameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
+import { GameType, queueGameType, registerGameTypeData, sendToHub } from "../shared/gameTypes";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
 
-registerGameTypeInfo(GameType.KitPvpArena, {
+registerGameTypeData(GameType.KitPvpArena, {
 	colorCode: "§d",
 	displayName: "Kit Pvp Arena",
 	getPlayerCount(): number {

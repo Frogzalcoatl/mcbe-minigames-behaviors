@@ -10,7 +10,7 @@ import {
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { frogland } from "../../config";
-import { dummyGameTypeInfo, GameType, getGameTypeInfo } from "../../games/shared/gameTypes";
+import { dummyGameTypeData, GameType, getGameTypeData } from "../../games/shared/gameTypes";
 import { PersistentEntity } from "../../tools/entities/persistent/persistentEntity";
 import {
 	ContainerUi,
@@ -52,11 +52,11 @@ async function form(player: Player): Promise<void> {
 	const gameTypesStartingIndex = 5;
 	const gameTypes = Object.values(GameType);
 	for (const type of gameTypes) {
-		const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
-		const playerCount = info.getPlayerCount();
+		const data = getGameTypeData(type) ?? dummyGameTypeData(type);
+		const playerCount = data.getPlayerCount();
 		form.button(
-			`${info.displayName}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,
-			info.icon,
+			`${data.displayName}§r\n${playerCount} Player${playerCount !== 1 ? "s" : ""}`,
+			data.icon,
 		);
 	}
 	const resp: ActionFormResponse = await showFormSafeAction(form, player);
@@ -144,11 +144,11 @@ function container(player: Player): void {
 			if (type === undefined) {
 				continue;
 			}
-			const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
-			const playerCount = info.getPlayerCount();
-			const item = new ItemStack(info.iconItemType);
+			const data = getGameTypeData(type) ?? dummyGameTypeData(type);
+			const playerCount = data.getPlayerCount();
+			const item = new ItemStack(data.iconItemType);
 			item.lockMode = ItemLockMode.inventory;
-			item.nameTag = `§r${info.colorCode}${info.displayName}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
+			item.nameTag = `§r${data.colorCode}${data.displayName}§r §7(${playerCount} Player${playerCount !== 1 ? "s" : ""})`;
 			item.setLore(["", "§r§7Click to view Settings!"]);
 			event.container.setItem(i, item);
 		}
@@ -185,17 +185,17 @@ function container(player: Player): void {
 	};
 	ui.open(player, containerSize, "World Settings");
 	const intervalId = system.runInterval(() => {
-		const info = frogland.tickingAreas.debugInfo().split("\n");
-		for (let i = 0; i < info.length; i++) {
-			info[i] = `§r${info[i]}`;
+		const debugInfo = frogland.tickingAreas.debugInfo().split("\n");
+		for (let i = 0; i < debugInfo.length; i++) {
+			debugInfo[i] = `§r${debugInfo[i]}`;
 		}
-		info.unshift("");
+		debugInfo.unshift("");
 		for (const v of ui.getViewers()) {
 			const item = v.container.getItem(tickingAreaIndex);
 			if (item === undefined) {
 				continue;
 			}
-			item.setLore(info);
+			item.setLore(debugInfo);
 			v.container.setItem(tickingAreaIndex, item);
 		}
 	}, 5);

@@ -6,7 +6,7 @@ import {
 	type VirtualContainerCloseAfterEvent,
 } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { dummyGameTypeInfo, type GameType, getGameTypeInfo } from "../../games/shared/gameTypes";
+import { dummyGameTypeData, type GameType, getGameTypeData } from "../../games/shared/gameTypes";
 import {
 	Game,
 	GameJoinResult,
@@ -28,8 +28,8 @@ async function form(
 	onClose?: (player: Player) => void,
 ): Promise<void> {
 	const form = new ActionFormData();
-	const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
-	form.title(`§0${info.displayName}`);
+	const data = getGameTypeData(type) ?? dummyGameTypeData(type);
+	form.title(`§0${data.displayName}`);
 	form.button("Back");
 	form.divider();
 	const games = Game.getType(type);
@@ -37,7 +37,7 @@ async function form(
 		const players = game.players.size;
 		form.button(
 			`${game.id}§r - ${gameStateToString(game.state)}\n${players} Player${players !== 1 ? "s" : ""}`,
-			info.icon,
+			data.icon,
 		);
 	}
 	const resp = await showFormSafeAction(form, player);
@@ -61,16 +61,16 @@ async function form(
 }
 
 function container(player: Player, type: GameType, onClose?: (player: Player) => void): void {
-	const info = getGameTypeInfo(type) ?? dummyGameTypeInfo(type);
+	const data = getGameTypeData(type) ?? dummyGameTypeData(type);
 	const games = Game.getType(type);
 	const ui = new ContainerUi();
 	const containerSize = Math.min(54, Math.max(9, Math.ceil(games.length / 9) * 9));
 	ui.beforeOpen = function beforeOpen(event: ContainerUiBeforeOpenEvent): void {
-		const item = new ItemStack(info.iconItemType);
+		const item = new ItemStack(data.iconItemType);
 		item.lockMode = ItemLockMode.inventory;
 		for (let i = 0; i < Math.min(games.length, event.container.size); i++) {
 			const game = games[i];
-			item.nameTag = `§r${info.colorCode}${game?.id ?? "§cUnknown Instance"} §7(${game?.players.size ?? 0} Player${game?.players.size !== 1 ? "s" : ""})`;
+			item.nameTag = `§r${data.colorCode}${game?.id ?? "§cUnknown Instance"} §7(${game?.players.size ?? 0} Player${game?.players.size !== 1 ? "s" : ""})`;
 			const lore: string[] = [
 				`§r§7State: ${gameStateFormatted(game?.state ?? GameState.Inactive)}`,
 				"",
@@ -102,7 +102,7 @@ function container(player: Player, type: GameType, onClose?: (player: Player) =>
 			selectedGame.join(event.player);
 		}
 	};
-	ui.open(player, containerSize, info.displayName);
+	ui.open(player, containerSize, data.displayName);
 }
 
 export function uiGameTypeInstances(

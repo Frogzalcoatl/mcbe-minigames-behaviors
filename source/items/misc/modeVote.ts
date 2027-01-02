@@ -8,7 +8,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { frogland } from "../../config";
-import { getGameTypeInfo } from "../../games/shared/gameTypes";
+import { getGameTypeData } from "../../games/shared/gameTypes";
 import { Game } from "../../tools/minigames/game";
 
 const typeId: string = MinecraftItemTypes.Diamond;
@@ -20,12 +20,12 @@ function form(player: Player): void {
 		player.sendMessage("§cNo modes to vote for");
 		return;
 	}
-	const info = getGameTypeInfo(currentGame.type);
-	if (info === undefined || info.modeVote === undefined) {
+	const data = getGameTypeData(currentGame.type);
+	if (data === undefined || data.modeVote === undefined) {
 		player.sendMessage("§cNo modes to vote for");
 		return;
 	}
-	info.modeVote(player, currentGame);
+	data.modeVote(player, currentGame);
 }
 
 frogland.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {

@@ -22,14 +22,14 @@ import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import {
 	GameType,
-	getGameTypeInfo,
+	getGameTypeData,
 	queueGameType,
-	registerGameTypeInfo,
+	registerGameTypeData,
 } from "../shared/gameTypes";
 import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
 
-registerGameTypeInfo(GameType.MainHub, {
+registerGameTypeData(GameType.MainHub, {
 	colorCode: "§b",
 	displayName: "Main Hub",
 	getPlayerCount(): number {
@@ -160,10 +160,10 @@ export class MainHub extends Game {
 				npc,
 				(dim) => npc.spawn(value.location, dim, { facingLocation: gameNpcFacing }),
 				(funcNpc: Npc) => {
-					const info = getGameTypeInfo(value.type);
-					const playerCount = info?.getPlayerCount() ?? 0;
-					const displayName = info?.displayName ?? value.type;
-					const colorCode = info?.colorCode ?? ColorCode.White;
+					const data = getGameTypeData(value.type);
+					const playerCount = data?.getPlayerCount() ?? 0;
+					const displayName = data?.displayName ?? value.type;
+					const colorCode = data?.colorCode ?? ColorCode.White;
 					funcNpc.nameTag = `§l${colorCode}${displayName}§r\n§7${playerCount} Player${playerCount !== 1 ? "s" : ""}§r`;
 				},
 			);

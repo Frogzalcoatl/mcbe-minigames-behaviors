@@ -6,7 +6,7 @@ import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { ColorCode } from "../../tools/core/colorCodes";
 import { Game, GameJoinResult } from "../../tools/minigames/game";
 
-const gameTypeInfo = new Map<string, GameTypeInfo>();
+const gameTypeData = new Map<string, GameTypeData>();
 
 export const GameType = {
 	MainHub: "hub",
@@ -17,7 +17,7 @@ export const GameType = {
 } as const;
 export type GameType = (typeof GameType)[keyof typeof GameType];
 
-export interface GameTypeInfo {
+export interface GameTypeData {
 	colorCode: ColorCode;
 	displayName: string;
 	getPlayerCount: () => number;
@@ -30,7 +30,7 @@ export interface GameTypeInfo {
 	queue: (player: Player, games: readonly Game[]) => GameJoinResult;
 	settingsUi?: (viewer: Player) => Promise<void> | void;
 }
-export const gameTypeInfoKeys: (keyof GameTypeInfo)[] = [
+export const gameTypeDataKeys: (keyof GameTypeData)[] = [
 	"displayName",
 	"icon",
 	"iconItemType",
@@ -42,31 +42,31 @@ export const gameTypeInfoKeys: (keyof GameTypeInfo)[] = [
 	"settingsUi",
 ];
 
-export function registerGameTypeInfo(type: GameType, info: GameTypeInfo): void {
-	gameTypeInfo.set(type, info);
+export function registerGameTypeData(type: GameType, data: GameTypeData): void {
+	gameTypeData.set(type, data);
 }
 
-export function getGameTypeInfo(type: GameType | string): GameTypeInfo | undefined {
-	return gameTypeInfo.get(type);
+export function getGameTypeData(type: GameType | string): GameTypeData | undefined {
+	return gameTypeData.get(type);
 }
 
 export function queueGameType(type: GameType | string, player: Player): GameJoinResult {
-	return gameTypeInfo.get(type)?.queue(player, Game.getType(type)) ?? GameJoinResult.Failure;
+	return gameTypeData.get(type)?.queue(player, Game.getType(type)) ?? GameJoinResult.Failure;
 }
 
 export function gameTypesArrByPublicity(isPublic: boolean): GameType[] {
 	return Object.values(GameType).filter((type) => {
-		const info = gameTypeInfo.get(type);
-		return info !== undefined && info.isPublic === isPublic;
+		const data = gameTypeData.get(type);
+		return data !== undefined && data.isPublic === isPublic;
 	});
 }
 
 export function sendToHub(player: Player, displayIndex?: number): GameJoinResult {
 	const currentGame = Game.findPlayer(player.id);
 	if (currentGame !== undefined) {
-		const info = gameTypeInfo.get(currentGame.type);
-		if (info !== undefined && info.onHub !== undefined) {
-			return info.onHub(player, displayIndex);
+		const data = gameTypeData.get(currentGame.type);
+		if (data !== undefined && data.onHub !== undefined) {
+			return data.onHub(player, displayIndex);
 		}
 		if (currentGame.type === GameType.MainHub && displayIndex === undefined) {
 			return currentGame.join(player);
@@ -85,7 +85,7 @@ export function sendToHub(player: Player, displayIndex?: number): GameJoinResult
 	return queueGameType(GameType.MainHub, player);
 }
 
-export function dummyGameTypeInfo(type: string): GameTypeInfo {
+export function dummyGameTypeData(type: string): GameTypeData {
 	return {
 		colorCode: ColorCode.White,
 		displayName: type,
@@ -103,9 +103,9 @@ export function dummyGameTypeInfo(type: string): GameTypeInfo {
 }
 
 export function gameTypeItemIcon(type: GameType | string): ItemStack {
-	const info = gameTypeInfo.get(type);
-	const item = new ItemStack(info?.iconItemType ?? MinecraftItemTypes.IronSword);
-	item.nameTag = `§r${info?.colorCode ?? ""}${info?.displayName ?? type}`;
+	const data = gameTypeData.get(type);
+	const item = new ItemStack(data?.iconItemType ?? MinecraftItemTypes.IronSword);
+	item.nameTag = `§r${data?.colorCode ?? ""}${data?.displayName ?? type}`;
 	item.lockMode = ItemLockMode.inventory;
 	return item;
 }

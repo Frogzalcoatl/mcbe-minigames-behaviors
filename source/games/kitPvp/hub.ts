@@ -14,11 +14,11 @@ import { Game, GameJoinResult } from "../../tools/minigames/game";
 import { spawnSetupForHub } from "../../tools/minigames/spawnSetup";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { hubNpcCreationOptions } from "../shared/constants";
-import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
+import { GameType, registerGameTypeData, sendToHub } from "../shared/gameTypes";
 import { queueRandomFromDiffGameType } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
 
-registerGameTypeInfo(GameType.KitPvpHub, {
+registerGameTypeData(GameType.KitPvpHub, {
 	colorCode: "§d",
 	displayName: "Kit Pvp",
 	getPlayerCount(): number {

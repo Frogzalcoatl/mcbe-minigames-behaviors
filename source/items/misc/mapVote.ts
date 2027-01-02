@@ -8,7 +8,7 @@ import {
 } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { frogland } from "../../config";
-import { getGameTypeInfo } from "../../games/shared/gameTypes";
+import { getGameTypeData } from "../../games/shared/gameTypes";
 import { Game } from "../../tools/minigames/game";
 
 const typeId: string = MinecraftItemTypes.Emerald;
@@ -20,12 +20,12 @@ function form(player: Player): void {
 		player.sendMessage("§cNo maps to vote for");
 		return;
 	}
-	const info = getGameTypeInfo(currentGame.type);
-	if (info === undefined || info.mapVote === undefined) {
+	const data = getGameTypeData(currentGame.type);
+	if (data === undefined || data.mapVote === undefined) {
 		player.sendMessage("§cNo maps to vote for");
 		return;
 	}
-	info.mapVote(player, currentGame);
+	data.mapVote(player, currentGame);
 }
 
 frogland.items.events.registerItemUse(typeId, nameTag, 0, (event: ItemUseAfterEvent): void => {

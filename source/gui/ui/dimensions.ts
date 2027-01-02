@@ -8,7 +8,7 @@ import {
 import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { frogland } from "../../config";
-import { getGameTypeInfo } from "../../games/shared/gameTypes";
+import { getGameTypeData } from "../../games/shared/gameTypes";
 import { Game } from "../../tools/minigames/game";
 import {
 	ContainerUi,
@@ -36,7 +36,7 @@ function getFormIcon(dimensionId: string): string {
 			const game = Game.getId(gameId);
 			return game === undefined
 				? defaultIcon
-				: (getGameTypeInfo(game.type)?.icon ?? defaultIcon);
+				: (getGameTypeData(game.type)?.icon ?? defaultIcon);
 		}
 	}
 }
@@ -101,7 +101,7 @@ function getContainerItem(dimensionId: string): ItemStack {
 				type =
 					game === undefined
 						? defaultType
-						: (getGameTypeInfo(game.type)?.iconItemType ?? defaultType);
+						: (getGameTypeData(game.type)?.iconItemType ?? defaultType);
 			}
 		}
 	}

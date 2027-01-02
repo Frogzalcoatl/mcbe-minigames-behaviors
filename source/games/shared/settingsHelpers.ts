@@ -17,22 +17,22 @@ import {
 	type ContainerUiItemSelectEvent,
 } from "../../tools/ui/containerUi";
 import { showFormSafeAction } from "../../tools/ui/showFormSafe";
-import { type GameType, type GameTypeInfo, getGameTypeInfo } from "./gameTypes";
+import { type GameType, type GameTypeData, getGameTypeData } from "./gameTypes";
 
-function resetAll(viewer: Player, instances: readonly Game[], info: GameTypeInfo): void {
-	world.sendMessage(`§e${viewer.name}: §6Resetting all ${info.displayName} instances!`);
+function resetAll(viewer: Player, instances: readonly Game[], data: GameTypeData): void {
+	world.sendMessage(`§e${viewer.name}: §6Resetting all ${data.displayName} instances!`);
 	for (const game of instances) {
 		game.reset(true);
 	}
 	return;
 }
 
-function resetInstance(viewer: Player, instance: Game | undefined, info: GameTypeInfo): void {
+function resetInstance(viewer: Player, instance: Game | undefined, data: GameTypeData): void {
 	if (instance === undefined) {
 		viewer.sendMessage("§cNo valid instance selected");
 	} else {
 		world.sendMessage(
-			`§e${viewer.name}: §6Resetting ${info.displayName} instance "${instance.id}"`,
+			`§e${viewer.name}: §6Resetting ${data.displayName} instance "${instance.id}"`,
 		);
 		instance.reset(true);
 	}
@@ -41,11 +41,11 @@ function resetInstance(viewer: Player, instance: Game | undefined, info: GameTyp
 async function settingsTemplateResetForm(
 	viewer: Player,
 	type: GameType,
-	info: GameTypeInfo,
+	data: GameTypeData,
 ): Promise<void> {
 	const instances = Game.getType(type);
 	const form = new ActionFormData();
-	form.title(`§0${info.displayName}`);
+	form.title(`§0${data.displayName}`);
 	form.body("Select an instance to reset");
 	form.button("Back");
 	const backButtonIndex = 0;
@@ -64,13 +64,13 @@ async function settingsTemplateResetForm(
 		return;
 	}
 	if (result.selection === allIndex) {
-		resetAll(viewer, instances, info);
+		resetAll(viewer, instances, data);
 		return;
 	}
-	resetInstance(viewer, instances[result.selection - gamesStartingIndex], info);
+	resetInstance(viewer, instances[result.selection - gamesStartingIndex], data);
 }
 
-function settingsTemplateResetContainer(viewer: Player, type: GameType, info: GameTypeInfo): void {
+function settingsTemplateResetContainer(viewer: Player, type: GameType, data: GameTypeData): void {
 	const instances = Game.getType(type);
 	const ui = new ContainerUi();
 	const selectAllSlot = 0;
@@ -83,7 +83,7 @@ function settingsTemplateResetContainer(viewer: Player, type: GameType, info: Ga
 		selectAll.setLore(["", "§r§eClick to reset all instances!"]);
 		event.container.setItem(selectAllSlot, selectAll);
 
-		const item = new ItemStack(info.iconItemType);
+		const item = new ItemStack(data.iconItemType);
 		item.lockMode = ItemLockMode.inventory;
 		item.setLore(["", "§r§eClick to reset!"]);
 		for (let i = gamesStartingSlot; i < Math.min(54, event.container.size); i++) {
@@ -91,7 +91,7 @@ function settingsTemplateResetContainer(viewer: Player, type: GameType, info: Ga
 			if (game === undefined) {
 				continue;
 			}
-			item.nameTag = `§r${info.colorCode}${game.id}`;
+			item.nameTag = `§r${data.colorCode}${game.id}`;
 			event.container.setItem(i, item);
 		}
 	};
@@ -102,24 +102,24 @@ function settingsTemplateResetContainer(viewer: Player, type: GameType, info: Ga
 		ui.onClose = null;
 		event.virtualContainer.close(event.player);
 		if (event.slot === selectAllSlot) {
-			resetAll(viewer, instances, info);
+			resetAll(viewer, instances, data);
 			return;
 		}
-		resetInstance(viewer, instances[event.slot - gamesStartingSlot], info);
+		resetInstance(viewer, instances[event.slot - gamesStartingSlot], data);
 	};
 	ui.open(viewer, containerSize, "Select an Instance to Reset!");
 }
 
 export function settingsTemplateReset(viewer: Player, type: GameType): void {
-	const info = getGameTypeInfo(type);
-	if (info === undefined) {
-		viewer.sendMessage(`§cUnable to get ${type} info`);
+	const data = getGameTypeData(type);
+	if (data === undefined) {
+		viewer.sendMessage(`§cUnable to get ${type} data`);
 		return;
 	}
 	const preference = getGuiPreference(viewer);
 	if (preference === GuiPreference.Container) {
-		settingsTemplateResetContainer(viewer, type, info);
+		settingsTemplateResetContainer(viewer, type, data);
 	} else {
-		settingsTemplateResetForm(viewer, type, info);
+		settingsTemplateResetForm(viewer, type, data);
 	}
 }

@@ -48,7 +48,7 @@ import { WaitingRoom, WaitingRoomState } from "../../tools/minigames/waitingRoom
 import { formatTimeSeconds } from "../../tools/ui/textFormatting";
 import { type TeleportLocation, teleportLocation } from "../../tools/world/locations";
 import { hubNpcCreationOptions } from "../shared/constants";
-import { GameType, registerGameTypeInfo, sendToHub } from "../shared/gameTypes";
+import { GameType, registerGameTypeData, sendToHub } from "../shared/gameTypes";
 import { froglandMapMessage } from "../shared/mapData";
 import { queueWithPlayersWaiting } from "../shared/queueHelpers";
 import { settingsTemplateReset } from "../shared/settingsHelpers";
@@ -56,7 +56,7 @@ import { SpectatorHubManager } from "../shared/spectatorHub";
 import type { DuelsMap, DuelsMapData } from "./maps";
 import { DuelsMode, duelsModeVoteValues } from "./modes";
 
-registerGameTypeInfo(GameType.Duels, {
+registerGameTypeData(GameType.Duels, {
 	colorCode: "§c",
 	displayName: "Duels",
 	getPlayerCount(): number {
