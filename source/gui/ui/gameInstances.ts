@@ -1,6 +1,7 @@
-import type { Player, VirtualContainerCloseAfterEvent } from "@minecraft/server";
+import { ItemStack, type Player, type VirtualContainerCloseAfterEvent } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { gameTypeItemIcon, getGameTypeData } from "../../games/shared/gameTypes";
+import { MinecraftItemTypes } from "@minecraft/vanilla-data";
+import { getGameTypeData } from "../../games/shared/gameTypes";
 import { Game } from "../../tools/minigames/game";
 import {
 	ContainerUi,
@@ -49,8 +50,9 @@ function container(player: Player, onClose?: (player: Player) => void): void {
 			if (game === undefined) {
 				continue;
 			}
-			const item = gameTypeItemIcon(game.type);
-			item.nameTag += `§r §7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
+			const data = getGameTypeData(game.type);
+			const item = new ItemStack(data?.iconItemType ?? MinecraftItemTypes.Barrier);
+			item.nameTag = `§r${data?.colorCode ?? "§f"}${game.id} §7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
 			item.setLore(["", "§r§7Click to Join!"]);
 			event.container.setItem(i, item);
 		}
