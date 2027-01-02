@@ -11,6 +11,7 @@ import {
 import { MinecraftEntityTypes, MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { frogland } from "../../config";
 import { eliminationSessionPlacementMessage } from "../../eventHandlers/eliminationSession";
+import { timerActionsGameEndingMessages } from "../../eventHandlers/timer";
 import { defaultWaitingRoomSubscribe } from "../../eventHandlers/waitingRoom";
 import { itemLeaveGame } from "../../items/misc/leaveGame";
 import { itemSettings } from "../../items/misc/worldSettings";
@@ -405,6 +406,7 @@ export class SkyWars extends Game {
 
 		this.#timer.reset();
 		this.#timer.start();
+		timerActionsGameEndingMessages(this.#timer, this.durationSeconds, this.players);
 		this.#timer.addAction({
 			callback: this.#outOfTime,
 			timestampTicks: this.durationSeconds * 20,

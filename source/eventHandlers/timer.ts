@@ -1,8 +1,7 @@
 import type { ReadonlyPlayerManager } from "../tools/core/playerManager";
 import type { Timer } from "../tools/core/timer";
-import { formatTimeSeconds } from "../tools/ui/textFormatting";
 
-export function defaultTimerActions(
+export function timerActionsGameEndingMessages(
 	timer: Timer,
 	gameDurationSeconds: number,
 	players: ReadonlyPlayerManager,
@@ -13,15 +12,22 @@ export function defaultTimerActions(
 	let index = 0;
 	let currentTimestamp = 100;
 	let exponent = 0;
-	while (currentTimestamp < gameDurationTicks) {
+	while (currentTimestamp <= gameDurationTicks) {
 		timer.addAction({
 			callback: function callback(timer: Timer): void {
-				const message = `§cGame is ending in ${formatTimeSeconds(timer.timestampTicks / 20)}`;
+				const secondsRemaining = (gameDurationTicks - timer.timestampTicks) / 20;
+				const minutesRemaining = Math.floor(secondsRemaining / 60);
+				let message = "§cGame ending in ";
+				if (minutesRemaining > 0) {
+					message += `${minutesRemaining} minutes`;
+				} else {
+					message += `${secondsRemaining} seconds`;
+				}
 				for (const p of players.getAll()) {
 					p.sendMessage(message);
 				}
 			},
-			timestampTicks: currentTimestamp,
+			timestampTicks: gameDurationTicks - currentTimestamp,
 		});
 		index++;
 		const nextTimestamp = timestampsTicks[index % timestampsTicks.length];
