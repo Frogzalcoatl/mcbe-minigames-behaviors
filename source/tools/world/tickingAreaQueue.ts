@@ -15,10 +15,13 @@ function tickingAreaChunkCount(from: VectorXZ, to: VectorXZ): number {
 }
 
 interface TickingAreaJob {
+	attemptId: number;
 	callbacks: TickingAreaQueueCallbacks;
 	chunkCount: number;
 	durationTicks: number;
 	endTick: number;
+	loadDeadlineTick: number;
+	retriesLeft: number;
 	tickingAreaId: string;
 	tickingAreaOptions: TickingAreaOptions;
 }
@@ -47,7 +50,11 @@ export interface TickingAreaQueueCallbacks {
 }
 
 export class TickingAreaQueue {
+	static readonly #LOAD_TIMEOUT_TICKS = 100;
+	static readonly #MAX_RETRIES = 2;
+
 	#intervalId: number | null;
+	#isWorldReady: boolean;
 	readonly #activeJobs: Heap<TickingAreaJob>;
 	readonly #loadingJobs: Set<TickingAreaJob>;
 	readonly #queuedJobs: TickingAreaJob[];
@@ -55,10 +62,33 @@ export class TickingAreaQueue {
 
 	public constructor() {
 		this.#intervalId = null;
+		this.#isWorldReady = false;
 		this.#activeJobs = new Heap(tickingAreaJobCompare);
 		this.#loadingJobs = new Set();
 		this.#queuedJobs = [];
 		this.#chunkCount = 0;
+		this.#registerReadinessChecks();
+	}
+
+	#registerReadinessChecks(): void {
+		world.afterEvents.worldLoad.subscribe(() => {
+			world.tickingAreaManager.removeAllTickingAreas();
+			if (world.getAllPlayers().length > 0) {
+				system.runTimeout(() => {
+					this.#isWorldReady = true;
+				}, 20);
+				return;
+			}
+			const playerSpawn = world.afterEvents.playerSpawn.subscribe((event) => {
+				if (!event.initialSpawn) {
+					return;
+				}
+				world.afterEvents.playerSpawn.unsubscribe(playerSpawn);
+				system.runTimeout(() => {
+					this.#isWorldReady = true;
+				}, 20);
+			});
+		});
 	}
 
 	public get chunkCount(): number {
@@ -72,11 +102,11 @@ export class TickingAreaQueue {
 	#updateActiveJobs(): void {
 		let job = this.#activeJobs.top();
 		while (job !== undefined && job.endTick <= system.currentTick) {
-			if (job.callbacks.onCompletion !== undefined) {
-				job.callbacks.onCompletion();
-			}
-			this.#tickingAreaRemove(job.tickingAreaId, job.chunkCount);
 			this.#activeJobs.extract();
+			try {
+				job.callbacks.onCompletion?.();
+			} catch (_error) {}
+			this.#tickingAreaRemove(job.tickingAreaId, job.chunkCount);
 			job = this.#activeJobs.top();
 		}
 		if (
@@ -88,11 +118,40 @@ export class TickingAreaQueue {
 		}
 	}
 
-	#getNextJob(): TickingAreaJob | undefined {
-		for (const job of this.#queuedJobs) {
-			if (job.chunkCount > world.tickingAreaManager.maxChunkCount - this.#chunkCount) {
+	#updateLoadingJobs(): void {
+		for (const job of this.#loadingJobs) {
+			if (system.currentTick < job.loadDeadlineTick) {
 				continue;
 			}
+			job.attemptId++;
+			this.#loadingJobs.delete(job);
+			this.#chunkCount -= job.chunkCount;
+			if (world.tickingAreaManager.hasTickingArea(job.tickingAreaId)) {
+				world.tickingAreaManager.removeTickingArea(job.tickingAreaId);
+			}
+			if (job.retriesLeft > 0) {
+				job.retriesLeft--;
+				this.#queuedJobs.push(job);
+			} else {
+				job.callbacks.onFailure?.({
+					chunkCount: job.chunkCount,
+					reason: TickingAreaQueueFailureReason.LoadFailure,
+					tickingAreaId: job.tickingAreaId,
+				});
+			}
+		}
+	}
+
+	#takeNextJob(): TickingAreaJob | undefined {
+		for (let i = 0; i < this.#queuedJobs.length; i++) {
+			const job = this.#queuedJobs[i];
+			if (
+				job === undefined ||
+				job.chunkCount > world.tickingAreaManager.maxChunkCount - this.#chunkCount
+			) {
+				continue;
+			}
+			this.#queuedJobs.splice(i, 1);
 			return job;
 		}
 		return undefined;
@@ -103,54 +162,82 @@ export class TickingAreaQueue {
 	}
 
 	#tickingAreaRemove(id: string, chunkCount: number): void {
-		if (!world.tickingAreaManager.hasTickingArea(id)) {
-			return;
+		if (world.tickingAreaManager.hasTickingArea(id)) {
+			world.tickingAreaManager.removeTickingArea(id);
 		}
-		world.tickingAreaManager.removeTickingArea(id);
 		this.#chunkCount -= chunkCount;
 	}
 
 	async #runJob(job: TickingAreaJob): Promise<void> {
+		const attemptId = ++job.attemptId;
+		const tickingAreaId = this.#randomId();
+		job.tickingAreaId = tickingAreaId;
+		job.loadDeadlineTick = system.currentTick + TickingAreaQueue.#LOAD_TIMEOUT_TICKS;
 		this.#chunkCount += job.chunkCount;
-		job.tickingAreaId = this.#randomId();
 		this.#loadingJobs.add(job);
-		await world.tickingAreaManager.createTickingArea(job.tickingAreaId, job.tickingAreaOptions);
-		if (!world.tickingAreaManager.hasTickingArea(job.tickingAreaId)) {
+		try {
+			await world.tickingAreaManager.createTickingArea(tickingAreaId, job.tickingAreaOptions);
+		} catch {
+			if (job.attemptId !== attemptId) {
+				return;
+			}
+			this.#loadingJobs.delete(job);
 			this.#chunkCount -= job.chunkCount;
+			job.callbacks.onFailure?.({
+				chunkCount: job.chunkCount,
+				reason: TickingAreaQueueFailureReason.LoadFailure,
+				tickingAreaId,
+			});
+			return;
+		}
+		if (job.attemptId !== attemptId) {
+			if (world.tickingAreaManager.hasTickingArea(tickingAreaId)) {
+				world.tickingAreaManager.removeTickingArea(tickingAreaId);
+			}
+			return;
+		}
+		if (!world.tickingAreaManager.hasTickingArea(tickingAreaId)) {
+			this.#chunkCount -= job.chunkCount;
+			this.#loadingJobs.delete(job);
 			if (job.callbacks.onFailure !== undefined) {
 				job.callbacks.onFailure({
 					chunkCount: job.chunkCount,
 					reason: TickingAreaQueueFailureReason.LoadFailure,
-					tickingAreaId: job.tickingAreaId,
+					tickingAreaId: tickingAreaId,
 				});
 			}
-			this.#loadingJobs.delete(job);
 			return;
 		}
 		job.endTick = system.currentTick + job.durationTicks;
 		const event: TickingAreaQueueLoadEvent = {
 			cancel: false,
 		};
-		job.callbacks.onLoad(event);
-		if (event.cancel) {
-			this.#tickingAreaRemove(job.tickingAreaId, job.chunkCount);
-			this.#loadingJobs.delete(job);
-			return;
+		try {
+			job.callbacks.onLoad(event);
+		} catch {
+			event.cancel = true;
 		}
 		this.#loadingJobs.delete(job);
+		if (event.cancel) {
+			this.#tickingAreaRemove(tickingAreaId, job.chunkCount);
+			return;
+		}
 		this.#activeJobs.insert(job);
 	}
 
 	#updateQueuedJobs(): void {
-		let nextJob = this.#getNextJob();
+		if (!this.#isWorldReady) {
+			return;
+		}
+		let nextJob = this.#takeNextJob();
 		while (nextJob !== undefined) {
-			this.#queuedJobs.shift();
 			this.#runJob(nextJob);
-			nextJob = this.#getNextJob();
+			nextJob = this.#takeNextJob();
 		}
 	}
 
 	#tick = (): void => {
+		this.#updateLoadingJobs();
 		this.#updateQueuedJobs();
 		this.#updateActiveJobs();
 	};
@@ -172,10 +259,13 @@ export class TickingAreaQueue {
 		callbacks: TickingAreaQueueCallbacks,
 	): void {
 		const job: TickingAreaJob = {
+			attemptId: 0,
 			callbacks,
 			chunkCount: tickingAreaChunkCount(tickingAreaOptions.from, tickingAreaOptions.to),
 			durationTicks,
 			endTick: 0,
+			loadDeadlineTick: 0,
+			retriesLeft: TickingAreaQueue.#MAX_RETRIES,
 			tickingAreaId: "",
 			tickingAreaOptions,
 		};
