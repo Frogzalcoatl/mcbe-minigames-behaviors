@@ -83,6 +83,7 @@ export class EliminationSession {
 				playerName: player.name,
 			});
 		}
+		this.killTracker.shutdown();
 		this.onMatchEnd.triggerEvent({ placements: this.#placements, winners: alivePlayers });
 		this.#placements.length = 0;
 	};
