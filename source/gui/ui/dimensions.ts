@@ -108,7 +108,7 @@ function getContainerItem(dimensionId: string): ItemStack {
 	const item = new ItemStack(type);
 	item.lockMode = ItemLockMode.inventory;
 	item.nameTag = `§r§e${dimensionId.slice(0, 251)}`;
-	item.setLore(["", "§r§7Click to Warp!"]);
+	item.setLore(["", "§r§7Click to Transfer!"]);
 	return item;
 }
 

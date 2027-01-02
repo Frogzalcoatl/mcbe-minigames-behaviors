@@ -1,11 +1,7 @@
-import {
-	ItemLockMode,
-	type Player,
-	system,
-	type VirtualContainerCloseAfterEvent,
-} from "@minecraft/server";
+import { type Player, system, type VirtualContainerCloseAfterEvent } from "@minecraft/server";
 import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
-import { gameTypeItemIcon } from "../../games/shared/gameTypes";
+import { gameInstanceItemIcon } from "../../games/shared/gameTypes";
+import { playerGameWarp } from "../../games/shared/warp";
 import { Game } from "../../tools/minigames/game";
 import {
 	ContainerUi,
@@ -58,12 +54,8 @@ function container(viewer: Player, playerToView: Player, allProfilesOnCancel: bo
 		if (game === undefined || viewer.id === playerToView.id) {
 			return;
 		}
-		const joinItem = gameTypeItemIcon(game.type);
-		joinItem.lockMode = ItemLockMode.inventory;
-		joinItem.nameTag = `§r§dPlaying: ${joinItem.nameTag} §7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
-		joinItem.setLore(["", "§r§aClick to join!"]);
 		joinSlot = Math.floor(containerSize / 2);
-		event.container.setItem(joinSlot, joinItem);
+		event.container.setItem(joinSlot, gameInstanceItemIcon(game, event.player));
 	};
 	ui.onClose = function onClose(event: VirtualContainerCloseAfterEvent): void {
 		if (allProfilesOnCancel && event.player.isValid) {
@@ -74,10 +66,7 @@ function container(viewer: Player, playerToView: Player, allProfilesOnCancel: bo
 		if (joinSlot !== undefined && event.slot === joinSlot) {
 			ui.onClose = null;
 			event.virtualContainer.close(event.player);
-			const game = Game.findPlayer(playerToView.id);
-			if (game !== undefined) {
-				game.join(viewer);
-			}
+			playerGameWarp(event.player, playerToView);
 		}
 	};
 	ui.open(viewer, containerSize, playerToView.name);

@@ -55,4 +55,6 @@ export class SpectatorHubManager {
 			this.#intervalId = null;
 		}
 	}
+
+	public static readonly ACTIONBAR = "§eLook up to Return to Hub!";
 }

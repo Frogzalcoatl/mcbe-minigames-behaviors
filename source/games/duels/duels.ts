@@ -352,9 +352,8 @@ export class Duels extends Game {
 
 	#timerTick = (): void => {
 		if (this._state === GameState.Ending) {
-			const actionbar = "§7Look up to Return to Hub!";
 			for (const p of this.players.getAll()) {
-				p.onScreenDisplay.setActionBar(actionbar);
+				p.onScreenDisplay.setActionBar(SpectatorHubManager.ACTIONBAR);
 			}
 			return;
 		}
@@ -363,7 +362,7 @@ export class Duels extends Game {
 		for (const p of this.#eliminations.players.getAll()) {
 			p.onScreenDisplay.setActionBar(actionbar);
 		}
-		actionbar = `§eLook up to Return to Hub!§r\n${actionbar}`;
+		actionbar = `${SpectatorHubManager.ACTIONBAR}§r\n${actionbar}`;
 		for (const p of this.#spectators.players.getAll()) {
 			p.onScreenDisplay.setActionBar(actionbar);
 		}

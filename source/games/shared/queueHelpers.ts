@@ -1,6 +1,6 @@
 import type { Player } from "@minecraft/server";
+import { uiGameTypeInstances } from "../../gui/ui/gameTypeInstances";
 import { Game, GameJoinResult, GameState } from "../../tools/minigames/game";
-import { getGameTypeData } from "./gameTypes";
 
 // Queues a random game if player is currently in a different type.
 // If player is in the same game type they simply rejoin their current instance.
@@ -75,6 +75,6 @@ export function queueWithPlayersWaiting<T extends Game>(
 			return GameJoinResult.Success;
 		}
 	}
-	player.sendMessage(`§cUnable to queue: ${getGameTypeData(gameType)?.displayName ?? gameType}`);
+	uiGameTypeInstances(player, gameType);
 	return GameJoinResult.Failure;
 }

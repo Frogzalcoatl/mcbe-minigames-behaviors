@@ -9,8 +9,8 @@ import {
 	system,
 } from "@minecraft/server";
 import { frogland } from "../config";
+import { playerGameWarp } from "../games/shared/warp";
 import { getPlayerFromOrigin } from "../tools/commands/commandOrigin";
-import { Game, GameJoinResult } from "../tools/minigames/game";
 
 system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 	event.customCommandRegistry.registerCommand(
@@ -49,13 +49,7 @@ system.beforeEvents.startup.subscribe((event: StartupEvent): void => {
 				};
 			}
 			system.run(() => {
-				const game = Game.findPlayer(warpPlayer.id);
-				if (game === undefined || game.canJoin(player) === GameJoinResult.Failure) {
-					player.sendMessage(`§cUnable to join ${warpPlayer.name}`);
-					return;
-				}
-				player.sendMessage(`§eWarping to §6${warpPlayer.name}`);
-				game.join(player);
+				playerGameWarp(player, warpPlayer);
 			});
 			return {
 				status: CustomCommandStatus.Success,

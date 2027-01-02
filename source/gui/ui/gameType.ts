@@ -7,12 +7,7 @@ import {
 } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
-import {
-	type GameType,
-	type GameTypeData,
-	gameTypeDataKeys,
-	getGameTypeData,
-} from "../../games/shared/gameTypes";
+import { type GameTypeData, gameTypeDataKeys, getGameTypeData } from "../../games/shared/gameTypes";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
@@ -39,7 +34,7 @@ function setBody(form: ActionFormData, data: GameTypeData): void {
 	form.body(body);
 }
 
-async function form(player: Player, type: GameType): Promise<void> {
+async function form(player: Player, type: string): Promise<void> {
 	const form = new ActionFormData();
 	const data = getGameTypeData(type);
 	if (data === undefined) {
@@ -92,11 +87,7 @@ async function form(player: Player, type: GameType): Promise<void> {
 }
 
 // Makes most sense to simply use a ActionFormData with no buttons to show data for container ui
-async function containerViewData(
-	player: Player,
-	type: GameType,
-	data: GameTypeData,
-): Promise<void> {
+async function containerViewData(player: Player, type: string, data: GameTypeData): Promise<void> {
 	const form = new ActionFormData();
 	form.title(`§0${data.displayName} Data`);
 	setBody(form, data);
@@ -106,7 +97,7 @@ async function containerViewData(
 	}
 }
 
-function container(player: Player, type: GameType): void {
+function container(player: Player, type: string): void {
 	const data = getGameTypeData(type);
 	const ui = new ContainerUi();
 	ui.onClose = function onClose(event: VirtualContainerCloseAfterEvent): void {
@@ -187,7 +178,7 @@ function container(player: Player, type: GameType): void {
 	ui.open(player, 27, data?.displayName ?? type);
 }
 
-export function uiGameType(player: Player, type: GameType): void {
+export function uiGameType(player: Player, type: string): void {
 	const preference = getGuiPreference(player);
 	if (preference === GuiPreference.Container) {
 		container(player, type);

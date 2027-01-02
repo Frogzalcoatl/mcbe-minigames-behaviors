@@ -6,14 +6,12 @@ import {
 	type VirtualContainerCloseAfterEvent,
 } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { dummyGameTypeData, type GameType, getGameTypeData } from "../../games/shared/gameTypes";
 import {
-	Game,
-	GameJoinResult,
-	GameState,
-	gameStateFormatted,
-	gameStateToString,
-} from "../../tools/minigames/game";
+	dummyGameTypeData,
+	gameInstanceItemIcon,
+	getGameTypeData,
+} from "../../games/shared/gameTypes";
+import { Game, gameStateToString } from "../../tools/minigames/game";
 import {
 	ContainerUi,
 	type ContainerUiBeforeOpenEvent,
@@ -24,7 +22,7 @@ import { GuiPreference, getGuiPreference } from "../guiPreference";
 
 async function form(
 	player: Player,
-	type: GameType,
+	type: string,
 	onClose?: (player: Player) => void,
 ): Promise<void> {
 	const form = new ActionFormData();
@@ -60,7 +58,7 @@ async function form(
 	selectedGame.join(player);
 }
 
-function container(player: Player, type: GameType, onClose?: (player: Player) => void): void {
+function container(player: Player, type: string, onClose?: (player: Player) => void): void {
 	const data = getGameTypeData(type) ?? dummyGameTypeData(type);
 	const games = Game.getType(type);
 	const ui = new ContainerUi();
@@ -70,21 +68,10 @@ function container(player: Player, type: GameType, onClose?: (player: Player) =>
 		item.lockMode = ItemLockMode.inventory;
 		for (let i = 0; i < Math.min(games.length, event.container.size); i++) {
 			const game = games[i];
-			item.nameTag = `§r${data.colorCode}${game?.id ?? "§cUnknown Instance"} §7(${game?.players.size ?? 0} Player${game?.players.size !== 1 ? "s" : ""})`;
-			const lore: string[] = [
-				`§r§7State: ${gameStateFormatted(game?.state ?? GameState.Inactive)}`,
-				"",
-			];
-			const canJoinResult = game?.canJoin(player);
-			if (canJoinResult === GameJoinResult.Success) {
-				lore.push("§r§7Click to Join!");
-			} else if (canJoinResult === GameJoinResult.Spectate) {
-				lore.push("§r§7Click to Spectate!");
-			} else {
-				lore.push("");
+			if (game === undefined) {
+				continue;
 			}
-			item.setLore(lore);
-			event.container.setItem(i, item);
+			event.container.setItem(i, gameInstanceItemIcon(game, event.player));
 		}
 	};
 	if (onClose !== undefined) {
@@ -107,7 +94,7 @@ function container(player: Player, type: GameType, onClose?: (player: Player) =>
 
 export function uiGameTypeInstances(
 	player: Player,
-	type: GameType,
+	type: string,
 	onClose?: (player: Player) => void,
 ): void {
 	const preference = getGuiPreference(player);

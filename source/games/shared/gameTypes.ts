@@ -4,7 +4,7 @@
 import { ItemLockMode, ItemStack, type Player } from "@minecraft/server";
 import { MinecraftItemTypes } from "@minecraft/vanilla-data";
 import { ColorCode } from "../../tools/core/colorCodes";
-import { Game, GameJoinResult } from "../../tools/minigames/game";
+import { Game, GameJoinResult, gameStateToString } from "../../tools/minigames/game";
 
 const gameTypeData = new Map<string, GameTypeData>();
 
@@ -107,5 +107,23 @@ export function gameTypeItemIcon(type: GameType | string): ItemStack {
 	const item = new ItemStack(data?.iconItemType ?? MinecraftItemTypes.Barrier);
 	item.nameTag = `§r${data?.colorCode ?? ""}${data?.displayName ?? type}`;
 	item.lockMode = ItemLockMode.inventory;
+	return item;
+}
+
+export function gameInstanceItemIcon(game: Game, forPlayer: Player): ItemStack {
+	const data = gameTypeData.get(game.type);
+	const item = new ItemStack(data?.iconItemType ?? MinecraftItemTypes.Barrier);
+	item.nameTag = `§r${data?.colorCode ?? ""}${game.id} §r§7(${game.players.size} Player${game.players.size !== 1 ? "s" : ""})`;
+	item.lockMode = ItemLockMode.inventory;
+	const lore = [""];
+	const canJoinResult = game.canJoin(forPlayer);
+	if (canJoinResult === GameJoinResult.Success) {
+		lore.push("§r§aClick to Join!");
+	} else if (canJoinResult === GameJoinResult.Spectate) {
+		lore.push("§r§bClick to Spectate!");
+	} else {
+		lore.push(`§r§cGame ${gameStateToString(game.state)}`);
+	}
+	item.setLore(lore);
 	return item;
 }
