@@ -48,7 +48,7 @@ export class PersistentEntity {
 		}
 		try {
 			return world.getEntity(entityId);
-		} catch (_error) {
+		} catch {
 			return undefined;
 		}
 	}
@@ -81,7 +81,7 @@ export class PersistentEntity {
 				newEntity.teleport(location, { facingLocation: options.facingLocation });
 			}
 			return newEntity;
-		} catch (_error) {
+		} catch {
 			return undefined;
 		}
 	}
@@ -114,7 +114,7 @@ export class PersistentEntity {
 			}
 			existingEntity.teleport(location, teleportOptions);
 			return existingEntity;
-		} catch (_error) {
+		} catch {
 			return undefined;
 		}
 	}
@@ -130,7 +130,7 @@ export class PersistentEntity {
 			if (entity !== undefined) {
 				entity.remove();
 			}
-		} catch (_error) {}
+		} catch {}
 		PersistentEntity.#setStoredEntityId(this.uniqueId, undefined);
 	}
 
@@ -141,7 +141,7 @@ export class PersistentEntity {
 		}
 		try {
 			entity.remove();
-		} catch (_error) {
+		} catch {
 			return false;
 		}
 		PersistentEntity.#setStoredEntityId(this.uniqueId, undefined);
@@ -231,7 +231,7 @@ export class PersistentEntity {
 				if (world.getEntity(entityId) !== undefined) {
 					return;
 				}
-			} catch (_error) {}
+			} catch {}
 			if (isDead) {
 				PersistentEntity.#setStoredEntityId(uniqueId, undefined);
 				return;
@@ -239,7 +239,7 @@ export class PersistentEntity {
 			let chunkLoaded = false;
 			try {
 				chunkLoaded = dimension.isChunkLoaded(location);
-			} catch (_error) {
+			} catch {
 				return;
 			}
 			if (chunkLoaded) {
@@ -257,7 +257,7 @@ export class PersistentEntity {
 		if (savedId !== undefined && savedId !== event.entity.id) {
 			try {
 				event.entity.remove();
-			} catch (_error) {}
+			} catch {}
 			return;
 		}
 		if (savedId === undefined) {

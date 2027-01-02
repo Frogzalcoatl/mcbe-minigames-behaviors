@@ -105,7 +105,7 @@ export class TickingAreaQueue {
 			this.#activeJobs.extract();
 			try {
 				job.callbacks.onCompletion?.();
-			} catch (_error) {}
+			} catch {}
 			this.#tickingAreaRemove(job.tickingAreaId, job.chunkCount);
 			job = this.#activeJobs.top();
 		}

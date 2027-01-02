@@ -94,7 +94,7 @@ export class ContainerUi {
 		}
 		try {
 			virtualContainer.open(player);
-		} catch (_error) {
+		} catch {
 			return;
 		}
 		ContainerUi.#currentPlayerUi.set(player.id, { ui: this, virtualContainer: virtualContainer });
