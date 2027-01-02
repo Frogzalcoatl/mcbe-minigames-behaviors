@@ -6,5 +6,5 @@ export interface FrogLandMapData extends GameMapData {
 }
 
 export function froglandMapMessage(map: FrogLandMapData): string {
-	return `Map: §e${map.name} §7(Built by ${map.builders.join(", ")})`;
+	return `Map: §e${map.name} §7(by ${map.builders.join(", ")})`;
 }
