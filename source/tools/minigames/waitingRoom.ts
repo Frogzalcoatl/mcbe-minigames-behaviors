@@ -143,7 +143,7 @@ export class WaitingRoom {
 			this.#isDecrementing = false;
 			this.#state = WaitingRoomState.Closed;
 			this.onCountdownComplete.triggerEvent(this);
-			this.reset();
+			this.shutdown();
 			return;
 		}
 		this.onCountdownTick.triggerEvent(this);
